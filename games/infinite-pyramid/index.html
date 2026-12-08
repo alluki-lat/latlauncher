@@ -92,10 +92,12 @@ body.pc #loot{font-size:19px}
 body.pc #hpb{width:230px;height:20px}
 body.pc #hpt{font-size:13px;line-height:20px}
 body.pc .kbd{display:inline-block;min-width:22px;padding:1px 6px;margin:0 2px;border:1px solid #d9a44199;border-radius:5px;background:#000a;color:#ffd98a;font-size:12px}
+#fsb{display:none;position:fixed;right:60px;top:12px;z-index:60;width:40px;height:40px;align-items:center;justify-content:center;font-size:20px;line-height:1;color:#d9a441;text-decoration:none;background:#000a;border:1px solid #d9a44199;border-radius:50%}
 #lbk{display:none;position:fixed;right:12px;top:12px;z-index:60;width:40px;height:40px;align-items:center;justify-content:center;font:inherit;font-size:22px;line-height:1;color:#d9a441;text-decoration:none;background:#000a;border:1px solid #d9a44199;border-radius:50%}
 </style>
 </head>
 <body>
+<a id="fsb" href="#" onclick="appFs();return false" title="Полный экран (F11)" aria-label="Полный экран">⛶</a>
 <a id="lbk" href="./" title="В лаунчер" aria-label="В лаунчер" onclick="if(window.__TAURI_INTERNALS__&&localStorage.getItem('lat.app')==='1'){location.href=this.href+'?closewin=1';return false}if(window.opener&&!window.opener.closed){try{window.opener.focus()}catch(e){}window.close();return false}">←</a>
 <div id="menu" class="screen on">
   <svg id="mbg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
@@ -717,6 +719,7 @@ $('chide').onclick=()=>{$('cbar').style.display='none';$('cshow').style.display=
 $('cshow').onclick=()=>{$('cbar').style.display='flex';$('cshow').style.display='none'};
 $('fg').onchange=e=>{fog=e.target.checked};
 $('zm').oninput=e=>{view=+e.target.value};
+function appFs(){location.href=location.origin+location.pathname+'?togglefs=1'}
 const keys={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
 const held=[];
 const setDir=()=>{dir=held.length?keys[held[held.length-1]]:null};
@@ -726,7 +729,7 @@ addEventListener('keydown',e=>{
   if(e.repeat&&!keys[e.code])return;
   const k=e.code;
   if(keys[k]){if(!held.includes(k))held.push(k);setDir();e.preventDefault();return}
-  if(k==='KeyF'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});return}
+  if(k==='KeyF'||k==='F11'){if(window.__TAURI_INTERNALS__&&localStorage.getItem('lat.app')==='1'){e.preventDefault();appFs();return}if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{});return}
   const inGame=$('game').classList.contains('on');
   if(k==='Escape'){
     if(shopOpen()){$('sc').click()}else if(noteOpen()){$('nc').click()}else if(mapOpen()){$('mapx').click()}
@@ -754,6 +757,7 @@ document.querySelectorAll('.pad button').forEach(b=>{
   b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{if(dir&&dir[0]===d[0]&&dir[1]===d[1])dir=null};
 });
 addEventListener('resize',rs);
+if(window.__TAURI_INTERNALS__&&localStorage.getItem('lat.app')==='1')$('fsb').style.display='flex';
 (()=>{const mq=matchMedia('(hover:hover) and (pointer:fine)'),touchy=('ontouchstart' in window)&&navigator.maxTouchPoints>0;
  if(mq.matches&&!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(touchy&&!mq.matches))document.body.classList.add('pc');
  addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.classList.remove('pc');else if(e.pointerType==='mouse')document.body.classList.add('pc')},true);

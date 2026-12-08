@@ -7,6 +7,28 @@ use tauri::{
 
 static COUNTER: AtomicU32 = AtomicU32::new(0);
 
+// Общие команды из страницы: ?closewin=1 — закрыть окно, ?togglefs=1 — полный экран.
+fn nav_guard(h: &AppHandle, label: &str, u: &Url) -> bool {
+    let q = u.query().unwrap_or("");
+    if q.contains("closewin=1") || q.contains("togglefs=1") {
+        let close = q.contains("closewin=1");
+        let h2 = h.clone();
+        let l2 = label.to_string();
+        std::thread::spawn(move || {
+            if let Some(w) = h2.get_webview_window(&l2) {
+                if close {
+                    let _ = w.close();
+                } else {
+                    let fs = w.is_fullscreen().unwrap_or(false);
+                    let _ = w.set_fullscreen(!fs);
+                }
+            }
+        });
+        return false;
+    }
+    true
+}
+
 fn game_meta(url: &Url) -> (String, String, Option<&'static [u8]>) {
     let p = url.path();
     if p.contains("/games/medieval/") {
@@ -33,20 +55,7 @@ fn open_game(app: AppHandle, url: Url) {
         .inner_size(1280.0, 820.0)
         .min_inner_size(640.0, 480.0)
         .center()
-        .on_navigation(move |u: &Url| {
-            // Кнопка «←» в игре просит закрыть это окно.
-            if u.query().map_or(false, |q| q.contains("closewin=1")) {
-                let h2 = h.clone();
-                let l2 = lab.clone();
-                std::thread::spawn(move || {
-                    if let Some(w) = h2.get_webview_window(&l2) {
-                        let _ = w.close();
-                    }
-                });
-                return false;
-            }
-            true
-        })
+        .on_navigation(move |u: &Url| nav_guard(&h, &lab, u))
         .build();
     if let Ok(w) = built {
         if let Some(bytes) = icon {
@@ -62,8 +71,10 @@ pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
             let handle = app.handle().clone();
+            let h_nav = app.handle().clone();
             let cfg = app.config().app.windows[0].clone();
             WebviewWindowBuilder::from_config(app.handle(), &cfg)?
+                .on_navigation(move |u: &Url| nav_guard(&h_nav, "main", u))
                 .on_new_window(move |url: Url, _f: NewWindowFeatures| {
                     let a = handle.clone();
                     std::thread::spawn(move || open_game(a, url));
