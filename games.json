@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 7
+    "version": 8
   },
   "games": [
     {
@@ -10,11 +10,12 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "alluki",
       "path": "games/medieval/index.html",
-      "version": 310,
+      "version": 311,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Исправлены цветные силуэты за героями в меню"
+        "Иконки игроков: у друзей, в пати, в приглашениях и в левой панели меню",
+        "Свою иконку ставишь в лаунчере"
       ],
       "icon": "games/medieval/icon.jpg"
     }
