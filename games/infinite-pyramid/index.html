@@ -92,11 +92,11 @@ body.pc #loot{font-size:19px}
 body.pc #hpb{width:230px;height:20px}
 body.pc #hpt{font-size:13px;line-height:20px}
 body.pc .kbd{display:inline-block;min-width:22px;padding:1px 6px;margin:0 2px;border:1px solid #d9a44199;border-radius:5px;background:#000a;color:#ffd98a;font-size:12px}
-#lbk{display:none;position:fixed;right:12px;top:12px;z-index:60;font:inherit;font-size:13px;color:#d9a441;text-decoration:none;background:#000a;border:1px solid #d9a44199;border-radius:14px;padding:5px 12px}
+#lbk{display:none;position:fixed;right:12px;top:12px;z-index:60;width:40px;height:40px;align-items:center;justify-content:center;font:inherit;font-size:22px;line-height:1;color:#d9a441;text-decoration:none;background:#000a;border:1px solid #d9a44199;border-radius:50%}
 </style>
 </head>
 <body>
-<a id="lbk" href="./">← Лаунчер</a>
+<a id="lbk" href="./" title="В лаунчер" aria-label="В лаунчер">←</a>
 <div id="menu" class="screen on">
   <svg id="mbg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
   <defs>
@@ -757,7 +757,7 @@ addEventListener('resize',rs);
 (()=>{const mq=matchMedia('(hover:hover) and (pointer:fine)'),touchy=('ontouchstart' in window)&&navigator.maxTouchPoints>0;
  if(mq.matches&&!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(touchy&&!mq.matches))document.body.classList.add('pc');
  addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.classList.remove('pc');else if(e.pointerType==='mouse')document.body.classList.add('pc')},true);
- if(/^https?:$/.test(location.protocol)&&/\/games\/[^/]+\//.test(location.pathname)){$('lbk').style.display='block';$('lbk').href=location.pathname.replace(/games\/[^/]+\/[^/]*$/,'')||'./'}
+ if(/^https?:$/.test(location.protocol)&&/\/games\/[^/]+\//.test(location.pathname)){$('lbk').style.display='flex';$('lbk').href=location.pathname.replace(/games\/[^/]+\/[^/]*$/,'')||'./'}
 })();
 let tx,ty;
 cv.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY});
