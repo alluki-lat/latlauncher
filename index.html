@@ -48,6 +48,9 @@ button:hover{filter:brightness(1.1)}button:active{transform:scale(.97)}
 .sheet h3{font-size:19px}
 label{font-size:12px;color:var(--mu);margin-top:4px}
 input{font:inherit;background:#0a0c22;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--tx);width:100%}
+textarea{font:inherit;background:#0a0c22;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--tx);width:100%;resize:vertical}
+input[type=file]{padding:9px;font-size:13px}
+input:focus,textarea:focus{outline:0;border-color:var(--a1)}
 input:focus{outline:0;border-color:var(--a1);box-shadow:0 0 0 3px #5ad1ff22}
 .err{color:#ff9ab8;font-size:13px;min-height:18px}
 .ok{color:#7ff0c4}.wt{color:#ffd88a}
@@ -99,7 +102,7 @@ const accEmail=l=>l.toLowerCase()+'@medieval.game';
 async function auth(kind,login,pass){const j=await fbFetch('https://identitytoolkit.googleapis.com/v1/accounts:'+kind+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:accEmail(login),password:pass,returnSecureToken:true})});return{uid:j.localId,it:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000}}
 async function tok(){if(!ACT)throw new FbErr('AUTH','');if(ACT.it&&ACT.exp-60000>Date.now())return ACT.it;const j=await fbFetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ACT.rt)});ACT.it=j.id_token;ACT.rt=j.refresh_token||ACT.rt;ACT.exp=Date.now()+(+j.expires_in||3600)*1000;save();return ACT.it}
 async function fsReq(path,opt={}){return fbFetch(FB_DOC+path,Object.assign({},opt,{headers:{'Content-Type':'application/json',Authorization:'Bearer '+await tok()}}))}
-async function loadProfile(){const p=fsDoc(await fsReq('/users/'+ACT.uid));ACT.nick=p.nick;ACT.verified=!!p.verified;ACT.admin=!!p.admin;ACT.stats=p.stats||{};ACT.banUntil=+p.banUntil||0;ACT.banReason=p.banReason||'';ACT.lbanUntil=+p.lbanUntil||0;ACT.lbanReason=p.lbanReason||'';ACT.avatar=p.avatar||'';save();return p}
+async function loadProfile(){const p=fsDoc(await fsReq('/users/'+ACT.uid));ACT.nick=p.nick;ACT.mod=!!p.mod;ACT.verified=!!p.verified||ACT.mod;ACT.admin=!!p.admin;ACT.stats=p.stats||{};ACT.banUntil=+p.banUntil||0;ACT.banReason=p.banReason||'';ACT.lbanUntil=+p.lbanUntil||0;ACT.lbanReason=p.lbanReason||'';ACT.avatar=p.avatar||'';save();return p}
 async function register(login,pass,nick){const a=await auth('signUp',login,pass);ACT={uid:a.uid,login,nick,it:a.it,rt:a.rt,exp:a.exp,verified:false,admin:false};save();
  await fsReq('/users/'+a.uid,{method:'PATCH',body:JSON.stringify(fsBody({login,nick,verified:false,admin:false,created:Date.now(),stats:{games:0,wins:0,losses:0}}))})}
 async function login(l,p){const a=await auth('signInWithPassword',l,p);ACT={uid:a.uid,login:l,it:a.it,rt:a.rt,exp:a.exp};save();
@@ -110,11 +113,11 @@ const lbanLeft=u=>{const t=+(u&&u.lbanUntil)||0;return t>Date.now()?t:0};
 
 /* ===== Шапка и аватар ===== */
 const avHtml=(a,cls='')=>'<div class="av '+cls+'"'+(a&&a.avatar?' style="background-image:url('+esc(a.avatar)+')"':'')+'>'+(a&&a.avatar?'':esc(((a&&(a.nick||a.login))||'?')[0].toUpperCase()))+'</div>';
-function status(a){return lbanLeft(a)?'забанен в лаунчере':a.rejected?'заявка отклонена':a.admin?'админ':a.verified?'проверен':'ждёт проверки'}
+function status(a){return lbanLeft(a)?'забанен в лаунчере':a.rejected?'заявка отклонена':a.admin?'админ':a.mod?'модератор':a.verified?'проверен':'ждёт проверки'}
 function paintBan(){const b=$('ban'),t=ACT&&!ACT.admin?lbanLeft(ACT):0;if(!t){b.style.display='none';return}b.style.display='block';b.textContent='Аккаунт забанен в лаунчере '+banText(t)+(ACT.lbanReason?'. Причина: '+ACT.lbanReason:'')+'. Игры недоступны.'}
 function paintMe(){paintBan();$('me').style.display=LOCK?'none':'';const m=$('me');if(!ACT){m.className='me out';m.textContent='Войти';return}m.className='me';m.innerHTML=avHtml(ACT)+'<div><b>'+esc(ACT.nick||ACT.login)+'</b><small>'+status(ACT)+'</small></div>'}
 async function refresh(){if(!ACT)return;try{await loadProfile();paintMe()}catch(e){if(e.code==='AUTH'){ACT=null;save()}paintMe()}}
-function route(){const n=!ACT?'login':(!ACT.verified&&!ACT.admin)?'pend':!gateOk()?'code':'';const was=LOCK;LOCK=n;const ov=$('ov');ov.classList.toggle('lock',!!n);if(n){ov.classList.add('on');if(n!==was||!ov.dataset.l)drawAcc();ov.dataset.l=n}else{if(was)closeAcc();ov.dataset.l=''}paintMe();paintBan()}
+function route(){const n=!ACT?'login':(!ACT.verified&&!ACT.admin)?'pend':!gateOk()?'code':'';const was=LOCK;LOCK=n;const ov=$('ov');ov.classList.toggle('lock',!!n);if(n){ov.classList.add('on');if(n!==was||!ov.dataset.l)drawAcc();ov.dataset.l=n}else{if(was)closeAcc();ov.dataset.l='';if(was)loadFs()}paintMe();paintBan()}
 setInterval(async()=>{if(LOCK==='pend'&&!document.hidden){await refresh();route()}},20000);
 
 /* ===== Окно аккаунта ===== */
@@ -126,8 +129,9 @@ function drawAcc(){const sh=$('sh');
  if(LOCK==='code'&&ACT){sh.innerHTML='<div class="lockhead"><img src="icon.svg" alt=""><h3>Аккаунт подтверждён</h3><p class="meta">Введите код доступа</p></div><input id="gc" class="codein" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" onkeydown="if(event.key===\'Enter\')gateGo()"><div class="err" id="ge" style="text-align:center"></div><button onclick="gateGo()">Войти</button><button class="ghost" onclick="logout()">Выйти</button>';return}
  if(!ACT){const up=AM==='up';sh.innerHTML=(LOCK?'<div class="lockhead"><img src="icon.svg" alt=""><h1 style="font-size:22px">LAT Launcher</h1></div>':'<button class="x" onclick="closeAcc()">×</button>')+'<h3>'+(up?'Создать аккаунт':'Вход')+'</h3><label>Логин (латиница, цифры, _ — от 3 до 16)</label><input id="l" maxlength="16" autocomplete="username" autocapitalize="off">'+(up?'<label>Ник в игре</label><input id="n" maxlength="20">':'')+'<label>Пароль (от 6 символов)</label><input id="p" type="password" maxlength="64" autocomplete="'+(up?'new-password':'current-password')+'"><div class="err" id="e"></div><button id="go" onclick="submit()">'+(up?'Создать':'Войти')+'</button><button class="ghost" onclick="AM=\''+(up?'in':'up')+'\';drawAcc()">'+(up?'У меня есть аккаунт':'Создать аккаунт')+'</button>'+(up?'<p class="meta">После создания аккаунт проверяет админ. Пока он не проверен, сборки в игре можно смотреть, но не создавать.</p>':'')+'<p class="meta">Один аккаунт — для Medieval и других игр платформы.</p>';return}
  let h='<button class="x" onclick="closeAcc()">×</button><div class="top"><div onclick="$(\'file\').click()" style="cursor:pointer">'+avHtml(ACT,'big')+'</div><div><h3>'+esc(ACT.nick||ACT.login)+'</h3><div class="meta">логин: '+esc(ACT.login)+'</div><div class="'+(ACT.verified||ACT.admin?'ok':'wt')+'" style="font-size:13px">'+status(ACT)+'</div></div></div>';
- if(ACT.admin)h+='<div class="tabs"><button class="'+(AT==='me'?'on':'')+'" onclick="AT=\'me\';drawAcc()">Профиль</button><button class="'+(AT==='req'?'on':'')+'" onclick="AT=\'req\';loadPend()">Заявки'+(PEND&&PEND.length?' ('+PEND.length+')':'')+'</button><button class="'+(AT==='plr'?'on':'')+'" onclick="loadPlayers()">Игроки</button></div>';
- if(AT==='plr'&&ACT.admin){h+=playersView()}
+ if(ACT.admin||ACT.mod)h+='<div class="tabs"><button class="'+(AT==='me'?'on':'')+'" onclick="AT=\'me\';drawAcc()">Профиль</button>'+(ACT.admin?'<button class="'+(AT==='req'?'on':'')+'" onclick="AT=\'req\';loadPend()">Заявки'+(PEND&&PEND.length?' ('+PEND.length+')':'')+'</button><button class="'+(AT==='plr'?'on':'')+'" onclick="loadPlayers()">Игроки</button>':'')+'<button class="'+(AT==='stu'?'on':'')+'" onclick="AT=\'stu\';STU=null;drawAcc()">Студия</button></div>';
+ if(AT==='stu'&&(ACT.admin||ACT.mod)){h+=studioView()}
+ else if(AT==='plr'&&ACT.admin){h+=playersView()}
  else if(AT==='req'&&ACT.admin){h+='<div id="pl">'+(PEND===null?'Загрузка…':!PEND.length?'<p class="meta">Заявок нет.</p>':PEND.map(p=>'<div class="prow"><span><b>'+esc(p.nick||p.login)+'</b><br><small>логин '+esc(p.login||'?')+' · '+(p.created?new Date(p.created).toLocaleString('ru-RU'):'?')+'</small></span><button onclick="verify(\''+p._id+'\',1)">Принять</button><button class="red" onclick="verify(\''+p._id+'\',0)">Отклонить</button></div>').join(''))+'</div><div class="err" id="e"></div>'}
  else{const s=ACT.stats||{};h+='<p style="font-size:14px;opacity:.85">Игр '+(s.games|0)+' · побед '+(s.wins|0)+' · поражений '+(s.losses|0)+'</p><div class="err" id="e"></div><button class="ghost" onclick="$(\'file\').click()">'+(ACT.avatar?'Сменить иконку':'Загрузить иконку')+'</button>'+(ACT.avatar?'<button class="ghost" onclick="setAvatar(\'\')">Убрать иконку</button>':'')+'<button class="ghost" onclick="refresh().then(drawAcc)">Обновить статус</button><button class="red" onclick="logout()">Выйти</button>'}
  sh.innerHTML=h}
@@ -140,11 +144,12 @@ const banText=t=>t>=BANF?'навсегда':'до '+new Date(t).toLocaleString('
 function playersView(){if(PLR===null)return'Загрузка…';const f=PLF.toLowerCase();const L=PLR.filter(u=>!f||(u.login||'').toLowerCase().includes(f)||(u.nick||'').toLowerCase().includes(f));
  const D=[['1 час',36e5],['1 день',864e5],['3 дня',2592e5],['7 дней',6048e5],['30 дней',2592e6],['Навсегда',BANF]];
  return'<input id="pf" placeholder="Поиск по нику или логину" value="'+esc(PLF)+'" oninput="PLF=this.value;drawAcc();const i=$(\'pf\');i.focus();i.setSelectionRange(i.value.length,i.value.length)"><p class="meta">Всего аккаунтов: '+PLR.length+'. Бан здесь — на весь лаунчер; бан в игре даётся в самой игре.</p>'+
- (L.length?L.map(u=>{const bl=lbanLeft(u),me=ACT&&u._id===ACT.uid;let h='<div class="prow">'+avHtml(u)+'<span><b>'+esc(u.nick||u.login)+'</b> · '+esc(u.login||'?')+'<br><small>'+(u.admin?'<i class="ok">админ</i>':u.verified?'проверен':'<i class="wt">ждёт проверки</i>')+(bl?' · бан лаунчера '+banText(bl)+(u.lbanReason?' — '+esc(u.lbanReason):''):'')+(banLeft(u)?' · бан в игре '+banText(banLeft(u)):'')+'</small></span>';
-  if(!u.admin&&!me){h+=bl?'<button class="ghost" onclick="ban(\''+u._id+'\',0)">Разбан</button>':'<button class="red" onclick="PLB=PLB===\''+u._id+'\'?null:\''+u._id+'\';drawAcc()">Бан</button>';if(!u.verified)h+='<button onclick="verify(\''+u._id+'\',1)">Принять</button>'}
+ (L.length?L.map(u=>{const bl=lbanLeft(u),me=ACT&&u._id===ACT.uid;let h='<div class="prow">'+avHtml(u)+'<span><b>'+esc(u.nick||u.login)+'</b> · '+esc(u.login||'?')+'<br><small>'+(u.admin?'<i class="ok">админ</i>':u.mod?'<i class="ok">модератор</i>':u.verified?'проверен':'<i class="wt">ждёт проверки</i>')+(bl?' · бан лаунчера '+banText(bl)+(u.lbanReason?' — '+esc(u.lbanReason):''):'')+(banLeft(u)?' · бан в игре '+banText(banLeft(u)):'')+'</small></span>';
+  if(!u.admin&&!me){h+='<button class="ghost" onclick="setMod(\''+u._id+'\','+(u.mod?0:1)+')">'+(u.mod?'Снять мод.':'Модератор')+'</button>';h+=bl?'<button class="ghost" onclick="ban(\''+u._id+'\',0)">Разбан</button>':'<button class="red" onclick="PLB=PLB===\''+u._id+'\'?null:\''+u._id+'\';drawAcc()">Бан</button>';if(!u.verified)h+='<button onclick="verify(\''+u._id+'\',1)">Принять</button>'}
   h+='</div>';
   if(PLB===u._id)h+='<div style="padding:6px 0 10px"><input id="br" maxlength="120" placeholder="Причина (необязательно)"><div class="row" style="margin-top:8px">'+D.map(d=>'<button class="red" onclick="ban(\''+u._id+'\','+d[1]+')">'+d[0]+'</button>').join('')+'</div></div>';
   return h}).join(''):'<p class="meta">Никого не найдено.</p>')+'<div class="err" id="e"></div>'}
+async function setMod(uid,v){const u=(PLR||[]).find(x=>x._id===uid);if(!u)return;try{await fsReq('/users/'+uid+'?updateMask.fieldPaths=mod'+(v?'&updateMask.fieldPaths=verified':''),{method:'PATCH',body:JSON.stringify(fsBody(v?{mod:true,verified:true}:{mod:false}))});u.mod=!!v;if(v)u.verified=true;drawAcc()}catch(x){$('e').textContent=errText(x)}}
 async function ban(uid,ms){const u=(PLR||[]).find(x=>x._id===uid);if(!u)return;const rs=$('br')?($('br').value||'').trim().slice(0,120):'';const t=ms?(ms>=BANF?BANF:Date.now()+ms):0;
  try{await fsReq('/users/'+uid+'?updateMask.fieldPaths=lbanUntil&updateMask.fieldPaths=lbanReason',{method:'PATCH',body:JSON.stringify(fsBody({lbanUntil:t,lbanReason:ms?rs:''}))});u.lbanUntil=t;u.lbanReason=ms?rs:'';PLB=null;drawAcc()}catch(x){$('e').textContent=errText(x)}}
 async function verify(uid,ok){try{if(ok)await fsReq('/users/'+uid+'?updateMask.fieldPaths=verified',{method:'PATCH',body:JSON.stringify(fsBody({verified:true}))});else await fsReq('/users/'+uid,{method:'DELETE'});PEND=(PEND||[]).filter(p=>p._id!==uid);if(PLR){if(ok){const q=PLR.find(x=>x._id===uid);if(q)q.verified=true}else PLR=PLR.filter(x=>x._id!==uid)}drawAcc()}catch(x){$('e').textContent=errText(x)}}
@@ -158,15 +163,45 @@ $('file').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f||!AC
 /* ===== Игры ===== */
 const KEY='lat.played';
 const seen=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};
+let GAMES=[],PLAT=0,STU=null;
+const fsGameOpen=g=>g.src==='fs';
+function renderGames(){const list=$('list'),s=seen();
+ list.innerHTML=GAMES.map(g=>{const last=s[g.id],isNew=last&&last<g.version,first=!last;
+  const b=first?'<span class="badge">Новая для вас</span>':isNew?'<span class="badge new">Обновлено: v'+last+' → v'+g.version+'</span>':'<span class="badge">v'+g.version+' · актуальная</span>';
+  return'<div class="card" style="--c:'+esc(g.color||'#8b6dff')+'">'+(g.icon?'<div class="ban" style="background-image:url('+esc(g.icon)+')"></div>':'')+'<h2>'+esc(g.title)+'</h2><div class="tag">'+esc(g.tagline||'')+'</div>'+b+(isNew&&g.notes&&g.notes.length?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'<div class="meta">Автор: '+esc(g.author||'?')+' · обновлено '+esc(g.updated||'')+'</div><div class="row"><button data-id="'+esc(g.id)+'">Играть</button></div></div>'}).join('')||'<p class="meta">Игр пока нет.</p>'}
+async function loadFs(){if(!ACT||LOCK)return;try{const r=await fsReq('/games?pageSize=100');const F=(r.documents||[]).map(fsDoc);for(const f of F){f.src='fs';const i=GAMES.findIndex(g=>g.id===f._id);f.id=f._id;if(i<0)GAMES.push(f);else if(f.version>GAMES[i].version)GAMES[i]=Object.assign({},GAMES[i],f)}renderGames()}catch(e){}}
 async function load(){const msg=$('msg');
- try{const d=await(await fetch('games.json?t='+Date.now(),{cache:'no-store'})).json();
-  msg.textContent='Игры всегда открываются в последней версии. Платформа v'+d.platform.version+'.';
-  const s=seen(),list=$('list');
-  list.innerHTML=d.games.map(g=>{const last=s[g.id],isNew=last&&last<g.version,first=!last;
-   const b=first?'<span class="badge">Новая для вас</span>':isNew?'<span class="badge new">Обновлено: v'+last+' → v'+g.version+'</span>':'<span class="badge">v'+g.version+' · актуальная</span>';
-   return'<div class="card" style="--c:'+esc(g.color)+'">'+(g.icon?'<div class="ban" style="background-image:url('+esc(g.icon)+')"></div>':'')+'<h2>'+esc(g.title)+'</h2><div class="tag">'+esc(g.tagline)+'</div>'+b+(isNew?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'<div class="meta">Автор: '+esc(g.author)+' · обновлено '+esc(g.updated)+'</div><div class="row"><button data-id="'+esc(g.id)+'" data-v="'+g.version+'" data-p="'+esc(g.path)+'">Играть</button></div></div>'}).join('');
-  list.onclick=e=>{const b=e.target.closest('button[data-id]');if(!b||LOCK)return;if(ACT&&!ACT.admin&&lbanLeft(ACT)){paintBan();scrollTo(0,0);return}const o=seen();o[b.dataset.id]=+b.dataset.v;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}location.href=b.dataset.p+'?v='+b.dataset.v}}
+ try{const d=await(await fetch('games.json?t='+Date.now(),{cache:'no-store'})).json();PLAT=d.platform.version;
+  msg.textContent='Игры всегда открываются в последней версии. Платформа v'+PLAT+'.';
+  GAMES=d.games.map(g=>Object.assign({src:'static'},g));renderGames();loadFs();
+  $('list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b||LOCK)return;if(ACT&&!ACT.admin&&lbanLeft(ACT)){paintBan();scrollTo(0,0);return}
+   const g=GAMES.find(x=>x.id===b.dataset.id);if(!g)return;const o=seen();o[g.id]=+g.version;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(x){}
+   try{localStorage.setItem('lat.home',location.href.split('?')[0].split('#')[0])}catch(x){}
+   if(g.src!=='fs'){location.href=g.path+'?v='+g.version;return}
+   b.disabled=true;b.textContent='Загрузка…';
+   try{const P=await Promise.all([...Array(g.chunks||1)].map((_,i)=>fsReq('/gamefiles/'+g.id+'_'+i)));const html=P.map(x=>fsDoc(x).d||'').join('');
+    location.href=URL.createObjectURL(new Blob([html],{type:'text/html'}))}catch(x){b.disabled=false;b.textContent='Играть';msg.textContent='Не удалось загрузить игру: '+errText(x)}}}
  catch(e){msg.textContent='Не удалось загрузить список игр. Проверьте интернет.'}}
+/* ===== Студия: выкладка и обновление игр ===== */
+function studioView(){if(STU)return studioForm();
+ return'<p class="meta">Выложить новую игру или обновить существующую. Игра — один .html файл.</p><button onclick="STU={g:null};drawAcc()">+ Новая игра</button>'+GAMES.map(g=>'<div class="prow">'+(g.icon?'<div class="av" style="background-image:url('+esc(g.icon)+')"></div>':'<div class="av">'+esc((g.title||'?')[0])+'</div>')+'<span><b>'+esc(g.title)+'</b><br><small>v'+g.version+' · '+(g.src==='fs'?'из студии':'в репозитории')+'</small></span><button onclick="STU={g:GAMES.find(x=>x.id===\''+esc(g.id)+'\')};drawAcc()">Обновить</button></div>').join('')+'<div class="err" id="e"></div>'}
+function studioForm(){const g=STU.g;return'<h3>'+(g?'Обновить: '+esc(g.title):'Новая игра')+'</h3>'+(g?'':'<label>Название</label><input id="sf-t" maxlength="40"><label>Короткое описание</label><input id="sf-d" maxlength="120"><label>Идентификатор (латиница, цифры, дефис)</label><input id="sf-i" maxlength="24" placeholder="my-game" autocapitalize="off">')+'<label>Что нового (по строке на пункт)</label><textarea id="sf-n" rows="3"></textarea><label>Иконка'+(g?' (не менять — оставить пустым)':'')+'</label><input id="sf-ic" type="file" accept="image/*"><label>Файл игры (.html)</label><input id="sf-f" type="file" accept=".html,text/html"><div class="err" id="e"></div><button id="sf-go" onclick="stuUpload()">'+(g?'Опубликовать обновление':'Выложить игру')+'</button><button class="ghost" onclick="STU=null;drawAcc()">Отмена</button>'}
+function toIcon(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,640/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};img.onerror=()=>no(new Error('img'));img.src=u})}
+async function stuUpload(){const e=$('e'),b=$('sf-go'),g=STU.g;let id,title,tag;
+ if(g){id=g.id;title=g.title;tag=g.tagline||''}else{id=($('sf-i').value||'').trim().toLowerCase();title=$('sf-t').value.trim();tag=$('sf-d').value.trim();
+  if(!title){e.textContent='Введите название.';return}if(!/^[a-z0-9-]{3,24}$/.test(id)){e.textContent='Идентификатор: 3–24 символа, латиница, цифры, дефис.';return}if(GAMES.some(x=>x.id===id)){e.textContent='Игра с таким идентификатором уже есть.';return}}
+ const f=$('sf-f').files[0];if(!f){e.textContent='Выберите файл игры (.html).';return}if(f.size>4e6){e.textContent='Файл больше 4 МБ.';return}
+ b.disabled=true;e.textContent='Читаю файл…';
+ try{const html=await f.text();if(!/<script|<body|<html/i.test(html))throw new Error('notgame');
+  let icon=g?g.icon||'':'';const icf=$('sf-ic').files[0];if(icf)icon=await toIcon(icf);
+  const N=300000,n=Math.ceil(html.length/N);
+  for(let i=0;i<n;i++){e.textContent='Загрузка '+(i+1)+' из '+n+'…';await fsReq('/gamefiles/'+id+'_'+i,{method:'PATCH',body:JSON.stringify(fsBody({d:html.slice(i*N,(i+1)*N),id,i}))})}
+  const old=g&&g.src==='fs'?g.chunks||0:0;for(let i=n;i<old;i++){try{await fsReq('/gamefiles/'+id+'_'+i,{method:'DELETE'})}catch(x){}}
+  const notes=($('sf-n').value||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
+  const meta={title,tagline:tag,author:g?g.author:(ACT.nick||ACT.login),color:g?g.color:'#8b6dff',icon,version:g?(+g.version||0)+1:1,updated:new Date().toISOString().slice(0,10),notes,chunks:n,size:html.length,by:ACT.uid,byNick:ACT.nick||ACT.login};
+  e.textContent='Публикую…';await fsReq('/games/'+id,{method:'PATCH',body:JSON.stringify(fsBody(meta))});
+  STU=null;await loadFs();AT='stu';drawAcc();$('e').className='err ok';$('e').textContent='Готово: «'+title+'» v'+meta.version+' опубликована.'}
+ catch(x){b.disabled=false;e.textContent=x.message==='notgame'?'Файл не похож на HTML-игру.':errText(x)}}
 paintMe();route();refresh().then(route);load();
 </script>
 </body>
