@@ -23,8 +23,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: app-v1.0.0
+          tagName: app-v1.1.0
           releaseName: "LAT Launcher для Windows"
-          releaseBody: "Установщик LAT Launcher. Скачай LAT-Launcher_x64-setup.exe и запусти."
+          releaseBody: "Установщик LAT Launcher. Скачай LAT.Launcher_1.1.0_x64-setup.exe и запусти."
           releaseDraft: false
           prerelease: false

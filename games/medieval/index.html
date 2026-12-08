@@ -2013,7 +2013,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw})}
 // ===== Ультраграфика =====
-const VER=321,EVER=270;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=322,EVER=270;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -2530,7 +2530,7 @@ el.innerHTML=h}
 
 // ===== СБОРКИ (гайды как в Доте) + АККАУНТЫ (Firebase) =====
 const FB={key:'AIzaSyAZOIKTInBnwQ_S1Cq80Nz2yeiACcIRwpE',pid:'medieval-1753f'};
-function goLauncher(){try{if(window.opener&&!window.opener.closed){try{window.opener.focus()}catch(e){}window.close();setTimeout(()=>{if(!window.closed)location.href=LAUNCHER_URL||'./'},300);return}location.href=LAUNCHER_URL||'./'}catch(e){}}
+function goLauncher(){try{if(window.__TAURI_INTERNALS__&&localStorage.getItem('lat.app')==='1'){location.href=(LAUNCHER_URL||'./')+'?closewin=1';return}if(window.opener&&!window.opener.closed){try{window.opener.focus()}catch(e){}window.close();setTimeout(()=>{if(!window.closed)location.href=LAUNCHER_URL||'./'},300);return}location.href=LAUNCHER_URL||'./'}catch(e){}}
 const HOSTED=/^https?:$/.test(location.protocol)&&/\/games\/[^/]+\//.test(location.pathname);const LAUNCHER_URL=HOSTED?location.pathname.replace(/games\/[^/]+\/[^/]*$/,''):'';if(HOSTED){const _l=$('lnb');if(_l)_l.style.display='inline-flex';}
 if(HOSTED){try{const _a=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(!_a||!(_a.verified||_a.admin)||localStorage.getItem('lat.gate')!=='0a83526b99233badb09205a2b6ad0edbb40fb22596bf6523a9b08c74d1843042')location.replace(LAUNCHER_URL||'./')}catch(e){location.replace(LAUNCHER_URL||'./')}}
 const FB_DOC='https://firestore.googleapis.com/v1/projects/'+FB.pid+'/databases/(default)/documents';

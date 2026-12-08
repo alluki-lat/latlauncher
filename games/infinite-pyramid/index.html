@@ -96,7 +96,7 @@ body.pc .kbd{display:inline-block;min-width:22px;padding:1px 6px;margin:0 2px;bo
 </style>
 </head>
 <body>
-<a id="lbk" href="./" title="В лаунчер" aria-label="В лаунчер" onclick="if(window.opener&&!window.opener.closed){try{window.opener.focus()}catch(e){}window.close();return false}">←</a>
+<a id="lbk" href="./" title="В лаунчер" aria-label="В лаунчер" onclick="if(window.__TAURI_INTERNALS__&&localStorage.getItem('lat.app')==='1'){location.href=this.href+'?closewin=1';return false}if(window.opener&&!window.opener.closed){try{window.opener.focus()}catch(e){}window.close();return false}">←</a>
 <div id="menu" class="screen on">
   <svg id="mbg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
   <defs>
