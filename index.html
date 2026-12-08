@@ -64,6 +64,7 @@ input:focus{outline:0;border-color:var(--a1);box-shadow:0 0 0 3px #5ad1ff22}
 .ok{color:#7ff0c4}.wt{color:#ffd88a}
 .tabs{display:flex;gap:6px}.tabs button{flex:1;background:#ffffff10;color:var(--tx);font-weight:500;padding:10px 6px;font-size:14px}.tabs button.on{background:var(--grad);color:#07102a;font-weight:700}
 .top{display:flex;align-items:center;gap:14px}
+.bdg{background:#ff5d8f;color:#fff;border-radius:9px;padding:1px 7px;font-size:12px;font-weight:700;margin-left:4px}.fdot{width:9px;height:9px;border-radius:50%;background:#556;flex:none}.fdot.on{background:#3ddc84;box-shadow:0 0 6px #3ddc84}.fadd{display:flex;gap:6px;margin:10px 0 4px}.fadd input{flex:1;min-width:0}
 .prow{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
 .prow span{flex:1;font-size:14px;min-width:0}.prow small{color:var(--mu)}
 .prow button{padding:8px 10px;font-size:13px}.prow .av{width:34px;height:34px;font-size:14px}
@@ -123,7 +124,7 @@ const lbanLeft=u=>{const t=+(u&&u.lbanUntil)||0;return t>Date.now()?t:0};
 const avHtml=(a,cls='')=>'<div class="av '+cls+'"'+(a&&a.avatar?' style="background-image:url('+esc(a.avatar)+')"':'')+'>'+(a&&a.avatar?'':esc(((a&&(a.nick||a.login))||'?')[0].toUpperCase()))+'</div>';
 function status(a){return lbanLeft(a)?'забанен в лаунчере':a.rejected?'заявка отклонена':a.admin?'админ':a.mod?'модератор':a.verified?'проверен':'ждёт проверки'}
 function paintBan(){const b=$('ban'),t=ACT&&!ACT.admin?lbanLeft(ACT):0;if(!t){b.style.display='none';return}b.style.display='block';b.textContent='Аккаунт забанен в лаунчере '+banText(t)+(ACT.lbanReason?'. Причина: '+ACT.lbanReason:'')+'. Игры недоступны.'}
-function paintMe(){paintBan();$('me').style.display=LOCK?'none':'';const m=$('me');if(!ACT){m.className='me out';m.textContent='Войти';return}m.className='me';m.innerHTML=avHtml(ACT)+'<div><b>'+esc(ACT.nick||ACT.login)+'</b><small>'+status(ACT)+'</small></div>'}
+function paintMe(){paintBan();$('me').style.display=LOCK?'none':'';const m=$('me');if(!ACT){m.className='me out';m.textContent='Войти';return}m.className='me';m.innerHTML=avHtml(ACT)+'<div><b>'+esc(ACT.nick||ACT.login)+'</b>'+(FRS.inc.length?' <span class="bdg">'+FRS.inc.length+'</span>':'')+'<small>'+status(ACT)+'</small></div>'}
 async function refresh(){if(!ACT)return;try{await loadProfile();paintMe();if(GAMES.length)renderGames()}catch(e){if(e.code==='AUTH'){ACT=null;save()}paintMe()}}
 function route(){const n=!ACT?'login':(!ACT.verified&&!ACT.admin)?'pend':!gateOk()?'code':'';const was=LOCK;LOCK=n;const ov=$('ov');ov.classList.toggle('lock',!!n);if(n){ov.classList.add('on');if(n!==was||!ov.dataset.l)drawAcc();ov.dataset.l=n}else{if(was)closeAcc();ov.dataset.l='';if(was)loadFs()}paintMe();paintBan()}
 setInterval(async()=>{if(LOCK==='pend'&&!document.hidden){await refresh();route()}},20000);
@@ -137,8 +138,9 @@ function drawAcc(){const sh=$('sh');
  if(LOCK==='code'&&ACT){sh.innerHTML='<div class="lockhead"><img src="icon.svg" alt=""><h3>Аккаунт подтверждён</h3><p class="meta">Введите код доступа</p></div><input id="gc" class="codein" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" onkeydown="if(event.key===\'Enter\')gateGo()"><div class="err" id="ge" style="text-align:center"></div><button onclick="gateGo()">Войти</button><button class="ghost" onclick="logout()">Выйти</button>';return}
  if(!ACT){const up=AM==='up';sh.innerHTML=(LOCK?'<div class="lockhead"><img src="icon.svg" alt=""><h1 style="font-size:22px">LAT Launcher</h1></div>':'<button class="x" onclick="closeAcc()">×</button>')+'<h3>'+(up?'Создать аккаунт':'Вход')+'</h3><label>Логин (латиница, цифры, _ — от 3 до 16)</label><input id="l" maxlength="16" autocomplete="username" autocapitalize="off">'+(up?'<label>Ник в игре</label><input id="n" maxlength="20">':'')+'<label>Пароль (от 6 символов)</label><input id="p" type="password" maxlength="64" autocomplete="'+(up?'new-password':'current-password')+'"><div class="err" id="e"></div><button id="go" onclick="submit()">'+(up?'Создать':'Войти')+'</button><button class="ghost" onclick="AM=\''+(up?'in':'up')+'\';drawAcc()">'+(up?'У меня есть аккаунт':'Создать аккаунт')+'</button>'+(up?'<p class="meta">После создания аккаунт проверяет админ. Пока он не проверен, сборки в игре можно смотреть, но не создавать.</p>':'')+'<p class="meta">Один аккаунт — для Medieval и других игр платформы.</p>';return}
  let h='<button class="x" onclick="closeAcc()">×</button><div class="top"><div onclick="$(\'file\').click()" style="cursor:pointer">'+avHtml(ACT,'big')+'</div><div><h3>'+esc(ACT.nick||ACT.login)+'</h3><div class="meta">логин: '+esc(ACT.login)+'</div><div class="'+(ACT.verified||ACT.admin?'ok':'wt')+'" style="font-size:13px">'+status(ACT)+'</div></div></div>';
- if(ACT.admin||(ACT.mod&&!stl()))h+='<div class="tabs"><button class="'+(AT==='me'?'on':'')+'" onclick="AT=\'me\';drawAcc()">Профиль</button>'+(ACT.admin?'<button class="'+(AT==='req'?'on':'')+'" onclick="AT=\'req\';loadPend()">Заявки'+(PEND&&PEND.length?' ('+PEND.length+')':'')+'</button><button class="'+(AT==='plr'?'on':'')+'" onclick="loadPlayers()">Игроки</button>':'')+'<button class="'+(AT==='stu'?'on':'')+'" onclick="AT=\'stu\';STU=null;drawAcc()">Студия</button></div>';
- if(AT==='stu'&&(ACT.admin||ACT.mod)){h+=studioView()}
+ h+='<div class="tabs"><button class="'+(AT==='me'?'on':'')+'" onclick="AT=\'me\';drawAcc()">Профиль</button><button class="'+(AT==='fr'?'on':'')+'" onclick="AT=\'fr\';FRS.msg=\'\';drawAcc();frLoad()">Друзья'+(FRS.inc.length?' ('+FRS.inc.length+')':'')+'</button>'+((ACT.admin||(ACT.mod&&!stl()))?((ACT.admin?'<button class="'+(AT==='req'?'on':'')+'" onclick="AT=\'req\';loadPend()">Заявки'+(PEND&&PEND.length?' ('+PEND.length+')':'')+'</button><button class="'+(AT==='plr'?'on':'')+'" onclick="loadPlayers()">Игроки</button>':'')+'<button class="'+(AT==='stu'?'on':'')+'" onclick="AT=\'stu\';STU=null;drawAcc()">Студия</button>'):'')+'</div>';
+ if(AT==='fr'){h+=friendsView()}
+ else if(AT==='stu'&&(ACT.admin||ACT.mod)){h+=studioView()}
  else if(AT==='plr'&&ACT.admin){h+=playersView()}
  else if(AT==='req'&&ACT.admin){h+='<div id="pl">'+(PEND===null?'Загрузка…':!PEND.length?'<p class="meta">Заявок нет.</p>':PEND.map(p=>'<div class="prow"><span><b>'+esc(p.nick||p.login)+'</b><br><small>логин '+esc(p.login||'?')+' · '+(p.created?new Date(p.created).toLocaleString('ru-RU'):'?')+'</small></span><button onclick="verify(\''+p._id+'\',1)">Принять</button><button class="red" onclick="verify(\''+p._id+'\',0)">Отклонить</button></div>').join(''))+'</div><div class="err" id="e"></div>'}
  else{const s=ACT.stats||{};h+='<p style="font-size:14px;opacity:.85">Игр '+(s.games|0)+' · побед '+(s.wins|0)+' · поражений '+(s.losses|0)+'</p><div class="err" id="e"></div><button class="ghost" onclick="$(\'file\').click()">'+(ACT.avatar?'Сменить иконку':'Загрузить иконку')+'</button>'+(ACT.avatar?'<button class="ghost" onclick="setAvatar(\'\')">Убрать иконку</button>':'')+'<button class="ghost" onclick="refresh().then(drawAcc)">Обновить статус</button><button class="red" onclick="logout()">Выйти</button>'}
@@ -228,6 +230,38 @@ if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(
 try{caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}catch(e){}
 function paintInst(){const f=$('fsb');if(f)f.style.display=IN_APP?'inline-flex':'none';const d=$('dl');if(d)d.style.display=(IN_APP||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))?'none':'inline-flex'}
 paintInst();
+/* ===== Друзья (добавление и заявки; приглашения в пати — в самой игре) ===== */
+const FRS={list:null,inc:[],out:[],err:'',msg:'',busy:0,t:0,seen:{},av:{}};
+const frKey=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+const frOn=u=>{const v=FRS.seen[u];return!!v&&Math.abs(Date.now()-v)<150000};
+async function frQuery(col,field,op,val){const r=await fsReq(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:col}],where:{fieldFilter:{field:{fieldPath:field},op,value:fsV(val)}},limit:100}})});return(r||[]).filter(x=>x.document).map(x=>fsDoc(x.document))}
+async function frNickDoc(){if(!ACT||(ACT.nkOk&&ACT.nkAv===(ACT.avatar||'')))return;try{await fsReq('/nicks/'+ACT.login.toLowerCase(),{method:'PATCH',body:JSON.stringify(fsBody({uid:ACT.uid,nick:ACT.nick||ACT.login,login:ACT.login,avatar:ACT.avatar||''}))});ACT.nkOk=1;ACT.nkAv=ACT.avatar||'';save()}catch(e){}}
+async function frSeen(){if(!ACT||LOCK||document.hidden)return;try{await fsReq('/nicks/'+ACT.login.toLowerCase()+'?updateMask.fieldPaths=seen',{method:'PATCH',body:JSON.stringify(fsBody({seen:Date.now()}))})}catch(e){}}
+async function frLoad(force){if(!ACT||LOCK||FRS.busy)return;if(!force&&Date.now()-FRS.t<20000)return;FRS.busy=1;FRS.t=Date.now();
+ try{await frNickDoc();const[fl,inc,out]=await Promise.all([frQuery('friends','u','ARRAY_CONTAINS',ACT.uid),frQuery('freq','to','EQUAL',ACT.uid),frQuery('freq','from','EQUAL',ACT.uid)]);
+  FRS.list=fl.map(d=>{const o=d.a===ACT.uid?'b':'a';return{uid:d[o],nick:d[o+'n']||'Друг',id:d._id}}).sort((x,y)=>x.nick.localeCompare(y.nick));FRS.inc=inc;FRS.out=out;FRS.err='';
+  const ids=FRS.list.map(f=>f.uid).slice(0,30);if(ids.length){try{const L=await frQuery('nicks','uid','IN',ids);for(const d of L){FRS.av[d.uid]=d.avatar||'';FRS.seen[d.uid]=+d.seen||0}}catch(e){}}
+ }catch(e){FRS.err=errText(e)}FRS.busy=0;paintMe();if(AT==='fr'&&$('ov').classList.contains('on')&&!(document.activeElement&&document.activeElement.id==='fr_in'))drawAcc()}
+async function frAdd(){const i=$('fr_in'),e=$('fr_e'),l=(i.value||'').trim().toLowerCase();FRS.msg='';
+ if(!/^[a-z0-9_]{3,16}$/.test(l)){e.textContent='Введи логин друга (латиница, цифры, _).';return}if(l===ACT.login.toLowerCase()){e.textContent='Это твой логин 🙂';return}e.textContent='Ищу…';
+ try{let d;try{d=fsDoc(await fsReq('/nicks/'+l))}catch(x){if(x.code==='NOT_FOUND'){e.textContent='Игрок с таким логином не найден. Пусть он один раз зайдёт в свой аккаунт в лаунчере.';return}throw x}
+  if((FRS.list||[]).some(f=>f.uid===d.uid)){e.textContent=d.nick+' уже у тебя в друзьях.';return}
+  const back=FRS.inc.find(q=>q.from===d.uid);if(back){await frAccept(back);return}
+  await fsReq('/freq/'+ACT.uid+'_'+d.uid,{method:'PATCH',body:JSON.stringify(fsBody({from:ACT.uid,to:d.uid,fromNick:ACT.nick||ACT.login,toNick:d.nick,ts:Date.now()}))});
+  FRS.msg='Заявка отправлена: '+d.nick+'. Когда примет — появится в списке.';await frLoad(1)}catch(x){e.textContent=errText(x)}}
+async function frAccept(q){try{await fsReq('/friends/'+frKey(q.from,q.to),{method:'PATCH',body:JSON.stringify(fsBody({u:[q.from,q.to].sort(),a:q.from,b:q.to,an:q.fromNick,bn:ACT.nick||ACT.login,ts:Date.now()}))});await fsReq('/freq/'+q._id,{method:'DELETE'});FRS.msg=q.fromNick+' теперь твой друг';await frLoad(1)}catch(x){FRS.err=errText(x);drawAcc()}}
+async function frDel(id,txt){if(txt&&!confirm(txt))return;try{await fsReq('/'+id,{method:'DELETE'});await frLoad(1)}catch(x){FRS.err=errText(x);drawAcc()}}
+function friendsView(){const L=FRS.list;
+ let h='<p class="meta">Друзей добавляй здесь. Звать их в пати и лобби можно прямо в Medieval. Твой логин: <b>'+esc(ACT.login)+'</b></p><div class="fadd"><input id="fr_in" maxlength="16" placeholder="Логин друга" autocomplete="off" autocapitalize="off" onkeydown="if(event.key===\'Enter\')frAdd()"><button onclick="frAdd()">Добавить</button></div><div class="err" id="fr_e" style="color:#7ff0c4">'+esc(FRS.msg)+'</div>';
+ if(FRS.err)h+='<div class="err">'+esc(FRS.err)+'</div>';
+ if(FRS.inc.length)h+='<h4 style="margin:12px 0 0">Заявки</h4>'+FRS.inc.map(q=>'<div class="prow"><span><b>'+esc(q.fromNick)+'</b> хочет дружить</span><button onclick="frAccept(FRS.inc.find(z=>z._id===\''+q._id+'\'))">Принять</button><button class="ghost" onclick="frDel(\'freq/'+q._id+'\')">Нет</button></div>').join('');
+ h+='<h4 style="margin:12px 0 0">Друзья'+(L?' · '+L.filter(f=>frOn(f.uid)).length+' в сети':'')+'</h4>';
+ if(L===null)h+='<p class="meta">Загрузка…</p>';else if(!L.length)h+='<p class="meta">Пока никого. Добавь друга по логину.</p>';
+ else h+=L.slice().sort((a,b)=>(frOn(b.uid)?1:0)-(frOn(a.uid)?1:0)).map(f=>'<div class="prow"><i class="fdot'+(frOn(f.uid)?' on':'')+'"></i>'+avHtml({avatar:FRS.av[f.uid],nick:f.nick,login:f.nick})+'<span><b>'+esc(f.nick)+'</b><br><small>'+(frOn(f.uid)?'в сети':'не в сети')+'</small></span><button class="ghost" onclick="frDel(\'friends/'+f.id+'\',\'Удалить '+esc(f.nick).replace(/\'/g,'')+' из друзей?\')">✕</button></div>').join('');
+ if(FRS.out.length)h+='<h4 style="margin:12px 0 0">Ждут ответа</h4>'+FRS.out.map(q=>'<div class="prow"><span><b>'+esc(q.toNick)+'</b> — заявка отправлена</span><button class="ghost" onclick="frDel(\'freq/'+q._id+'\')">Отменить</button></div>').join('');
+ return h}
+setInterval(()=>{if(ACT&&!LOCK&&!document.hidden){frSeen();frLoad()}},45000);
+setTimeout(()=>{frSeen();frLoad(1)},2500);
 paintMe();route();refresh().then(route);load();
 </script>
 </body>
