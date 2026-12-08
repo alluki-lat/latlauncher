@@ -57,6 +57,7 @@ input:focus{outline:0;border-color:var(--a1);box-shadow:0 0 0 3px #5ad1ff22}
 .prow span{flex:1;font-size:14px;min-width:0}.prow small{color:var(--mu)}
 .prow button{padding:8px 10px;font-size:13px}.prow .av{width:34px;height:34px;font-size:14px}
 .x{position:absolute;right:12px;top:10px;background:none!important;color:var(--tx);font-size:24px;padding:4px 10px}
+#gate{position:fixed;inset:0;z-index:99;background:radial-gradient(800px 500px at 50% 0%,#3a2a8a66,transparent 60%),#0b0d1f;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}#gate.on{display:flex}#gate img{width:64px;height:64px;filter:drop-shadow(0 0 14px #5ad1ff88)}#gate input{max-width:220px;text-align:center;font-size:28px;letter-spacing:10px}#gate button{min-width:220px}#gate .err{min-height:20px}
 #ban{display:none;color:#ffb4cc;background:#3a1030;border:1px solid #7a2450;border-radius:12px;padding:10px 12px}
 </style>
 </head>
@@ -65,9 +66,18 @@ input:focus{outline:0;border-color:var(--a1);box-shadow:0 0 0 3px #5ad1ff22}
 <div class="msg" id="ban"></div>
 <div class="msg" id="msg">Загрузка списка игр…</div>
 <main id="list"></main>
+<div id="gate"><img src="icon.svg" alt=""><h1 style="font-size:24px">LAT Launcher</h1><p class="meta">Введите код доступа</p><input id="gc" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" onkeydown="if(event.key==='Enter')gateGo()"><div class="err" id="ge"></div><button onclick="gateGo()">Войти</button></div>
 <div id="ov" onclick="if(event.target===this)closeAcc()"><div class="sheet" id="sh"></div></div>
 <input type="file" id="file" accept="image/*" hidden>
 <script>
+/* ===== Код доступа ===== */
+const GH='0a83526b99233badb09205a2b6ad0edbb40fb22596bf6523a9b08c74d1843042';
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let GF=0,GL=0;
+async function gateGo(){const e=document.getElementById('ge');if(Date.now()<GL){e.textContent='Подождите немного…';return}const v=document.getElementById('gc').value.trim();let h='';try{h=await sha('lat-launcher:'+v)}catch(x){e.textContent='Браузер не поддерживается.';return}
+ if(h===GH){try{localStorage.setItem('lat.gate',GH)}catch(x){}document.getElementById('gate').classList.remove('on');return}
+ GF++;e.textContent='Неверный код.';document.getElementById('gc').value='';if(GF>=5){GF=0;GL=Date.now()+30000;e.textContent='Слишком много попыток. Подождите 30 секунд.'}}
+try{if(localStorage.getItem('lat.gate')!==GH)document.getElementById('gate').classList.add('on')}catch(x){document.getElementById('gate').classList.add('on')}
 /* ===== Firebase (REST, как в игре) ===== */
 const FB={key:'AIzaSyAZOIKTInBnwQ_S1Cq80Nz2yeiACcIRwpE',pid:'medieval-1753f'};
 const FB_DOC='https://firestore.googleapis.com/v1/projects/'+FB.pid+'/databases/(default)/documents';
