@@ -1,0 +1,23 @@
+{
+  "platform": {
+    "name": "LAT Launcher",
+    "version": 5
+  },
+  "games": [
+    {
+      "id": "medieval",
+      "title": "Medieval",
+      "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
+      "author": "alluki",
+      "path": "games/medieval/index.html",
+      "version": 309,
+      "updated": "2026-12-08",
+      "color": "#8b6dff",
+      "notes": [
+        "Бан теперь двух видов: в лаунчере (на все игры) и в игре (только тут)",
+        "Подтверждение игроков — только в лаунчере",
+        "В игре остались список игроков и баны игры"
+      ]
+    }
+  ]
+}

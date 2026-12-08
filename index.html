@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LAT Launcher</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#0b0d1f">
+<style>
+:root{--bg:#0b0d1f;--card:#14173a;--card2:#1b1f4d;--line:#2e3478;--tx:#e6eaff;--mu:#8d96d4;--a1:#5ad1ff;--a2:#8b6dff;--grad:linear-gradient(135deg,#4cc9ff,#8b6dff 60%,#c06bff)}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(900px 500px at 85% -10%,#3a2a8a55,transparent 60%),radial-gradient(800px 500px at 0% 0%,#1b5fa055,transparent 60%),var(--bg);background-attachment:fixed;color:var(--tx);font:16px/1.45 system-ui,-apple-system,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px 40px}
+header{max-width:900px;margin:0 auto;padding:22px 0 16px;display:flex;align-items:center;gap:12px}
+header>img{width:42px;height:42px;filter:drop-shadow(0 0 10px #5ad1ff66)}
+h1{font-size:21px;letter-spacing:.4px;white-space:nowrap;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.me{margin-left:auto;display:flex;align-items:center;gap:10px;background:#ffffff0d;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:99px;padding:5px 14px 5px 5px;cursor:pointer;max-width:52%;min-width:0;transition:.2s}
+.me:hover{border-color:var(--a1);box-shadow:0 0 18px #5ad1ff33}
+.me b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me small{display:block;font-size:11px;color:var(--mu)}
+.me.out{padding:10px 20px;background:var(--grad);color:#07102a;font-weight:700;border:0}
+.av{width:38px;height:38px;border-radius:50%;background:var(--card2) center/cover;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--a1);flex:none;overflow:hidden;box-shadow:0 0 0 2px var(--a2)}
+.av.big{width:96px;height:96px;font-size:36px;box-shadow:0 0 0 3px var(--a1),0 0 24px #8b6dff66}
+main{max-width:900px;margin:0 auto;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:11px;position:relative;overflow:hidden;transition:.25s}
+.card:hover{transform:translateY(-3px);border-color:var(--a1);box-shadow:0 12px 36px #4cc9ff22}
+.card:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--grad)}
+.card:after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#8b6dff44,transparent 70%);pointer-events:none}
+.card h2{font-size:22px}
+.tag{color:var(--mu);font-size:14px}
+.meta{font-size:12px;color:var(--mu);opacity:.8}
+.badge{align-self:flex-start;font-size:12px;padding:4px 10px;border-radius:99px;background:#ffffff10;border:1px solid var(--line);color:var(--tx)}
+.badge.new{background:#8b6dff33;border-color:var(--a2);color:#d8ccff}
+ul{padding-left:18px;font-size:13px;color:var(--mu)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:var(--grad);color:#07102a;font-weight:700;transition:.15s}
+button:hover{filter:brightness(1.1)}button:active{transform:scale(.97)}
+.row{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.row>*{flex:1}
+.card .row button{padding:14px 16px;font-size:16px;box-shadow:0 6px 20px #8b6dff44}
+.ghost{background:#ffffff12!important;color:var(--tx)!important;font-weight:500!important;border:1px solid var(--line)!important}
+.red{background:#4a1530!important;color:#ffb4cc!important;border:1px solid #7a2450!important}
+.msg{max-width:900px;margin:0 auto 14px;font-size:13px;color:var(--mu)}
+#ov{position:fixed;inset:0;background:#02031099;backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#ov.on{display:flex}
+.sheet{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:22px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;position:relative}
+@media(min-width:600px){#ov{align-items:center}.sheet{border-radius:22px}}
+.sheet h3{font-size:19px}
+label{font-size:12px;color:var(--mu);margin-top:4px}
+input{font:inherit;background:#0a0c22;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--tx);width:100%}
+input:focus{outline:0;border-color:var(--a1);box-shadow:0 0 0 3px #5ad1ff22}
+.err{color:#ff9ab8;font-size:13px;min-height:18px}
+.ok{color:#7ff0c4}.wt{color:#ffd88a}
+.tabs{display:flex;gap:6px}.tabs button{flex:1;background:#ffffff10;color:var(--tx);font-weight:500;padding:10px 6px;font-size:14px}.tabs button.on{background:var(--grad);color:#07102a;font-weight:700}
+.top{display:flex;align-items:center;gap:14px}
+.prow{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.prow span{flex:1;font-size:14px;min-width:0}.prow small{color:var(--mu)}
+.prow button{padding:8px 10px;font-size:13px}.prow .av{width:34px;height:34px;font-size:14px}
+.x{position:absolute;right:12px;top:10px;background:none!important;color:var(--tx);font-size:24px;padding:4px 10px}
+#ban{display:none;color:#ffb4cc;background:#3a1030;border:1px solid #7a2450;border-radius:12px;padding:10px 12px}
+</style>
+</head>
+<body>
+<header><img src="icon.svg" alt=""><h1>LAT Launcher</h1><div class="me out" id="me" onclick="openAcc()">Войти</div></header>
+<div class="msg" id="ban"></div>
+<div class="msg" id="msg">Загрузка списка игр…</div>
+<main id="list"></main>
+<div id="ov" onclick="if(event.target===this)closeAcc()"><div class="sheet" id="sh"></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<script>
+/* ===== Firebase (REST, как в игре) ===== */
+const FB={key:'AIzaSyAZOIKTInBnwQ_S1Cq80Nz2yeiACcIRwpE',pid:'medieval-1753f'};
+const FB_DOC='https://firestore.googleapis.com/v1/projects/'+FB.pid+'/databases/(default)/documents';
+const ACC_KEY='medieval-acc';   // тот же ключ, что читает игра — вход общий
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fsV(v){if(v===null||v===undefined)return{nullValue:null};if(typeof v==='boolean')return{booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return{stringValue:v};if(Array.isArray(v))return{arrayValue:v.length?{values:v.map(fsV)}:{}};const f={};for(const k in v)f[k]=fsV(v[k]);return{mapValue:{fields:f}}}
+function fsP(v){if(!v)return null;if('nullValue' in v)return null;if('booleanValue' in v)return v.booleanValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;if('stringValue' in v)return v.stringValue;if('timestampValue' in v)return v.timestampValue;if('arrayValue' in v)return(v.arrayValue.values||[]).map(fsP);if('mapValue' in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=fsP(f[k]);return o}return null}
+function fsDoc(d){const o={},f=d.fields||{};for(const k in f)o[k]=fsP(f[k]);o._id=d.name.split('/').pop();return o}
+function fsBody(o){const f={};for(const k in o)if(k[0]!=='_')f[k]=fsV(o[k]);return{fields:f}}
+class FbErr extends Error{constructor(c,m){super(m);this.code=c}}
+async function fbFetch(url,opt){let r;try{r=await fetch(url,opt)}catch(e){throw new FbErr('NET','')}let j=null;try{j=await r.json()}catch(e){}if(r.ok)return j||{};const er=j&&j.error||{},st=er.status||'',m=er.message||'';
+ if(r.status===429||st==='RESOURCE_EXHAUSTED')throw new FbErr('QUOTA',m);if(st==='PERMISSION_DENIED'||r.status===403)throw new FbErr('PERMISSION_DENIED',m);if(r.status===401||st==='UNAUTHENTICATED')throw new FbErr('AUTH',m);if(st==='NOT_FOUND'||r.status===404)throw new FbErr('NOT_FOUND',m);throw new FbErr(m.split(' ')[0]||st||('HTTP'+r.status),m)}
+function errText(e){const c=e&&e.code||'';if(c==='QUOTA')return'Сервер на сегодня исчерпал лимит. Попробуйте завтра.';if(c==='NET')return'Нет связи с сервером. Проверьте интернет.';if(c==='EMAIL_EXISTS')return'Такой логин уже занят.';if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(c))return'Неверный логин или пароль.';if(/WEAK_PASSWORD/.test(c))return'Пароль должен быть не короче 6 символов.';if(/TOO_MANY_ATTEMPTS/.test(c))return'Слишком много попыток. Подождите немного.';if(c==='PERMISSION_DENIED')return'Нет прав на это действие.';if(c==='AUTH')return'Сессия закончилась. Войдите заново.';return'Ошибка: '+c}
+
+/* ===== Сессия ===== */
+let ACT=null;try{ACT=JSON.parse(localStorage.getItem(ACC_KEY)||'null')}catch(e){}
+const save=()=>{try{ACT?localStorage.setItem(ACC_KEY,JSON.stringify(ACT)):localStorage.removeItem(ACC_KEY)}catch(e){}};
+const accEmail=l=>l.toLowerCase()+'@medieval.game';
+async function auth(kind,login,pass){const j=await fbFetch('https://identitytoolkit.googleapis.com/v1/accounts:'+kind+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:accEmail(login),password:pass,returnSecureToken:true})});return{uid:j.localId,it:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000}}
+async function tok(){if(!ACT)throw new FbErr('AUTH','');if(ACT.it&&ACT.exp-60000>Date.now())return ACT.it;const j=await fbFetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ACT.rt)});ACT.it=j.id_token;ACT.rt=j.refresh_token||ACT.rt;ACT.exp=Date.now()+(+j.expires_in||3600)*1000;save();return ACT.it}
+async function fsReq(path,opt={}){return fbFetch(FB_DOC+path,Object.assign({},opt,{headers:{'Content-Type':'application/json',Authorization:'Bearer '+await tok()}}))}
+async function loadProfile(){const p=fsDoc(await fsReq('/users/'+ACT.uid));ACT.nick=p.nick;ACT.verified=!!p.verified;ACT.admin=!!p.admin;ACT.stats=p.stats||{};ACT.banUntil=+p.banUntil||0;ACT.banReason=p.banReason||'';ACT.lbanUntil=+p.lbanUntil||0;ACT.lbanReason=p.lbanReason||'';ACT.avatar=p.avatar||'';save();return p}
+async function register(login,pass,nick){const a=await auth('signUp',login,pass);ACT={uid:a.uid,login,nick,it:a.it,rt:a.rt,exp:a.exp,verified:false,admin:false};save();
+ await fsReq('/users/'+a.uid,{method:'PATCH',body:JSON.stringify(fsBody({login,nick,verified:false,admin:false,created:Date.now(),stats:{games:0,wins:0,losses:0}}))})}
+async function login(l,p){const a=await auth('signInWithPassword',l,p);ACT={uid:a.uid,login:l,it:a.it,rt:a.rt,exp:a.exp};save();
+ try{await loadProfile()}catch(e){if(e.code==='NOT_FOUND'){ACT.nick=l;ACT.verified=false;ACT.admin=false;ACT.rejected=1;save()}else throw e}}
+const logout=()=>{ACT=null;save();paintMe();closeAcc()};
+const banLeft=u=>{const t=+(u&&u.banUntil)||0;return t>Date.now()?t:0};
+const lbanLeft=u=>{const t=+(u&&u.lbanUntil)||0;return t>Date.now()?t:0};
+
+/* ===== Шапка и аватар ===== */
+const avHtml=(a,cls='')=>'<div class="av '+cls+'"'+(a&&a.avatar?' style="background-image:url('+esc(a.avatar)+')"':'')+'>'+(a&&a.avatar?'':esc(((a&&(a.nick||a.login))||'?')[0].toUpperCase()))+'</div>';
+function status(a){return lbanLeft(a)?'забанен в лаунчере':a.rejected?'заявка отклонена':a.admin?'админ':a.verified?'проверен':'ждёт проверки'}
+function paintBan(){const b=$('ban'),t=ACT&&!ACT.admin?lbanLeft(ACT):0;if(!t){b.style.display='none';return}b.style.display='block';b.textContent='Аккаунт забанен в лаунчере '+banText(t)+(ACT.lbanReason?'. Причина: '+ACT.lbanReason:'')+'. Игры недоступны.'}
+function paintMe(){paintBan();const m=$('me');if(!ACT){m.className='me out';m.textContent='Войти';return}m.className='me';m.innerHTML=avHtml(ACT)+'<div><b>'+esc(ACT.nick||ACT.login)+'</b><small>'+status(ACT)+'</small></div>'}
+async function refresh(){if(!ACT)return;try{await loadProfile();paintMe()}catch(e){if(e.code==='AUTH'){ACT=null;save()}paintMe()}}
+
+/* ===== Окно аккаунта ===== */
+let AM='in',AT='me',PEND=null,PLR=null,PLF='',PLB=null;const BANF=9e15;
+function openAcc(){AM='in';AT='me';$('ov').classList.add('on');drawAcc();if(ACT)refresh().then(drawAcc)}
+function closeAcc(){$('ov').classList.remove('on')}
+function drawAcc(){const sh=$('sh');
+ if(!ACT){const up=AM==='up';sh.innerHTML='<button class="x" onclick="closeAcc()">×</button><h3>'+(up?'Создать аккаунт':'Вход')+'</h3><label>Логин (латиница, цифры, _ — от 3 до 16)</label><input id="l" maxlength="16" autocomplete="username" autocapitalize="off">'+(up?'<label>Ник в игре</label><input id="n" maxlength="20">':'')+'<label>Пароль (от 6 символов)</label><input id="p" type="password" maxlength="64" autocomplete="'+(up?'new-password':'current-password')+'"><div class="err" id="e"></div><button id="go" onclick="submit()">'+(up?'Создать':'Войти')+'</button><button class="ghost" onclick="AM=\''+(up?'in':'up')+'\';drawAcc()">'+(up?'У меня есть аккаунт':'Создать аккаунт')+'</button>'+(up?'<p class="meta">После создания аккаунт проверяет админ. Пока он не проверен, сборки в игре можно смотреть, но не создавать.</p>':'')+'<p class="meta">Один аккаунт — для Medieval и других игр платформы.</p>';return}
+ let h='<button class="x" onclick="closeAcc()">×</button><div class="top"><div onclick="$(\'file\').click()" style="cursor:pointer">'+avHtml(ACT,'big')+'</div><div><h3>'+esc(ACT.nick||ACT.login)+'</h3><div class="meta">логин: '+esc(ACT.login)+'</div><div class="'+(ACT.verified||ACT.admin?'ok':'wt')+'" style="font-size:13px">'+status(ACT)+'</div></div></div>';
+ if(ACT.admin)h+='<div class="tabs"><button class="'+(AT==='me'?'on':'')+'" onclick="AT=\'me\';drawAcc()">Профиль</button><button class="'+(AT==='req'?'on':'')+'" onclick="AT=\'req\';loadPend()">Заявки'+(PEND&&PEND.length?' ('+PEND.length+')':'')+'</button><button class="'+(AT==='plr'?'on':'')+'" onclick="loadPlayers()">Игроки</button></div>';
+ if(AT==='plr'&&ACT.admin){h+=playersView()}
+ else if(AT==='req'&&ACT.admin){h+='<div id="pl">'+(PEND===null?'Загрузка…':!PEND.length?'<p class="meta">Заявок нет.</p>':PEND.map(p=>'<div class="prow"><span><b>'+esc(p.nick||p.login)+'</b><br><small>логин '+esc(p.login||'?')+' · '+(p.created?new Date(p.created).toLocaleString('ru-RU'):'?')+'</small></span><button onclick="verify(\''+p._id+'\',1)">Принять</button><button class="red" onclick="verify(\''+p._id+'\',0)">Отклонить</button></div>').join(''))+'</div><div class="err" id="e"></div>'}
+ else{const s=ACT.stats||{};h+='<p style="font-size:14px;opacity:.85">Игр '+(s.games|0)+' · побед '+(s.wins|0)+' · поражений '+(s.losses|0)+'</p><div class="err" id="e"></div><button class="ghost" onclick="$(\'file\').click()">'+(ACT.avatar?'Сменить иконку':'Загрузить иконку')+'</button>'+(ACT.avatar?'<button class="ghost" onclick="setAvatar(\'\')">Убрать иконку</button>':'')+'<button class="ghost" onclick="refresh().then(drawAcc)">Обновить статус</button><button class="red" onclick="logout()">Выйти</button>'}
+ sh.innerHTML=h}
+async function submit(){const l=($('l').value||'').trim(),p=$('p').value||'',n=$('n')?($('n').value||'').trim().replace(/[<>]/g,'').slice(0,20):'',e=$('e'),b=$('go');
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(l)){e.textContent='Логин: 3–16 символов, латиница, цифры и _.';return}if(p.length<6){e.textContent='Пароль не короче 6 символов.';return}
+ b.disabled=true;e.textContent='Подождите…';try{if(AM==='up')await register(l,p,n||l);else await login(l,p);paintMe();drawAcc()}catch(x){e.textContent=errText(x);b.disabled=false}}
+async function loadPend(){AT='req';PEND=null;drawAcc();try{const r=await fsReq(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'users'}],where:{fieldFilter:{field:{fieldPath:'verified'},op:'EQUAL',value:{booleanValue:false}}},limit:200}})});PEND=(r||[]).filter(x=>x.document).map(x=>fsDoc(x.document));drawAcc()}catch(x){PEND=[];drawAcc();$('e').textContent=errText(x)}}
+async function loadPlayers(){AT='plr';PLR=null;PLB=null;drawAcc();try{const r=await fsReq('/users?pageSize=300');PLR=(r.documents||[]).map(fsDoc).sort((a,b)=>(b.created||0)-(a.created||0));drawAcc()}catch(x){PLR=[];drawAcc();$('e').textContent=errText(x)}}
+const banText=t=>t>=BANF?'навсегда':'до '+new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+function playersView(){if(PLR===null)return'Загрузка…';const f=PLF.toLowerCase();const L=PLR.filter(u=>!f||(u.login||'').toLowerCase().includes(f)||(u.nick||'').toLowerCase().includes(f));
+ const D=[['1 час',36e5],['1 день',864e5],['3 дня',2592e5],['7 дней',6048e5],['30 дней',2592e6],['Навсегда',BANF]];
+ return'<input id="pf" placeholder="Поиск по нику или логину" value="'+esc(PLF)+'" oninput="PLF=this.value;drawAcc();const i=$(\'pf\');i.focus();i.setSelectionRange(i.value.length,i.value.length)"><p class="meta">Всего аккаунтов: '+PLR.length+'. Бан здесь — на весь лаунчер; бан в игре даётся в самой игре.</p>'+
+ (L.length?L.map(u=>{const bl=lbanLeft(u),me=ACT&&u._id===ACT.uid;let h='<div class="prow">'+avHtml(u)+'<span><b>'+esc(u.nick||u.login)+'</b> · '+esc(u.login||'?')+'<br><small>'+(u.admin?'<i class="ok">админ</i>':u.verified?'проверен':'<i class="wt">ждёт проверки</i>')+(bl?' · бан лаунчера '+banText(bl)+(u.lbanReason?' — '+esc(u.lbanReason):''):'')+(banLeft(u)?' · бан в игре '+banText(banLeft(u)):'')+'</small></span>';
+  if(!u.admin&&!me){h+=bl?'<button class="ghost" onclick="ban(\''+u._id+'\',0)">Разбан</button>':'<button class="red" onclick="PLB=PLB===\''+u._id+'\'?null:\''+u._id+'\';drawAcc()">Бан</button>';if(!u.verified)h+='<button onclick="verify(\''+u._id+'\',1)">Принять</button>'}
+  h+='</div>';
+  if(PLB===u._id)h+='<div style="padding:6px 0 10px"><input id="br" maxlength="120" placeholder="Причина (необязательно)"><div class="row" style="margin-top:8px">'+D.map(d=>'<button class="red" onclick="ban(\''+u._id+'\','+d[1]+')">'+d[0]+'</button>').join('')+'</div></div>';
+  return h}).join(''):'<p class="meta">Никого не найдено.</p>')+'<div class="err" id="e"></div>'}
+async function ban(uid,ms){const u=(PLR||[]).find(x=>x._id===uid);if(!u)return;const rs=$('br')?($('br').value||'').trim().slice(0,120):'';const t=ms?(ms>=BANF?BANF:Date.now()+ms):0;
+ try{await fsReq('/users/'+uid+'?updateMask.fieldPaths=lbanUntil&updateMask.fieldPaths=lbanReason',{method:'PATCH',body:JSON.stringify(fsBody({lbanUntil:t,lbanReason:ms?rs:''}))});u.lbanUntil=t;u.lbanReason=ms?rs:'';PLB=null;drawAcc()}catch(x){$('e').textContent=errText(x)}}
+async function verify(uid,ok){try{if(ok)await fsReq('/users/'+uid+'?updateMask.fieldPaths=verified',{method:'PATCH',body:JSON.stringify(fsBody({verified:true}))});else await fsReq('/users/'+uid,{method:'DELETE'});PEND=(PEND||[]).filter(p=>p._id!==uid);if(PLR){if(ok){const q=PLR.find(x=>x._id===uid);if(q)q.verified=true}else PLR=PLR.filter(x=>x._id!==uid)}drawAcc()}catch(x){$('e').textContent=errText(x)}}
+
+/* ===== Иконка аккаунта ===== */
+async function setAvatar(url){const e=$('e');try{await fsReq('/users/'+ACT.uid+'?updateMask.fieldPaths=avatar',{method:'PATCH',body:JSON.stringify(fsBody({avatar:url}))});ACT.avatar=url;save();paintMe();drawAcc()}catch(x){if(e)e.textContent=errText(x)}}
+$('file').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f||!ACT)return;
+ const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const S=128,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(u);setAvatar(c.toDataURL('image/jpeg',.82))};
+ img.onerror=()=>{const e=$('e');if(e)e.textContent='Не удалось прочитать картинку.'};img.src=u};
+
+/* ===== Игры ===== */
+const KEY='lat.played';
+const seen=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};
+async function load(){const msg=$('msg');
+ try{const d=await(await fetch('games.json?t='+Date.now(),{cache:'no-store'})).json();
+  msg.textContent='Игры всегда открываются в последней версии. Платформа v'+d.platform.version+'.';
+  const s=seen(),list=$('list');
+  list.innerHTML=d.games.map(g=>{const last=s[g.id],isNew=last&&last<g.version,first=!last;
+   const b=first?'<span class="badge">Новая для вас</span>':isNew?'<span class="badge new">Обновлено: v'+last+' → v'+g.version+'</span>':'<span class="badge">v'+g.version+' · актуальная</span>';
+   return'<div class="card" style="--c:'+esc(g.color)+'"><h2>'+esc(g.title)+'</h2><div class="tag">'+esc(g.tagline)+'</div>'+b+(isNew?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'<div class="meta">Автор: '+esc(g.author)+' · обновлено '+esc(g.updated)+'</div><div class="row"><button data-id="'+esc(g.id)+'" data-v="'+g.version+'" data-p="'+esc(g.path)+'">Играть</button></div></div>'}).join('');
+  list.onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;if(ACT&&!ACT.admin&&lbanLeft(ACT)){paintBan();scrollTo(0,0);return}const o=seen();o[b.dataset.id]=+b.dataset.v;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}location.href=b.dataset.p+'?v='+b.dataset.v}}
+ catch(e){msg.textContent='Не удалось загрузить список игр. Проверьте интернет.'}}
+paintMe();refresh();load();
+</script>
+</body>
+</html>
