@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 4
+    "version": 5
   },
   "games": [
     {
@@ -12,7 +12,7 @@
       "path": "games/medieval/index.html",
       "version": 309,
       "updated": "2026-12-08",
-      "color": "#c9a24a",
+      "color": "#8b6dff",
       "notes": [
         "Бан теперь двух видов: в лаунчере (на все игры) и в игре (только тут)",
         "Подтверждение игроков — только в лаунчере",
