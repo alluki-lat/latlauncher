@@ -47,7 +47,7 @@ input{font:inherit;background:#12100d;border:1px solid #3a3022;border-radius:10p
 .tabs{display:flex;gap:6px}.tabs button{flex:1;background:#2d2619;color:#eadfc8;font-weight:500}.tabs button.on{background:#c9a24a;color:#1a1409;font-weight:700}
 .top{display:flex;align-items:center;gap:14px}
 .prow{display:flex;gap:8px;align-items:center;border-top:1px solid #2d2619;padding:10px 0}
-.prow span{flex:1;font-size:14px}.prow small{opacity:.6}
+.prow span{flex:1;font-size:14px;min-width:0}.prow .av{width:34px;height:34px;font-size:14px}.tabs button{padding:10px 6px;font-size:14px}.prow small{opacity:.6}
 .prow button{padding:8px 10px;font-size:13px}
 .x{position:absolute;right:14px;top:10px;background:none;color:#eadfc8;font-size:22px;padding:4px 10px}
 </style>
@@ -96,21 +96,34 @@ function paintMe(){const m=$('me');if(!ACT){m.className='me out';m.textContent='
 async function refresh(){if(!ACT)return;try{await loadProfile();paintMe()}catch(e){if(e.code==='AUTH'){ACT=null;save()}paintMe()}}
 
 /* ===== Окно аккаунта ===== */
-let AM='in',AT='me',PEND=null;
+let AM='in',AT='me',PEND=null,PLR=null,PLF='',PLB=null;const BANF=9e15;
 function openAcc(){AM='in';AT='me';$('ov').classList.add('on');drawAcc();if(ACT)refresh().then(drawAcc)}
 function closeAcc(){$('ov').classList.remove('on')}
 function drawAcc(){const sh=$('sh');
  if(!ACT){const up=AM==='up';sh.innerHTML='<button class="x" onclick="closeAcc()">×</button><h3>'+(up?'Создать аккаунт':'Вход')+'</h3><label>Логин (латиница, цифры, _ — от 3 до 16)</label><input id="l" maxlength="16" autocomplete="username" autocapitalize="off">'+(up?'<label>Ник в игре</label><input id="n" maxlength="20">':'')+'<label>Пароль (от 6 символов)</label><input id="p" type="password" maxlength="64" autocomplete="'+(up?'new-password':'current-password')+'"><div class="err" id="e"></div><button id="go" onclick="submit()">'+(up?'Создать':'Войти')+'</button><button class="ghost" onclick="AM=\''+(up?'in':'up')+'\';drawAcc()">'+(up?'У меня есть аккаунт':'Создать аккаунт')+'</button>'+(up?'<p class="meta">После создания аккаунт проверяет админ. Пока он не проверен, сборки в игре можно смотреть, но не создавать.</p>':'')+'<p class="meta">Один аккаунт — для Medieval и других игр платформы.</p>';return}
  let h='<button class="x" onclick="closeAcc()">×</button><div class="top"><div onclick="$(\'file\').click()" style="cursor:pointer">'+avHtml(ACT,'big')+'</div><div><h3>'+esc(ACT.nick||ACT.login)+'</h3><div class="meta">логин: '+esc(ACT.login)+'</div><div class="'+(ACT.verified||ACT.admin?'ok':'wt')+'" style="font-size:13px">'+status(ACT)+'</div></div></div>';
- if(ACT.admin)h+='<div class="tabs"><button class="'+(AT==='me'?'on':'')+'" onclick="AT=\'me\';drawAcc()">Профиль</button><button class="'+(AT==='req'?'on':'')+'" onclick="AT=\'req\';loadPend()">Заявки'+(PEND&&PEND.length?' ('+PEND.length+')':'')+'</button></div>';
- if(AT==='req'&&ACT.admin){h+='<div id="pl">'+(PEND===null?'Загрузка…':!PEND.length?'<p class="meta">Заявок нет.</p>':PEND.map(p=>'<div class="prow"><span><b>'+esc(p.nick||p.login)+'</b><br><small>логин '+esc(p.login||'?')+' · '+(p.created?new Date(p.created).toLocaleString('ru-RU'):'?')+'</small></span><button onclick="verify(\''+p._id+'\',1)">Принять</button><button class="red" onclick="verify(\''+p._id+'\',0)">Отклонить</button></div>').join(''))+'</div><div class="err" id="e"></div>'}
+ if(ACT.admin)h+='<div class="tabs"><button class="'+(AT==='me'?'on':'')+'" onclick="AT=\'me\';drawAcc()">Профиль</button><button class="'+(AT==='req'?'on':'')+'" onclick="AT=\'req\';loadPend()">Заявки'+(PEND&&PEND.length?' ('+PEND.length+')':'')+'</button><button class="'+(AT==='plr'?'on':'')+'" onclick="loadPlayers()">Игроки</button></div>';
+ if(AT==='plr'&&ACT.admin){h+=playersView()}
+ else if(AT==='req'&&ACT.admin){h+='<div id="pl">'+(PEND===null?'Загрузка…':!PEND.length?'<p class="meta">Заявок нет.</p>':PEND.map(p=>'<div class="prow"><span><b>'+esc(p.nick||p.login)+'</b><br><small>логин '+esc(p.login||'?')+' · '+(p.created?new Date(p.created).toLocaleString('ru-RU'):'?')+'</small></span><button onclick="verify(\''+p._id+'\',1)">Принять</button><button class="red" onclick="verify(\''+p._id+'\',0)">Отклонить</button></div>').join(''))+'</div><div class="err" id="e"></div>'}
  else{const s=ACT.stats||{};h+='<p style="font-size:14px;opacity:.85">Игр '+(s.games|0)+' · побед '+(s.wins|0)+' · поражений '+(s.losses|0)+'</p><div class="err" id="e"></div><button class="ghost" onclick="$(\'file\').click()">'+(ACT.avatar?'Сменить иконку':'Загрузить иконку')+'</button>'+(ACT.avatar?'<button class="ghost" onclick="setAvatar(\'\')">Убрать иконку</button>':'')+'<button class="ghost" onclick="refresh().then(drawAcc)">Обновить статус</button><button class="red" onclick="logout()">Выйти</button>'}
  sh.innerHTML=h}
 async function submit(){const l=($('l').value||'').trim(),p=$('p').value||'',n=$('n')?($('n').value||'').trim().replace(/[<>]/g,'').slice(0,20):'',e=$('e'),b=$('go');
  if(!/^[A-Za-z0-9_]{3,16}$/.test(l)){e.textContent='Логин: 3–16 символов, латиница, цифры и _.';return}if(p.length<6){e.textContent='Пароль не короче 6 символов.';return}
  b.disabled=true;e.textContent='Подождите…';try{if(AM==='up')await register(l,p,n||l);else await login(l,p);paintMe();drawAcc()}catch(x){e.textContent=errText(x);b.disabled=false}}
 async function loadPend(){AT='req';PEND=null;drawAcc();try{const r=await fsReq(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'users'}],where:{fieldFilter:{field:{fieldPath:'verified'},op:'EQUAL',value:{booleanValue:false}}},limit:200}})});PEND=(r||[]).filter(x=>x.document).map(x=>fsDoc(x.document));drawAcc()}catch(x){PEND=[];drawAcc();$('e').textContent=errText(x)}}
-async function verify(uid,ok){try{if(ok)await fsReq('/users/'+uid+'?updateMask.fieldPaths=verified',{method:'PATCH',body:JSON.stringify(fsBody({verified:true}))});else await fsReq('/users/'+uid,{method:'DELETE'});PEND=(PEND||[]).filter(p=>p._id!==uid);drawAcc()}catch(x){$('e').textContent=errText(x)}}
+async function loadPlayers(){AT='plr';PLR=null;PLB=null;drawAcc();try{const r=await fsReq('/users?pageSize=300');PLR=(r.documents||[]).map(fsDoc).sort((a,b)=>(b.created||0)-(a.created||0));drawAcc()}catch(x){PLR=[];drawAcc();$('e').textContent=errText(x)}}
+const banText=t=>t>=BANF?'навсегда':'до '+new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+function playersView(){if(PLR===null)return'Загрузка…';const f=PLF.toLowerCase();const L=PLR.filter(u=>!f||(u.login||'').toLowerCase().includes(f)||(u.nick||'').toLowerCase().includes(f));
+ const D=[['1 час',36e5],['1 день',864e5],['3 дня',2592e5],['7 дней',6048e5],['30 дней',2592e6],['Навсегда',BANF]];
+ return'<input id="pf" placeholder="Поиск по нику или логину" value="'+esc(PLF)+'" oninput="PLF=this.value;drawAcc();const i=$(\'pf\');i.focus();i.setSelectionRange(i.value.length,i.value.length)"><p class="meta">Всего аккаунтов: '+PLR.length+'</p>'+
+ (L.length?L.map(u=>{const bl=banLeft(u),me=ACT&&u._id===ACT.uid;let h='<div class="prow">'+avHtml(u)+'<span><b>'+esc(u.nick||u.login)+'</b> · '+esc(u.login||'?')+'<br><small>'+(u.admin?'<i class="ok">админ</i>':u.verified?'проверен':'<i class="wt">ждёт проверки</i>')+(bl?' · бан '+banText(bl)+(u.banReason?' — '+esc(u.banReason):''):'')+'</small></span>';
+  if(!u.admin&&!me){h+=bl?'<button class="ghost" onclick="ban(\''+u._id+'\',0)">Разбан</button>':'<button class="red" onclick="PLB=PLB===\''+u._id+'\'?null:\''+u._id+'\';drawAcc()">Бан</button>';if(!u.verified)h+='<button onclick="verify(\''+u._id+'\',1)">Принять</button>'}
+  h+='</div>';
+  if(PLB===u._id)h+='<div style="padding:6px 0 10px"><input id="br" maxlength="120" placeholder="Причина (необязательно)"><div class="row" style="margin-top:8px">'+D.map(d=>'<button class="red" onclick="ban(\''+u._id+'\','+d[1]+')">'+d[0]+'</button>').join('')+'</div></div>';
+  return h}).join(''):'<p class="meta">Никого не найдено.</p>')+'<div class="err" id="e"></div>'}
+async function ban(uid,ms){const u=(PLR||[]).find(x=>x._id===uid);if(!u)return;const rs=$('br')?($('br').value||'').trim().slice(0,120):'';const t=ms?(ms>=BANF?BANF:Date.now()+ms):0;
+ try{await fsReq('/users/'+uid+'?updateMask.fieldPaths=banUntil&updateMask.fieldPaths=banReason',{method:'PATCH',body:JSON.stringify(fsBody({banUntil:t,banReason:ms?rs:''}))});u.banUntil=t;u.banReason=ms?rs:'';PLB=null;drawAcc()}catch(x){$('e').textContent=errText(x)}}
+async function verify(uid,ok){try{if(ok)await fsReq('/users/'+uid+'?updateMask.fieldPaths=verified',{method:'PATCH',body:JSON.stringify(fsBody({verified:true}))});else await fsReq('/users/'+uid,{method:'DELETE'});PEND=(PEND||[]).filter(p=>p._id!==uid);if(PLR){if(ok){const q=PLR.find(x=>x._id===uid);if(q)q.verified=true}else PLR=PLR.filter(x=>x._id!==uid)}drawAcc()}catch(x){$('e').textContent=errText(x)}}
 
 /* ===== Иконка аккаунта ===== */
 async function setAvatar(url){const e=$('e');try{await fsReq('/users/'+ACT.uid+'?updateMask.fieldPaths=avatar',{method:'PATCH',body:JSON.stringify(fsBody({avatar:url}))});ACT.avatar=url;save();paintMe();drawAcc()}catch(x){if(e)e.textContent=errText(x)}}
