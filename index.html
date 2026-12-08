@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LAT Launcher</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#12100d">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1200px 600px at 50% -10%,#2a2217,#12100d 60%);color:#eadfc8;font:16px/1.4 system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px 40px}
+header{max-width:900px;margin:0 auto;padding:28px 0 18px;display:flex;align-items:center;gap:12px}
+header img{width:40px;height:40px}
+h1{font-size:22px;letter-spacing:.5px}
+header small{margin-left:auto;opacity:.5;font-size:12px}
+main{max-width:900px;margin:0 auto;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card{background:#1b1712;border:1px solid #3a3022;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.card h2{font-size:20px}
+.tag{opacity:.7;font-size:14px}
+.meta{font-size:12px;opacity:.55}
+.badge{align-self:flex-start;font-size:12px;padding:3px 9px;border-radius:99px;background:#2d2619;border:1px solid #4a3d28}
+.badge.new{background:#3a2a0c;border-color:var(--c);color:#ffd88a}
+ul{padding-left:18px;font-size:13px;opacity:.75}
+button,.play{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 16px;background:var(--c);color:#1a1409;font-weight:700;text-align:center;text-decoration:none}
+.row{display:flex;gap:8px;margin-top:auto}
+.row>*{flex:1}
+.ghost{background:#2d2619;color:#eadfc8;font-weight:500}
+.msg{max-width:900px;margin:0 auto 14px;font-size:13px;opacity:.7}
+</style>
+</head>
+<body>
+<header><img src="icon.svg" alt=""><h1>LAT Launcher</h1><small id="ver"></small></header>
+<div class="msg" id="msg">Загрузка списка игр…</div>
+<main id="list"></main>
+<script>
+const KEY='lat.played';
+const seen=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};
+const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){
+  const msg=document.getElementById('msg');
+  try{
+    const r=await fetch('games.json?t='+Date.now(),{cache:'no-store'});
+    const d=await r.json();
+    document.getElementById('ver').textContent='v'+d.platform.version;
+    msg.textContent='Игры всегда открываются в последней версии.';
+    const s=seen(), list=document.getElementById('list');
+    list.innerHTML=d.games.map(g=>{
+      const last=s[g.id], isNew=last&&last<g.version, first=!last;
+      const b=first?'<span class="badge">Новая для вас</span>':isNew?'<span class="badge new">Обновлено: v'+last+' → v'+g.version+'</span>':'<span class="badge">v'+g.version+' · актуальная</span>';
+      return '<div class="card" style="--c:'+esc(g.color)+'"><h2>'+esc(g.title)+'</h2><div class="tag">'+esc(g.tagline)+'</div>'+b+
+        (isNew?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+
+        '<div class="meta">Автор: '+esc(g.author)+' · обновлено '+esc(g.updated)+'</div>'+
+        '<div class="row"><button data-id="'+esc(g.id)+'" data-v="'+g.version+'" data-p="'+esc(g.path)+'">Играть</button></div></div>';
+    }).join('');
+    list.onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;
+      const o=seen();o[b.dataset.id]=+b.dataset.v;save(o);
+      location.href=b.dataset.p+'?v='+b.dataset.v;};
+  }catch(e){msg.textContent='Не удалось загрузить список игр. Проверьте интернет.'}
+}
+load();
+</script>
+</body>
+</html>

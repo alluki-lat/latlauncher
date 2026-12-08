@@ -1,0 +1,20 @@
+{
+  "platform": { "name": "LAT Launcher", "version": 1 },
+  "games": [
+    {
+      "id": "medieval",
+      "title": "Medieval",
+      "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
+      "author": "Алуки",
+      "path": "games/medieval/index.html",
+      "version": 307,
+      "updated": "2026-12-08",
+      "color": "#c9a24a",
+      "notes": [
+        "Пати до 3 человек, исправлена связь с телефонами",
+        "Новое меню, вкладки героев, сборок, аккаунта и базы знаний",
+        "Enhanced: новые Паладин и Веспер"
+      ]
+    }
+  ]
+}
