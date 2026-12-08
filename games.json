@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 8
+    "version": 9
   },
   "games": [
     {
@@ -10,7 +10,7 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "alluki",
       "path": "games/medieval/index.html",
-      "version": 311,
+      "version": 312,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
