@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 25
+    "version": 26
   },
   "games": [
     {
@@ -10,11 +10,11 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 323,
+      "version": 324,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Полноэкранный режим в программе для ПК: кнопка ⛶ и F11"
+        "Приглашения: игра сама ждёт соединения с другом и объясняет, почему не вышло"
       ],
       "icon": "games/medieval/icon.jpg"
     },
