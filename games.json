@@ -1,14 +1,14 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 12
+    "version": 13
   },
   "games": [
     {
       "id": "medieval",
       "title": "Medieval",
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
-      "author": "alluki",
+      "author": "null_zxc",
       "path": "games/medieval/index.html",
       "version": 315,
       "updated": "2026-12-08",
