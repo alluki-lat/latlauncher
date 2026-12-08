@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 15
+    "version": 16
   },
   "games": [
     {
@@ -17,6 +17,21 @@
         "Скрытный режим: Enhanced и режим разработчика полностью скрыты, графика обычная"
       ],
       "icon": "games/medieval/icon.jpg"
+    },
+    {
+      "id": "infinite-pyramid",
+      "title": "Infinite Pyramid",
+      "tagline": "Ты застрял в пирамиде Хеопса. Найди лестницу и поднимись выше.",
+      "author": "null_zxc",
+      "version": 1,
+      "color": "#d9a441",
+      "icon": "games/infinite-pyramid/icon.jpg",
+      "path": "games/infinite-pyramid/index.html",
+      "notes": [
+        "Первая версия в лаунчере",
+        "Режим для ПК определяется сам: управление WASD/стрелками, E — спуститься, Esc — меню, F — полный экран"
+      ],
+      "updated": "2026-12-08"
     }
   ]
 }
