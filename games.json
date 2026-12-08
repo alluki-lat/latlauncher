@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 19
+    "version": 20
   },
   "games": [
     {
@@ -10,12 +10,11 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 318,
+      "version": 319,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Кнопка «← Лаунчер» в обоих меню",
-        "Убрана ненужная полоса прокрутки в меню Enhanced"
+        "Круглая кнопка выхода в лаунчер"
       ],
       "icon": "games/medieval/icon.jpg"
     },
@@ -24,12 +23,12 @@
       "title": "Infinite Pyramid",
       "tagline": "Ты застрял в пирамиде Хеопса. Найди лестницу и поднимись выше.",
       "author": "null_zxc",
-      "version": 2,
+      "version": 3,
       "color": "#d9a441",
       "icon": "games/infinite-pyramid/icon.jpg",
       "path": "games/infinite-pyramid/index.html",
       "notes": [
-        "Скорость игры теперь одинаковая на любом экране (на ПК с 120/144 Гц было быстрее)"
+        "Круглая кнопка выхода в лаунчер"
       ],
       "updated": "2026-12-08"
     }
