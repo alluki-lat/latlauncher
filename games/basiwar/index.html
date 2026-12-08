@@ -1,0 +1,1990 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Basiwar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#e8ece9;--board:#d5dcd7;--line:#b3bdb6;--ink:#1c2522;--mute:#56645e;--red:#cf3f37;--blue:#2a68c9;--neutral:#c4cac7;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121817;--board:#1b2523;--line:#2f3f3b;--ink:#e3eae7;--mute:#92a29c;--red:#ef6c61;--blue:#5f9ef2;--neutral:#8d9a95;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121817;--board:#1b2523;--line:#2f3f3b;--ink:#e3eae7;--mute:#92a29c;--red:#ef6c61;--blue:#5f9ef2;--neutral:#8d9a95;color-scheme:dark}
+html{zoom:.7}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--board);border-left:8px solid var(--team);border-radius:6px}
+.bar strong{font-size:1.15rem}
+.bar span{color:var(--mute)}
+.board{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));grid-template-rows:repeat(13,minmax(0,1fr));width:100%;aspect-ratio:1;margin-top:14px;background:var(--board);border:2px solid var(--line)}
+.cell{position:relative;display:grid;place-items:center;min-width:0;min-height:0;margin:0;padding:0;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;cursor:pointer}
+.cell:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;z-index:1}
+.cell.hl{background:color-mix(in srgb,var(--team) 16%,transparent)}
+.cell.hl::after{content:"";position:absolute;width:30%;aspect-ratio:1;border-radius:50%;border:2px dashed var(--team)}
+.base{width:80%;aspect-ratio:1;border:3px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent);border-radius:3px}
+.unit{width:66%;height:auto;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.base.tower{background:color-mix(in srgb,var(--c) 60%,transparent)}
+.unit.done{opacity:.4}
+.unit.ghost{opacity:.55;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.sel{outline:3px solid var(--ink);outline-offset:2px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px}
+.hint{margin:0;color:var(--mute);font-size:.95rem;min-height:2.9em}
+.end{flex:none;padding:12px 18px;border:0;border-radius:6px;background:var(--ink);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+.end:focus-visible{outline:3px solid var(--team);outline-offset:2px}
+.cell>*{grid-area:1/1}
+.board .cell.zone{background-image:linear-gradient(color-mix(in srgb,#5c070d 82%,transparent),color-mix(in srgb,#5c070d 82%,transparent))}
+.board .cell.zone-prev{background-image:linear-gradient(color-mix(in srgb,#5c070d 50%,transparent),color-mix(in srgb,#5c070d 50%,transparent));outline:2px dashed #5c070d;outline-offset:-2px}
+.board .cell.zone-heal{background-image:linear-gradient(color-mix(in srgb,#8a6b05 82%,transparent),color-mix(in srgb,#8a6b05 82%,transparent))}
+.board .cell.zone-cry{background-image:linear-gradient(color-mix(in srgb,#9b2c63 82%,transparent),color-mix(in srgb,#9b2c63 82%,transparent))}
+.board .cell.zone-bomb{background-image:linear-gradient(color-mix(in srgb,#ff8a1f 50%,transparent),color-mix(in srgb,#ff8a1f 50%,transparent));outline-color:#ff8a1f}
+.board .cell.zone-arty{background-image:linear-gradient(color-mix(in srgb,#ff1a2b 42%,transparent),color-mix(in srgb,#ff1a2b 42%,transparent));outline-color:#ff1a2b}
+.board .cell.zone-fog{background-image:linear-gradient(color-mix(in srgb,#0d1316 42%,transparent),color-mix(in srgb,#0d1316 42%,transparent))}
+.board .cell.zone-prev-fog{background-image:linear-gradient(color-mix(in srgb,#5b6b73 50%,transparent),color-mix(in srgb,#5b6b73 50%,transparent));outline-color:#5b6b73}
+.board .cell.zone-prev-cry{background-image:linear-gradient(color-mix(in srgb,#9b2c63 50%,transparent),color-mix(in srgb,#9b2c63 50%,transparent));outline-color:#9b2c63}
+.board .cell.zone-prev-heal{background-image:linear-gradient(color-mix(in srgb,#8a6b05 50%,transparent),color-mix(in srgb,#8a6b05 50%,transparent));outline-color:#8a6b05}
+.unit.fast{width:46%}
+.unit.big{width:82%}
+.unit.med{border-radius:0;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%);width:72%}
+.cell.heal{box-shadow:inset 0 0 0 3px #2fa36b;background:color-mix(in srgb,#2fa36b 22%,transparent)}
+.unit.gun{border-radius:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);width:76%}
+.unit.civ{width:40%}
+.unit.miner{border-radius:20%;width:56%}
+.cell>.mine{grid-area:1/1;width:46%;aspect-ratio:1;transform:rotate(45deg);border:3px solid var(--c);background:color-mix(in srgb,var(--c) 35%,#d9a400);border-radius:2px}
+.unit.spy{border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%);width:70%}
+.unit.ranged{border-radius:0;transform:rotate(45deg);width:52%}
+.unit.snip{width:66%;background:radial-gradient(circle,transparent 0 24%,var(--c) 27%)}
+.unit.mg{border-radius:2px;width:78%}
+.unit.kami{border-radius:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);width:72%}
+.unit.arty{width:80%;clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0}
+.unit.heli{width:84%;aspect-ratio:2.2;border-radius:45%}
+.unit.cmd{width:84%;border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.unit.pulse{width:82%;border-radius:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.unit.car{width:84%;aspect-ratio:1.45;border-radius:22%}
+.cell>.rider{grid-area:1/1;display:grid;place-items:center;width:36%;aspect-ratio:1;border-radius:50%;background:var(--c);color:var(--bg);font-size:.6rem;font-weight:700;line-height:1;border:2px solid var(--bg);box-shadow:0 0 0 2px var(--c);z-index:1}
+.rider.done{opacity:.4}
+.rider.sel{outline:3px solid var(--ink);outline-offset:3px}
+.cell>.hp.rhp{bottom:calc(5% + 6px)}
+#pickInfo{margin:.6rem 0 0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--board);color:var(--ink);min-height:3.2em;font-size:.95rem;line-height:1.35}
+.reset{margin-top:0;padding:8px 14px;border:2px solid var(--line);border-radius:6px;background:transparent;color:var(--mute);font:inherit;font-size:.9rem;cursor:pointer}
+.reset:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.end:disabled{opacity:.45;cursor:not-allowed}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:12px}
+.toggle{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:.9rem;cursor:pointer}
+.spawn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:12px;max-width:200px;padding:12px 14px;background:var(--board);border:2px solid var(--line);border-radius:8px}
+@media (max-width:900px){.spawn{position:static;transform:none;max-width:none;flex-direction:row;flex-wrap:wrap;margin-left:auto;padding:0;background:none;border:0}}
+.toggle input:disabled{cursor:not-allowed}
+.toggle:has(input:disabled){opacity:.5;cursor:not-allowed}
+.toggle input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.wait{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.wait[hidden]{display:none}
+.waitbox{max-width:360px;padding:28px 24px;border-top:8px solid var(--team);border-radius:8px;background:var(--board);text-align:center}
+.waitbox p{margin:0 0 18px;font-size:1.25rem;font-weight:700}
+.waitbox h1{margin:0 0 10px;font-size:1.7rem;line-height:1.2}
+.waitbox .sub{font-size:1rem;font-weight:400;color:var(--mute)}
+.shop{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.buy{flex:1 1 130px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:2px solid var(--team);border-radius:6px;background:var(--board);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.buy small{color:var(--mute)}
+.buy.spell{border-style:dashed}
+#shop .buy{position:relative}
+#shop .buy .sp{display:none;position:absolute;left:0;bottom:calc(100% + 6px);z-index:20;width:max-content;max-width:240px;padding:8px 10px;border:2px solid var(--team);border-radius:6px;background:var(--board);color:var(--ink);font-size:.9rem;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
+#shop .buy:hover .sp,#shop .buy:focus-visible .sp{display:block}
+#shop .buy:disabled{opacity:1}   /* без денег карточка бледнеет, но подсказка об особом остаётся непрозрачной */
+#shop .buy:disabled > :not(.sp){opacity:.45}
+
+.buy.on{border-style:solid;background:color-mix(in srgb,var(--team) 20%,var(--board));outline:3px solid var(--ink);outline-offset:-1px}
+.buy:disabled{opacity:.45;cursor:not-allowed;border-color:var(--line)}
+.buy:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.cell.atk{box-shadow:inset 0 0 0 3px var(--foe);background:color-mix(in srgb,var(--foe) 18%,transparent)}
+.cell>.hp{grid-area:auto;position:absolute;left:14%;right:14%;bottom:5%;height:4px;border-radius:2px;background:var(--line)}
+.hp i{display:block;height:100%;width:var(--w);border-radius:2px;background:var(--c)}
+.info{margin:12px 0 0;padding:8px 12px;border-radius:6px;background:var(--board);font-size:.95rem;min-height:2.6em}
+.buy[hidden]{display:none}
+#menu{overflow:auto;place-items:start center}
+.waitbox.deck{max-width:640px;margin:auto;text-align:left}
+.waitbox.deck h1,.waitbox.deck .sub{text-align:center}
+.pick-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.cell.fog{background:color-mix(in srgb,var(--bg) 45%,#000);border-color:color-mix(in srgb,var(--bg) 45%,#000);cursor:default}
+
+/* ===== графика v1.11 ===== */
+body{background:radial-gradient(1100px 650px at 12% -8%,color-mix(in srgb,var(--blue) 16%,transparent),transparent),radial-gradient(900px 600px at 100% 108%,color-mix(in srgb,var(--red) 16%,transparent),transparent),var(--bg);background-attachment:fixed}
+.bar{background:linear-gradient(90deg,color-mix(in srgb,var(--team) 28%,var(--board)),var(--board) 70%);border-radius:12px;box-shadow:0 8px 22px -12px #000b}
+.board{container-type:inline-size;border-radius:16px;overflow:hidden;border:0;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--board) 86%,#fff),var(--board));box-shadow:0 0 0 3px var(--line),0 26px 60px -24px #000d,inset 0 0 40px #0004}
+.cell{border-color:color-mix(in srgb,var(--line) 50%,transparent);transition:background-color .12s,box-shadow .12s}
+.cell:nth-child(2n){background-color:rgba(255,255,255,.03)}
+.cell:hover:not(.fog){background-color:color-mix(in srgb,var(--team) 16%,transparent)}
+.cell.fog{background:repeating-linear-gradient(135deg,#222d2a 0 6px,#1a2321 6px 12px);box-shadow:inset 0 0 14px #000a}
+.cell.hl::after{background:color-mix(in srgb,var(--team) 38%,transparent);border:2px solid var(--team);box-shadow:0 0 10px var(--team);animation:ping 1.4s ease-in-out infinite}
+.cell.atk{box-shadow:inset 0 0 0 3px #ff4d4d,inset 0 0 16px #ff4d4d99;background-color:color-mix(in srgb,#ff4d4d 20%,transparent)}
+.base{border-radius:12px;background:radial-gradient(circle at 30% 24%,color-mix(in srgb,var(--c) 62%,#fff),var(--c));border-color:color-mix(in srgb,var(--c) 60%,#fff);box-shadow:0 0 16px color-mix(in srgb,var(--c) 75%,transparent),inset 0 0 0 2px #fff5}
+.base.tower{border-radius:50%;animation:glow 2.4s ease-in-out infinite alternate}
+.mine{background:radial-gradient(circle,#ffe27a,#d9a400);box-shadow:0 0 8px color-mix(in srgb,var(--c) 80%,transparent)}
+.unit{display:grid;place-items:center;background:radial-gradient(circle at 32% 24%,color-mix(in srgb,var(--c) 52%,#fff) 0,var(--c) 46%,color-mix(in srgb,var(--c) 68%,#000) 100%);box-shadow:inset 0 0 0 2px #fff6,inset 0 -5px 8px #0005,0 4px 7px #0007}
+.unit::after{font-size:calc(100cqw / 13 * .36);line-height:1;filter:drop-shadow(0 1px 1px #0009)}
+.unit.ranged::after{transform:rotate(-45deg)}
+.unit.sel{outline:none;animation:selpulse 1.1s ease-in-out infinite}
+.unit.ghost{filter:blur(.4px) saturate(.6)}
+.hp{height:6px;border-radius:5px;background:#0007;box-shadow:0 0 0 1px #fff4}
+.hp i{border-radius:5px;background:linear-gradient(color-mix(in srgb,var(--c) 55%,#fff),var(--c))}
+.buy{border-radius:12px;transition:transform .12s,box-shadow .12s,border-color .12s}
+.buy:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 20px -10px #000c}
+.buy.on{box-shadow:0 0 0 2px var(--team),0 10px 22px -10px var(--team)}
+.end{border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--team) 70%,var(--ink)),var(--ink));box-shadow:0 8px 18px -10px #000c;transition:transform .12s}
+.end:not(:disabled):hover{transform:translateY(-2px)}
+.waitbox{border-radius:18px;box-shadow:0 30px 80px -30px #000e}
+@keyframes ping{50%{transform:scale(1.25);opacity:.75}}
+@keyframes glow{from{box-shadow:0 0 10px color-mix(in srgb,var(--c) 60%,transparent),inset 0 0 0 2px #fff5}to{box-shadow:0 0 26px var(--c),inset 0 0 0 2px #fff8}}
+@keyframes selpulse{0%,100%{box-shadow:inset 0 0 0 2px #fff8,0 0 0 3px var(--ink),0 0 10px 3px var(--c)}50%{box-shadow:inset 0 0 0 2px #fff8,0 0 0 5px var(--ink),0 0 20px 7px var(--c)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.unit[data-t=soldier]::after{content:'🪖'}
+.unit[data-t=scout]::after{content:'🏃'}
+.unit[data-t=tank]::after{content:'🛡️'}
+.unit[data-t=ranger]::after{content:'🏹'}
+.unit[data-t=spy]::after{content:'🕵️'}
+.unit[data-t=healer]::after{content:'✚'}
+.unit[data-t=gunner]::after{content:'🚀'}
+.unit[data-t=weak]::after{content:'👤'}
+.unit[data-t=sniper]::after{content:'🎯'}
+.unit[data-t=mgun]::after{content:'🔫'}
+.unit[data-t=kami]::after{content:'💣'}
+.unit[data-t=miner]::after{content:'⛏️'}
+.unit[data-t=car]::after{content:'🚙'}
+.unit[data-t=pulse]::after{content:'⚡'}
+.unit[data-t=commander]::after{content:'⭐'}
+.unit[data-t=heli]::after{content:'🚁'}
+.unit[data-t=arty]::after{content:'☄️'}
+
+/* ===== графика v1.12: стильное поле и значки юнитов ===== */
+.unit::after{content:none!important}
+.ico{width:60%;height:60%;fill:#fff;stroke:#fff;stroke-width:.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1.5px #000b);pointer-events:none}
+.unit.big .ico,.unit.pulse .ico{width:66%;height:66%}.unit.fast .ico{width:70%;height:70%}.unit.heli .ico{width:44%;height:70%}.unit.car .ico{width:50%;height:72%}
+.unit.cmd{box-shadow:inset 0 0 0 2px #ffe27a}
+.board{border-radius:20px;background:radial-gradient(ellipse at center,transparent 52%,#0007),radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.6px) 0 0/13px 13px,radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.6px) 6px 6px/13px 13px,linear-gradient(145deg,color-mix(in srgb,#5a9a58 26%,var(--board)),color-mix(in srgb,#3b6a46 34%,var(--board)));box-shadow:0 0 0 5px #26332e,0 0 0 7px color-mix(in srgb,var(--line) 70%,#fff),0 0 0 9px #0006,0 30px 70px -26px #000e,inset 0 0 60px #0006}
+.cell{border-color:color-mix(in srgb,var(--ink) 9%,transparent)}
+.cell:nth-child(2n){background-color:rgba(0,0,0,.055)}
+.cell:hover:not(.fog){box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--team) 70%,transparent)}
+.base{position:relative;border-radius:14px;box-shadow:0 0 22px color-mix(in srgb,var(--c) 80%,transparent),inset 0 0 0 2px #fff7,inset 0 -6px 10px #0004}
+.base::after{content:"";position:absolute;inset:24%;border-radius:6px;border:2px solid #fffb;background:repeating-linear-gradient(45deg,transparent 0 3px,#fff3 3px 5px)}
+.base.tower{overflow:visible}.base.tower::after{border-radius:50%}
+.base.tower::before{content:"";position:absolute;inset:-40%;border-radius:50%;border:2px dashed color-mix(in srgb,var(--c) 75%,transparent);animation:spin 16s linear infinite;pointer-events:none}
+.cell.fog{background:radial-gradient(circle at 30% 30%,#33423e55,transparent 60%),repeating-linear-gradient(135deg,#1f2a28 0 5px,#182120 5px 10px)}
+.board .cell.zone,.board .cell.zone-bomb,.board .cell.zone-arty{animation:zonep 2.2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes zonep{50%{filter:brightness(1.25)}}
+
+/* ===== стиль интерфейса v1.13: командный пульт ===== */
+:root{--hf:"Rajdhani","Bahnschrift","Segoe UI Semibold","Trebuchet MS",system-ui,sans-serif;--cut:3px 14px 3px 14px}
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+::selection{background:color-mix(in srgb,var(--team,var(--blue)) 55%,transparent)}
+body{background:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/38px 38px,linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px) 0 0/38px 38px,radial-gradient(1100px 650px at 12% -8%,color-mix(in srgb,var(--blue) 18%,transparent),transparent),radial-gradient(900px 600px at 100% 108%,color-mix(in srgb,var(--red) 18%,transparent),transparent),var(--bg);background-attachment:fixed}
+.bar,.buy b,.end,.reset,.waitbox h1,#pickTitle,.waitbox p{font-family:var(--hf)}
+.bar{border:1px solid color-mix(in srgb,var(--team) 40%,var(--line));border-left-width:8px;border-radius:var(--cut);text-transform:uppercase;letter-spacing:.08em}
+.bar strong{font-size:1.3rem;text-shadow:0 0 14px color-mix(in srgb,var(--team) 75%,transparent)}
+.info,.hint{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.84rem}
+.info{margin:12px 0 0;padding:9px 12px;border-left:3px solid var(--team);border-radius:2px 12px 2px 12px;background:color-mix(in srgb,var(--board) 82%,#000)}
+.hint::before{content:"\203A  ";color:var(--team);font-weight:700}
+.buy{position:relative;border-width:1px;border-left-width:4px;border-radius:var(--cut);background:linear-gradient(160deg,color-mix(in srgb,var(--team) 16%,var(--board)),var(--board) 70%)}
+.buy b{font-size:1.08rem;text-transform:uppercase;letter-spacing:.06em}
+.buy .pc,.buy .sc{display:inline-block;min-width:1.5em;padding:0 .45em;border-radius:99px;background:var(--team);color:#fff;font-weight:700;text-align:center}
+.buy.spell{border-style:solid;border-color:color-mix(in srgb,#9b6bff 75%,var(--team));background:linear-gradient(160deg,color-mix(in srgb,#9b6bff 20%,var(--board)),var(--board) 70%)}
+.buy.spell::before{content:"\2726  ЗАКЛИНАНИЕ";font-size:.6rem;font-weight:700;letter-spacing:.16em;color:#b99cff}
+.buy.spell .sc{background:#8a5cf0}
+.buy:disabled{filter:grayscale(.85);opacity:.45;cursor:not-allowed}
+.end{position:relative;overflow:hidden;padding:14px 24px;border:1px solid #fff5;border-radius:4px 18px 4px 18px;text-transform:uppercase;letter-spacing:.12em;font-size:1.05rem;color:#fff;text-shadow:0 1px 2px #0008}
+.end::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#fff5 50%,transparent 65%);transform:translateX(-130%);transition:transform .7s}
+.end:not(:disabled):hover::after{transform:translateX(130%)}
+.reset{border-width:1px;border-radius:var(--cut);text-transform:uppercase;letter-spacing:.1em;font-size:.8rem;transition:color .15s,border-color .15s,background .15s}
+.reset:hover{color:var(--ink);border-color:var(--team);background:color-mix(in srgb,var(--team) 14%,transparent)}
+.toggle input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:38px;height:20px;border-radius:20px;border:1px solid var(--line);background:#0005;transition:background .2s}
+.toggle input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.toggle input:checked{background:color-mix(in srgb,var(--team) 70%,#000)}
+.toggle input:checked::after{transform:translateX(18px);background:#fff}
+.spawn{border:1px solid color-mix(in srgb,var(--team) 35%,var(--line));border-radius:var(--cut);background:color-mix(in srgb,var(--board) 88%,transparent);backdrop-filter:blur(6px)}
+.wait{background:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/38px 38px,linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px) 0 0/38px 38px,radial-gradient(900px 560px at 15% 0,color-mix(in srgb,var(--blue) 22%,transparent),transparent),radial-gradient(900px 560px at 100% 100%,color-mix(in srgb,var(--red) 22%,transparent),transparent),var(--bg)}
+.waitbox{border:1px solid color-mix(in srgb,var(--team) 40%,var(--line));border-top-width:6px;border-radius:6px 24px 6px 24px;background:linear-gradient(170deg,color-mix(in srgb,var(--team) 10%,var(--board)),var(--board) 60%)}
+.waitbox h1{text-transform:uppercase;letter-spacing:.14em;background:linear-gradient(90deg,var(--red),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+#pickTitle{text-transform:uppercase;letter-spacing:.1em;font-size:1.05rem;color:var(--team)}
+#pickInfo{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.82rem;border-left:3px solid var(--team);border-radius:2px 12px 2px 12px;text-align:left}
+
+/* ===== графика v1.14: фигуры юнитов и подсказки меню ===== */
+.unit,.unit.fast,.unit.big,.unit.med,.unit.gun,.unit.civ,.unit.miner,.unit.spy,.unit.ranged,.unit.snip,.unit.mg,.unit.kami,.unit.arty,.unit.heli,.unit.cmd,.unit.pulse,.unit.car{width:86%;aspect-ratio:1;border-radius:50%;clip-path:none;transform:none;overflow:visible;background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--c) 28%,#3a4843),color-mix(in srgb,var(--c) 14%,#0f1618));box-shadow:0 0 0 3px var(--c),inset 0 0 0 1.5px #fff4,inset 0 -6px 10px #0006,0 4px 8px #0008}
+.unit.cmd{box-shadow:0 0 0 3px #ffe27a,0 0 0 5px var(--c),inset 0 -6px 10px #0006,0 4px 8px #0008}
+.ico.fig{fill:none;stroke:none;stroke-width:0;filter:drop-shadow(0 1.5px 1.5px #000a)}
+.unit .ico.fig,.unit.big .ico.fig,.unit.pulse .ico.fig,.unit.fast .ico.fig,.unit.heli .ico.fig,.unit.car .ico.fig{width:98%;height:98%}
+.waitbox.deck{position:relative}
+#pickInfo{display:none}
+#pickGrid .buy{flex-direction:row;align-items:center;gap:10px;transition:transform .12s,box-shadow .12s,border-color .12s}
+#pickGrid .buy.spell::before{display:none}
+#pickGrid .buy.dis{opacity:.5;cursor:not-allowed;border-color:var(--line)}
+#pickGrid .buy:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pico{--c:var(--team);flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;font-size:1.5rem;line-height:1;background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--team) 28%,#3a4843),color-mix(in srgb,var(--team) 14%,#0f1618));box-shadow:0 0 0 2px var(--team),inset 0 -5px 8px #0006;color:#fff}
+.pico .ico{width:98%;height:98%}
+.ptxt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tip{position:absolute;z-index:40;width:280px;border-radius:6px 20px 6px 20px;background:linear-gradient(165deg,color-mix(in srgb,var(--team) 20%,#101a18),#0f1715 72%);color:#e9f1ee;border:1px solid color-mix(in srgb,var(--team) 70%,#000);box-shadow:0 22px 44px -14px #000,0 0 26px -6px var(--team);pointer-events:none;opacity:0;visibility:hidden;transform:translateY(6px) scale(.96);transition:opacity .14s,transform .14s,visibility .14s;text-align:left;font-family:var(--hf,inherit)}
+.tip.show{opacity:1;visibility:visible;transform:none}
+.tip::before{content:"";position:absolute;width:12px;height:12px;background:#12201d;border:1px solid color-mix(in srgb,var(--team) 70%,#000);transform:rotate(45deg)}
+.tip[data-side=right]::before{left:-7px;top:var(--ay,24px);border-width:0 0 1px 1px}
+.tip[data-side=left]::before{right:-7px;top:var(--ay,24px);border-width:1px 1px 0 0}
+.tip[data-side=top]::before{bottom:-7px;left:var(--ax,24px);border-width:0 1px 1px 0}
+.tip[data-side=bottom]::before{top:-7px;left:var(--ax,24px);border-width:1px 0 0 1px}
+.tip-h{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:6px 20px 0 0;background:linear-gradient(90deg,color-mix(in srgb,var(--team) 38%,transparent),transparent);border-bottom:1px solid #ffffff1c}
+.tip-h .pico{width:54px;height:54px}
+.tip-h b{display:block;font-size:1.02rem;letter-spacing:.05em;text-transform:uppercase;line-height:1.15}
+.tip-h i{display:block;margin-top:3px;font-style:normal;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:color-mix(in srgb,var(--team) 55%,#fff)}
+.tip-st{display:flex;flex-wrap:wrap;gap:6px;padding:11px 14px 2px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff24;font-size:.8rem;font-weight:700}
+.chip em{font-style:normal;font-size:.9em}
+.chip.c-hp{color:#ff9a9a}.chip.c-dm{color:#ffc680}.chip.c-rg{color:#92e6b8}.chip.c-sp{color:#92d3ff}.chip.c-co{color:#ffe27a}.chip.c-zn{color:#d6b4ff}
+.tip-sp{margin:10px 14px 14px;padding:8px 11px;border-left:3px solid var(--team);border-radius:2px 12px 2px 12px;background:#ffffff0d;font-size:.82rem;line-height:1.4;font-weight:400}
+.tip-sp small{display:block;margin-bottom:3px;font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:color-mix(in srgb,var(--team) 55%,#fff)}
+.rot{transform-box:fill-box;transform-origin:center;animation:rotor .35s ease-in-out infinite}
+@keyframes rotor{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.5)}}
+
+/* ===== Basiwar v1.15: фирменный стиль ===== */
+:root{--lf:"Orbitron","Rajdhani","Bahnschrift",system-ui,sans-serif}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 12px}
+.brand .logo{width:30px;height:30px;filter:drop-shadow(0 2px 6px #0008)}
+.brand span{font-family:var(--lf);font-weight:900;font-size:1.05rem;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;background:linear-gradient(90deg,var(--red),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{padding:12px 16px}
+.bar #round{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.bar .hc{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;font-size:.8rem;letter-spacing:.06em;color:var(--ink);background:#ffffff14;border:1px solid #ffffff26}
+.bar .hc b{font-size:1.08em}
+.bar .hc i{font-style:normal;color:#35a56b}
+.bar .hc.gold{color:#c99a00;border-color:#e6b80055;background:#ffe27a1c}
+.bar .hc.dim{color:var(--mute)}
+.bar .hc.tw{color:#2a7fd0;border-color:#2a7fd055}
+#turn::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.55em;border-radius:50%;background:var(--team);box-shadow:0 0 0 3px color-mix(in srgb,var(--team) 30%,transparent),0 0 12px var(--team);animation:ping 1.4s ease-in-out infinite}
+.bar.win{border-color:#ffe27a;background:linear-gradient(90deg,#ffe27a66,var(--board) 78%)}
+.bar.win strong{color:#b88a00;text-shadow:0 0 18px #ffe27a}
+.bar.win #turn::before{background:#ffe27a;box-shadow:0 0 14px #ffe27a}
+.deco{position:absolute;left:6%;top:6%;width:88%;height:88%;pointer-events:none;opacity:.72;filter:drop-shadow(0 1px 1px #0004)}
+#shop::before,#spells::before{flex:1 0 100%;display:block;padding-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent);font-family:var(--hf);font-weight:700;font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+#shop::before{content:"Юниты"}
+#spells::before{content:"Заклинания"}
+#shop .buy{flex:1 1 210px;flex-direction:row;align-items:center;gap:12px}
+#spells .buy{flex:1 1 240px;flex-direction:row;align-items:center;gap:12px}
+#spells .buy.spell::before{display:none}
+#spells .ptxt::before{content:"\2726  ЗАКЛИНАНИЕ";font-size:.6rem;font-weight:700;letter-spacing:.16em;color:#9b6bff}
+.buy .ptxt{flex:1;min-width:0}
+#shop .buy .pico,#spells .buy .pico{width:46px;height:46px}
+.stats{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-weight:700;font-size:.82rem}
+.buy .stats{color:var(--ink)}
+.stats .s-hp{color:#d63b3b}.stats .s-dm{color:#d9822b}.stats .s-rg{color:#2f9e66}.stats .s-sp{color:#2a7fd0}
+.stats .price{margin-left:auto;color:var(--mute)}
+#shop .buy:disabled > .ptxt{opacity:1}
+#shop .buy:disabled > .pico,#shop .buy:disabled .ptxt > :not(.sp){opacity:.45}
+#menu::before{content:"";position:absolute;inset:-25%;pointer-events:none;background:radial-gradient(closest-side,#cf3f3755,transparent) 0 0/55% 55% no-repeat,radial-gradient(closest-side,#2a68c955,transparent) 100% 100%/55% 55% no-repeat;animation:drift 20s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(6%,4%) rotate(4deg)}}
+.waitbox{position:relative;z-index:1}
+.waitbox .logo{display:block;width:78px;height:78px;margin:0 auto 8px;filter:drop-shadow(0 6px 14px #000a);animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+.waitbox h1{font-family:var(--lf);font-size:2.3rem;font-weight:900;letter-spacing:.26em;text-indent:.26em;margin-bottom:4px}
+.waitbox .tag{margin:0 0 16px;font-family:var(--hf);font-weight:600;font-size:.78rem;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;color:var(--mute)}
+
+/* ===== модельки v1.16: объём, оживление ===== */
+.unit .ico.fig.man{scale:1.16;translate:0 -5%;animation:bob 2.8s ease-in-out infinite}
+.cell:nth-child(3n+1) .ico.man{animation-delay:-.9s}
+.cell:nth-child(3n+2) .ico.man{animation-delay:-1.8s}
+.unit.done .ico.fig.man{animation:none}
+.pico .ico.man{scale:1.12;translate:0 -4%}
+@keyframes bob{50%{translate:0 -7%}}
+.burn{transform-box:fill-box;transform-origin:right center;animation:burn .14s linear infinite alternate}
+@keyframes burn{to{transform:scaleX(.68)}}
+.glw{transform-box:fill-box;transform-origin:center;animation:glw 1.2s ease-in-out infinite alternate}
+@keyframes glw{to{transform:scale(1.25);opacity:.7}}
+.rot2{transform-box:fill-box;transform-origin:center;animation:rot2 .22s ease-in-out infinite}
+@keyframes rot2{50%{transform:scaleY(.4)}}
+
+.unit .ico.fig.man{scale:1.16;translate:0 -5%}
+
+/* ===== v1.17: слайды, реалистичная подача юнитов ===== */
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tabs[hidden],.shop[hidden]{display:none!important}
+.tabs button{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:3px 14px 3px 14px;background:var(--board);color:var(--mute);font:700 .95rem var(--hf);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+.tabs button[aria-selected=true]{color:#fff;border-color:var(--team);background:linear-gradient(135deg,color-mix(in srgb,var(--team) 78%,#000),var(--team));box-shadow:0 8px 18px -10px var(--team)}
+#shop::before,#spells::before{display:none}
+.sico{width:100%;height:100%;filter:drop-shadow(0 2px 2px #0009)}
+.buy .pico{background:radial-gradient(circle at 50% 28%,#44564f,#0b1110);border-radius:10px;box-shadow:inset 0 0 0 1px #fff2,inset 0 -10px 14px -6px #000c}
+.board .cell .unit{position:relative;background:none!important;box-shadow:none!important;overflow:visible!important}
+.board .cell .unit::before{content:"";position:absolute;left:6%;right:6%;bottom:1%;height:24%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--c) 70%,#fff) 0,var(--c) 52%,color-mix(in srgb,var(--c) 40%,#000) 100%);box-shadow:0 2px 6px #000a,0 0 12px color-mix(in srgb,var(--c) 70%,transparent);z-index:0}
+.board .cell .unit .ico{position:relative;z-index:1;filter:drop-shadow(0 3px 2px #000b)}
+.board .cell .unit.sel{animation:none}
+.board .cell .unit.sel::before{box-shadow:0 0 0 2px #fff,0 0 18px 5px var(--c)}
+.board .cell .unit.cmd::before{background:radial-gradient(ellipse at 50% 40%,#fff3b0,#f2c640 55%,#8a6a10)}
+/* ===== v1.18: боевой клич — зона и усиленные юниты ===== */
+.board .cell.zone-cry{animation:none;background-image:radial-gradient(circle at 50% 50%,rgba(255,214,102,.30),transparent 70%),linear-gradient(color-mix(in srgb,#c2386f 34%,transparent),color-mix(in srgb,#c2386f 34%,transparent))}
+.board .cell.zone-cry::before{content:"";position:absolute;inset:0;border:2px solid #ffd36bcc;box-shadow:inset 0 0 12px #ffb02e99;pointer-events:none;animation:cryp 2.4s ease-in-out infinite}
+@keyframes cryp{50%{border-color:#ffe9a8;box-shadow:inset 0 0 20px #ffb02ecc}}
+.board .cell.zone-prev-cry{background-image:linear-gradient(color-mix(in srgb,#c2386f 22%,transparent),color-mix(in srgb,#c2386f 22%,transparent));outline:2px dashed #ffd36b;outline-offset:-2px}
+.board .cell .unit.cried::before{box-shadow:0 0 0 2px #ffd36b,0 0 14px 3px #ffb02eaa,0 2px 6px #000a}
+.board .cell .unit.cried.sel::before{box-shadow:0 0 0 2px #fff,0 0 18px 5px var(--c),0 0 0 4px #ffd36b}
+/* ===== v1.20: главное меню ===== */
+#home{overflow:auto;place-items:start center}
+#home::before{content:"";position:absolute;inset:-25%;pointer-events:none;background:radial-gradient(closest-side,#cf3f3755,transparent) 0 0/55% 55% no-repeat,radial-gradient(closest-side,#2a68c955,transparent) 100% 100%/55% 55% no-repeat;animation:drift 20s ease-in-out infinite alternate}
+#home .waitbox{margin:auto;width:100%;max-width:400px}
+.hm{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.hm .end{width:100%;padding:16px 24px}
+.hm .end small{display:block;margin-top:3px;font-size:.62rem;letter-spacing:.22em;opacity:.85}
+.hm h2{margin:6px 0 0;font:700 .95rem var(--hf);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.hm .end[data-lv=easy]{background:linear-gradient(135deg,#2f9e66,#1c5f3f)}
+.hm .end[data-lv=medium]{background:linear-gradient(135deg,#d9982b,#8a5b10)}
+.hm .end[data-lv=hard]{background:linear-gradient(135deg,#d6453b,#7d1d17)}
+.hm .reset{align-self:center}
+.hm .end:disabled{filter:grayscale(.9)}
+/* ===== v1.21: онлайн ===== */
+#onl{overflow:auto;place-items:start center}
+#onl::before{content:"";position:absolute;inset:-25%;pointer-events:none;background:radial-gradient(closest-side,#cf3f3755,transparent) 0 0/55% 55% no-repeat,radial-gradient(closest-side,#2a68c955,transparent) 100% 100%/55% 55% no-repeat;animation:drift 20s ease-in-out infinite alternate}
+#onl .waitbox{margin:auto;width:100%;max-width:460px;text-align:left}
+#onl .hm .end,#onl .hm .reset{text-align:center}
+.orow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--team);border-radius:3px 14px 3px 14px;background:color-mix(in srgb,var(--board) 85%,#000)}
+.orow .ot{flex:1;min-width:0;font-size:.92rem;line-height:1.3}
+.orow .ot b{display:block;font-family:var(--hf);letter-spacing:.05em;text-transform:uppercase}
+.orow .ot small{color:var(--mute)}
+.orow button{flex:none;padding:8px 12px;border:1px solid var(--line);border-radius:3px 12px 3px 12px;background:var(--board);color:var(--ink);font:700 .82rem var(--hf);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.orow button.go{background:linear-gradient(135deg,var(--team),color-mix(in srgb,var(--team) 50%,#000));color:#fff;border-color:transparent}
+.orow.me{border-left-color:#2fa36b}
+#onlBody .meta{margin:0;color:var(--mute);font-size:.85rem;text-align:center}
+.spin{width:44px;height:44px;margin:6px auto;border-radius:50%;border:4px solid color-mix(in srgb,var(--ink) 18%,transparent);border-top-color:var(--team);animation:spin 1s linear infinite}
+.note{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;width:max-content;max-width:min(92vw,430px);display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:6px 18px 6px 18px;background:#14201d;color:#e9f1ee;border:1px solid var(--team,#888);box-shadow:0 18px 40px -12px #000d;font-size:.92rem;line-height:1.35}
+.note[hidden]{display:none}
+.note p{margin:0}
+.note .reset{flex:none;margin:0;color:#e9f1ee;border-color:#ffffff44}
+.hc.live{color:#ff8a6b;border-color:#ff8a6b66}
+.hc.warn{color:#ffb02e;border-color:#ffb02e77}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="bsShade" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient><linearGradient id="bsGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f8ff"/><stop offset=".55" stop-color="#8fd0ee"/><stop offset="1" stop-color="#3f86b4"/></linearGradient><linearGradient id="bsMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f5f4"/><stop offset=".35" stop-color="#aab5b1"/><stop offset=".7" stop-color="#5d6a65"/><stop offset="1" stop-color="#9aa6a2"/></linearGradient><linearGradient id="bsBarrel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6a65"/><stop offset=".4" stop-color="#2d3632"/><stop offset="1" stop-color="#121816"/></linearGradient><radialGradient id="bsSkin" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffe3c8"/><stop offset=".6" stop-color="#f1c6a2"/><stop offset="1" stop-color="#bf8764"/></radialGradient><radialGradient id="bsGlow"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#a8f0ff"/><stop offset="1" stop-color="#7be7ff" stop-opacity="0"/></radialGradient><pattern id="bsCamo" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 2q3-3 6 0t3 4q-3 3-6 1T0 2z" fill="#000" fill-opacity=".26"/><path d="M5 8q2-2 4 0v1H5z" fill="#fff" fill-opacity=".1"/></pattern><radialGradient id="bsFire"><stop offset="0" stop-color="#fff6c0"/><stop offset=".3" stop-color="#ffb02e"/><stop offset=".65" stop-color="#e2492a"/><stop offset="1" stop-color="#7a1a10" stop-opacity="0"/></radialGradient><radialGradient id="bsToxic" cx=".4" cy=".35"><stop offset="0" stop-color="#e9ff8a"/><stop offset=".55" stop-color="#8fd13a"/><stop offset="1" stop-color="#2f6b1a"/></radialGradient><radialGradient id="bsSmoke" cx=".4" cy=".35"><stop offset="0" stop-color="#f2f4f4"/><stop offset=".6" stop-color="#a9b3b0"/><stop offset="1" stop-color="#58625f"/></radialGradient><radialGradient id="bsHeal"><stop offset="0" stop-color="#b8ffd2"/><stop offset=".6" stop-color="#3fcf7a" stop-opacity=".7"/><stop offset="1" stop-color="#1f8a4c" stop-opacity="0"/></radialGradient></defs></svg>
+<main>
+  <div class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 7 11.5V30c0 15.5 10.5 26 25 31V3z" fill="#cf3f37"/><path d="M32 3l25 8.5V30c0 15.5-10.5 26-25 31V3z" fill="#2a68c9"/><path d="M32 3 7 11.5V30c0 15.5 10.5 26 25 31 14.5-5 25-15.5 25-31V11.5z" fill="none" stroke="#f4f7f5" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 20l24 24M44 20 20 44" stroke="#f4f7f5" stroke-width="3.4" stroke-linecap="round"/><path d="M17 23l6-6M41 47l6-6M47 23l-6-6M23 47l-6-6" stroke="#f4f7f5" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="3.2" fill="#1c2522" stroke="#f4f7f5" stroke-width="1.6"/></svg><span>Basiwar</span></div>
+  <div class="bar"><strong id="turn"></strong><span id="round"></span></div>
+  <div class="board" id="board" role="grid" aria-label="Игровое поле 13 на 13"></div>
+  <p class="info" id="info" aria-live="polite"></p>
+  <div class="tabs" id="shopTabs" role="tablist"><button type="button" role="tab" data-tab="units" aria-selected="true">Юниты</button><button type="button" role="tab" data-tab="spells" aria-selected="false">Заклинания</button></div>
+  <div class="shop" id="shop" aria-label="Магазин юнитов"></div>
+  <div class="shop" id="spells" aria-label="Заклинания"></div>
+  <div class="foot">
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <button class="end" id="end" type="button">Закончить ход</button>
+  </div>
+  <div class="tools">
+    <button class="reset" id="reset" type="button">Сбросить игру</button>
+    <button class="reset" id="toHome" type="button">В главное меню</button>
+    <label class="toggle"><input type="checkbox" id="handover"> Экран передачи хода</label>
+    <span class="spawn" role="group" aria-label="Место появления юнитов">
+      <label class="toggle"><input type="checkbox" id="spawnBase" checked> Ставить юнитов на базе</label>
+      <label class="toggle"><input type="checkbox" id="spawnTower" disabled> Ставить юнитов на башне</label>
+    </span>
+  </div>
+</main>
+<div class="wait" id="wait" role="dialog" aria-modal="true" aria-labelledby="waitText" hidden>
+  <div class="waitbox">
+    <p id="waitText"></p>
+    <button class="end" id="start" type="button">Начать ход</button>
+  </div>
+</div>
+<div class="wait" id="home" role="dialog" aria-modal="true" aria-label="Главное меню" hidden>
+  <div class="waitbox">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 7 11.5V30c0 15.5 10.5 26 25 31V3z" fill="#cf3f37"/><path d="M32 3l25 8.5V30c0 15.5-10.5 26-25 31V3z" fill="#2a68c9"/><path d="M32 3 7 11.5V30c0 15.5 10.5 26 25 31 14.5-5 25-15.5 25-31V11.5z" fill="none" stroke="#f4f7f5" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 20l24 24M44 20 20 44" stroke="#f4f7f5" stroke-width="3.4" stroke-linecap="round"/><path d="M17 23l6-6M41 47l6-6M47 23l-6-6M23 47l-6-6" stroke="#f4f7f5" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="3.2" fill="#1c2522" stroke="#f4f7f5" stroke-width="1.6"/></svg>
+    <h1>Basiwar</h1>
+    <p class="tag">тактическая стратегия · 13×13</p>
+    <div class="hm" id="homeBody"></div>
+  </div>
+</div>
+<div class="wait" id="onl" role="dialog" aria-modal="true" aria-label="Онлайн" hidden>
+  <div class="waitbox"><div class="hm" id="onlBody"></div></div>
+</div>
+<div class="note" id="note" hidden role="alert"><p id="noteT"></p><button class="reset" id="noteOk" type="button">Понятно</button></div>
+<div class="wait" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+  <div class="waitbox">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 7 11.5V30c0 15.5 10.5 26 25 31V3z" fill="#cf3f37"/><path d="M32 3l25 8.5V30c0 15.5-10.5 26-25 31V3z" fill="#2a68c9"/><path d="M32 3 7 11.5V30c0 15.5 10.5 26 25 31 14.5-5 25-15.5 25-31V11.5z" fill="none" stroke="#f4f7f5" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 20l24 24M44 20 20 44" stroke="#f4f7f5" stroke-width="3.4" stroke-linecap="round"/><path d="M17 23l6-6M41 47l6-6M47 23l-6-6M23 47l-6-6" stroke="#f4f7f5" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="3.2" fill="#1c2522" stroke="#f4f7f5" stroke-width="1.6"/></svg>
+    <h1 id="menuTitle">Basiwar</h1>
+    <p class="tag">тактическая стратегия · 13×13</p>
+    <p class="sub">Красные и синие ходят по очереди. Уничтожьте всех юнитов врага и займите его базу.</p>
+    <p id="pickTitle"></p>
+    <div class="tabs" id="pickTabs" role="tablist" hidden><button type="button" role="tab" data-tab="units" aria-selected="true">Юниты</button><button type="button" role="tab" data-tab="spells" aria-selected="false">Заклинания</button></div>
+    <div class="shop" id="pickGrid" aria-label="Выбор карт колоды"></div>
+    <p id="pickInfo" aria-live="polite">Наведите на карту или фракцию, чтобы увидеть описание.</p>
+    <div class="pick-actions">
+      <button class="end" id="play" type="button" disabled>Подтвердить</button>
+      <button class="reset" id="skip" type="button">Пропустить выбор (все карты)</button>
+      <button class="reset" id="pickBack" type="button">← В меню</button>
+    </div>
+  </div>
+</div>
+<script>
+const N = 13;      // размер поля
+const SPEED = { soldier: 2, scout: 4, tank: 1, ranger: 2, spy: 3, healer: 2, gunner: 2, weak: 1, sniper: 2, mgun: 1, kami: 2, miner: 1, car: 3, pulse: 1, commander: 1, heli: 4, arty: 2 };   // клеток за ход
+const UNITS = {
+  soldier: { name: 'Солдат', cost: 4, hp: 12, dmg: 5, regen: 4, special: 0 },
+  scout: { name: 'Вертолётчик', cost: 3, hp: 4, dmg: 2, regen: 2, special: [1] },
+  tank: { name: 'Танк', cost: 9, hp: 20, dmg: 2, regen: 4, special: 2 },
+  ranger: { name: 'Дальний солдат', cost: 5, hp: 8, dmg: 3, regen: 2, special: [4] },
+  spy: { name: 'Шпион', cost: 12, hp: 4, dmg: 2, regen: 2, special: [1, 10] },
+  healer: { name: 'Лекарь', cost: 6, hp: 4, dmg: 1, regen: 2, special: 7 },
+  gunner: { name: 'Ракетчик', cost: 6, hp: 8, dmg: 4, regen: 3, special: [3, 4, 8] },
+  weak: { name: 'Малобюджетный солдат', cost: 1, hp: 3, dmg: 2, regen: 1, special: 0 },
+  sniper: { name: 'Снайпер', cost: 6, hp: 5, dmg: 2, regen: 3, special: [3, 6, 9, 13] },
+  mgun: { name: 'Пулемётчик', cost: 7, hp: 10, dmg: 2, regen: 4, special: [4, 11] },
+  kami: { name: 'Камикадзе', cost: 2, hp: 1, dmg: 4, regen: 1, special: 12 },
+  miner: { name: 'Шахтёр', cost: 3, hp: 2, dmg: 1, regen: 1, special: 14 },
+  car: { name: 'Машина', cost: 6, hp: 5, dmg: 1, regen: 2, special: 15 },
+  pulse: { name: 'Импульсный танк', cost: 9, hp: 20, dmg: 2, regen: 5, special: 16 },
+  commander: { name: 'Командир', cost: 6, hp: 4, dmg: 1, regen: 3, special: 17 },
+  heli: { name: 'Истребитель', cost: 7, hp: 8, dmg: 2, regen: 3, special: [1, 5] },
+  arty: { name: 'Артиллерия', cost: 7, hp: 8, dmg: 5, regen: 3, special: [3, 18] }
+};
+const SPELLS = {
+  barrage: { name: 'Обстрел', cost: 3, dmg: 3, size: 2 },   // разовый удар по области size×size
+  siege: { name: 'Химическое оружие', cost: 5, dmg: 5, size: 3, turns: 4 },   // область size×size, урон врагам в начале вашего хода, turns раз
+  fog: { name: 'Дымовая завеса', cost: 4, size: 4, turns: 5, anywhere: true, noBase: true },   // область 4×4: враг видит её как туман, открытый лишь на 1 клетку вокруг его юнитов внутри или рядом; хозяин видит внутри только то, что и при обычном тумане (для него это прозрачная тёмная зона); turns ходов, считая этот
+  bomb: { name: 'Бомба', cost: 6, dmg: 4, size: 1 },   // эпицентр: мгновенный взрыв; через ход 3×3 без эпицентра, ещё через ход 4×4 без средней 3×3; затем исчезает
+  landing: { name: 'Десант', cost: 3, base: 4, tower: 3 },   // следующий юнит ставится в радиусе base от базы или tower от своей вышки
+  heal: { name: 'Лечение', cost: 3, size: 2, turns: 1, anywhere: true, noBase: true },   // союзники в области в начале вашего хода получают регенерацию, как на базе
+  cry: { name: 'Боевой клич', cost: 3, size: 3, turns: 3, anywhere: true, noBase: true, speed: 1, dmg: 1 },   // союзники в области 3×3: +speed к скорости и +dmg к урону, пока стоят в области; действует turns ходов, считая этот
+  shrink: { name: 'Уменьшение', cost: 0, extra: 1 }   // следующий купленный юнит: базовая цена ÷2 вверх, +extra; HP и урон вдвое меньше   // союзники в области в начале вашего хода получают регенерацию, как на базе
+};
+const SPECIAL = { 0: 'нет', 1: 'после атаки может ходить', 2: 'регенерация везде, складывается с регенерацией на базе', 3: 'не может атаковать после передвижения', 4: 'атакует на 2 клетки', 5: 'игнорирует провоцированные атаки', 6: 'вдвое больше золота за убийство', 7: 'вместо урона лечит раненого союзника на величину его регенерации', 8: 'сплеш: урон врагам вокруг цели квадратом 3×3', 9: 'атакует на 3 клетки', 10: 'после перемещения невидим для врага и не провоцирует атак; удар из невидимости: урон ×2, +2 золота, выход из невидимости; цель такого удара не проводит атак по возможности до конца хода; после удара 2 хода не может атаковать и проводить атаки по возможности, и на него уже действуют атаки по возможности; снова невидим через 3 хода; враг, наступивший на шпиона, не тратит ход, а шпион становится видимым', 11: 'три атаки за ход; в провоцированной атаке бьёт один раз', 12: 'после атаки уничтожается', 13: 'урон ×1,5 с округлением вверх, если у цели HP меньше половины максимума (половина с округлением вверх)', 14: 'двойное нажатие на шахтёра строит под ним шахту (+1 к доходу) и шахтёр исчезает; нельзя ближе чем в 1 клетке (вокруг) от баз, башни и других шахт; шахту уничтожает вражеский юнит на ней', 15: 'на машину можно поставить своего юнита (ходом на её клетку, покупкой или десантом): они ходят вместе, скорость обоих равна скорости машины (3); юнит на машине действует как обычный; весь урон сначала получает машина, а когда она сломана, пассажир остаётся на клетке без неё; двойное нажатие на машину высаживает юнита на соседнюю клетку, и он не действует до начала следующего хода; машина не перевозит другую машину', 16: 'вражеские юниты, закончившие свой ход в радиусе атаки этого юнита, получают урон, равный его урону', 18: 'бьёт не по юниту, а по точке на карте в радиусе 2: зона 3×3 (по правилам заклинаний) подсвечивается, и в начале следующего вашего хода враги на ней получают урон, равный урону этого юнита; по юнитам вблизи не атакует', 17: 'союзники в соседних клетках получают бафф как от «Боевого клича» (+1 к скорости и +1 к урону), пока стоят рядом; себе командир бафф не даёт, баффы не суммируются' };   // описания особенностей
+const DECK_SIZE = 6;   // карт в колоде
+const ALL_CARDS = [...Object.keys(UNITS), ...Object.keys(SPELLS)];   // все юниты и заклинания
+const RADIUS = 1;   // радиус атаки в клетках, включая диагонали
+const specials = type => [].concat(UNITS[type].special).filter(Boolean);   // special: 0, 1 или список [1, 2]
+const has = (type, n) => specials(type).includes(n);
+const maxShots = type => has(type, 11) ? 3 : 1;   // атак за ход
+const cryOf = u => S.zones.some(z => z.kind === 'cry' && z.team === u.team && z.left > 0 && z.cells.includes(key(u.x, u.y)))
+  || S.units.some(e => e !== u && e.team === u.team && has(e.type, 17) && Math.max(Math.abs(e.x - u.x), Math.abs(e.y - u.y)) <= 1);   // или рядом (в 8 клетках вокруг) свой командир; баффы не суммируются, себе командир бафф не даёт   // юнит стоит в своей зоне «Боевого клича»
+const spd = u => u.car ? spd(u.car) : SPEED[u.type] + (cryOf(u) ? SPELLS.cry.speed : 0);   // скорость юнита
+const halve = n => Math.max(1, Math.ceil(n / 2));
+const maxHp = u => u.shrunk ? halve(UNITS[u.type].hp) : UNITS[u.type].hp;
+const dmgOf = u => (u.shrunk ? halve(UNITS[u.type].dmg) : UNITS[u.type].dmg) + (cryOf(u) ? SPELLS.cry.dmg : 0);
+// урон юнита a по цели v: особое 13 умножает урон на EXEC_MULT (с округлением вверх) по цели с HP меньше половины максимума (половина округляется вверх)
+const EXEC_MULT = 1.5;
+const dmgVs = (a, v) => (has(a.type, 13) && v.hp < Math.ceil(maxHp(v) / 2) ? Math.ceil(dmgOf(a) * EXEC_MULT) : dmgOf(a))
+  + (S.faction[a.team] === 'fascism' && onBaseOrTower(v) ? 1 : 0)   // фашизм: +1 по юнитам на базе или вышке
+  + (S.faction[v.team] === 'fascism' && baseAt(v.x, v.y) ? 1 : 0);   // фашизм: +1 урона по своим юнитам на базе
+const cost = (t, type) => S.shrink[t] ? Math.ceil(UNITS[type].cost / 2) + SPELLS.shrink.extra : UNITS[type].cost;   // цена с учётом «Уменьшения»
+function placeUnit(t, type, x, y, ready) {   // новый юнит; активное «Уменьшение» применяется и снимается
+  const u = { team: t, type, x, y, moved: !ready, attacked: !ready, shrunk: S.shrink[t] };
+  u.hp = maxHp(u);
+  S.units.push(u);
+  raidMine(u);
+  S.shrink[t] = false;
+  return u;
+}
+// машина и пассажир: пассажир (u.car) лежит в S.units с теми же координатами, но клеткой владеет машина (u.rider)
+const boardableCar = (t, type, x, y) => { const c = unitAt(x, y); return !!c && c.team === t && has(c.type, 15) && !c.rider && !has(type, 15); };
+const canBoard = (u, x, y) => !u.car && boardableCar(u.team, u.type, x, y) && unitAt(x, y) !== u;
+// урон по юниту v (на клетке — машине): сначала получает машина, а когда она сломана, пассажир остаётся на клетке сам; возвращает погибшего (или null)
+function takeDmg(v, n) {
+  v.hp -= n;
+  if (v.hp > 0) return null;
+  S.units.splice(S.units.indexOf(v), 1);
+  if (v.rider) v.rider.car = null;   // пассажир остаётся без машины (v.rider сохраняется у погибшего для вызывающего кода)
+  if (v.car) v.car.rider = null;
+  return v;
+}
+function removeUnit(u) {
+  S.units.splice(S.units.indexOf(u), 1);
+  if (u.car) u.car.rider = null;
+  if (u.rider) { S.units.splice(S.units.indexOf(u.rider), 1); u.rider = null; }
+}
+const healTarget = (e, healer) => [e.rider, e].filter(x => x && x !== healer).find(x => x.hp < maxHp(x));
+const range = type => has(type, 9) ? 3 : has(type, 4) ? 2 : RADIUS;   // дальность атаки юнита
+const reward = (killer, victim) => Math.floor(UNITS[victim.type].cost / 2) * (has(killer.type, 6) ? 2 : 1);   // золото за убийство
+// все источники регенерации складываются: каждый даёт значение regen юнита; новый источник добавляется одной строкой if
+const regenAmount = u => {
+  const r = UNITS[u.type].regen;
+  let total = 0;
+  if (baseAt(u.x, u.y) === u.team) total += r;   // регенерация на своей базе
+  if (has(u.type, 2)) total += r;                // особенность 2: регенерация везде
+  return total;
+};
+const isDone = u => (u.car || u).moved && (u.attacked || u.cool > 0 || (has(u.type, 3) && u.walked));   // у юнита не осталось действий
+const specialText = type => specials(type).map(n => SPECIAL[n]).join('; ');
+// фигуры юнитов v1.16: контуры, объём и детали (SVG 48×48; цвет команды берётся из --c, объём даёт общий градиент #bsShade)
+const ICO = (() => {
+  const K = '#0d1311', W = .85, SH = 'fill:url(#bsShade)';
+  const _ = { u: 'var(--c)', ud: 'color-mix(in srgb,var(--c) 58%,#0b1110)', ud2: 'color-mix(in srgb,var(--c) 40%,#0b1110)', ul: 'color-mix(in srgb,var(--c) 60%,#fff)', skin: '#f1c6a2', sk2: '#d49c77', dk: '#252d2a', dk2: '#2f3934', mt: '#bcc6c2', mt2: '#7f8b86', bt: '#171c1e', hm: 'color-mix(in srgb,var(--c) 44%,#2b3531)', hd: 'color-mix(in srgb,var(--c) 28%,#141b19)', vest: '#323d38', gl: '#2b312e', gold: '#f2c640', red: '#d8443a', wood: '#8d5b2e', wh: '#f4f7f6', glass: 'url(#bsGlass)', pack: '#4b5a45' };
+  // g — фигура с контуром и объёмом; r, o, e — прямоугольник, круг, эллипс; f, c — без контура; l — линия
+  const g = (d, c, w = W) => `<path d="${d}" style="fill:${c};stroke:${K};stroke-width:${w};stroke-linejoin:round"/><path d="${d}" style="${SH}"/>`;
+  const r = (x, y, w, h, c, rx = 0, sw = W) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" style="fill:${c};stroke:${K};stroke-width:${sw}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" style="${SH}"/>`;
+  const o = (x, y, rad, c, sw = W) => `<circle cx="${x}" cy="${y}" r="${rad}" style="fill:${c};stroke:${K};stroke-width:${sw}"/><circle cx="${x}" cy="${y}" r="${rad}" style="${SH}"/>`;
+  const e = (x, y, rx, ry, c, sw = W) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" style="fill:${c};stroke:${K};stroke-width:${sw}"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" style="${SH}"/>`;
+  const f = (d, c) => `<path d="${d}" style="fill:${c}"/>`;
+  const c = (x, y, rad, col) => `<circle cx="${x}" cy="${y}" r="${rad}" style="fill:${col}"/>`;
+  const l = (d, col, w) => `<path d="${d}" style="fill:none;stroke:${col};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round"/>`;
+  const star = (x, y, s, col) => f(`M${x} ${y - s}l${s * .3} ${s * .7}h${s * .75}l${-s * .6} ${s * .45}l${s * .24} ${s * .75}l${-s * .69}-${s * .46}l${-s * .69} ${s * .46}l${s * .24}-${s * .75}l${-s * .6}-${s * .45}h${s * .75}z`, col);
+  // реалистичные фигуры: настоящие пропорции, снаряжение, объём и блики
+  const sh = '<ellipse cx="24" cy="45" rx="13" ry="1.8" style="fill:#0007"/>';
+  const camo = d => f(d, 'url(#bsCamo)');
+  const head = h => f('M22.2 12.2h3.8l.6 3.4h-5z', '#c58f6c') + `<ellipse cx="24.2" cy="9" rx="3.5" ry="4.2" style="fill:url(#bsSkin);stroke:${K};stroke-width:.6"/>` + f('M20.7 8.4q-.6 2.4.7 4l1-.9-.3-2.6z', '#c58f6c')
+    + `<ellipse cx="26.5" cy="8.6" rx=".95" ry=".55" style="fill:#fff"/>` + c(26.7, 8.6, .5, '#2b3a46') + l('M25.2 7.4q1.4-.6 2.7 0', '#4a3426', .8) + l('M27.7 9.8l.8 1.9h-1.4', '#b0795a', .6) + l('M25.4 12.2q1.2.5 2.4 0', '#8e5546', .7) + f('M21.4 11.6q2.8 2.6 6 .4l.4 1q-3.6 2.8-7 .2z', '#00000026') + h;
+  const arm = (sx, sy, hx, hy, col, cm, A = 8.2, B = 8) => {   // рука из двух звеньев: плечо A и предплечье B; локоть сгибается вниз, кисть точно в хвате
+    const dx = hx - sx, dy = hy - sy, d = Math.hypot(dx, dy) || 1, dd = Math.min(d, A + B - .2), ux = dx / d, uy = dy / d;
+    const a = (A * A - B * B + dd * dd) / (2 * dd), h = Math.sqrt(Math.max(0, A * A - a * a));
+    let nx = -uy, ny = ux; if (ny < 0) { nx = -nx; ny = -ny; } if (Math.abs(ny) < .25) nx = -Math.abs(nx);
+    const ex = sx + ux * a + nx * h, ey = sy + uy * a + ny * h, p = `M${sx} ${sy}L${ex} ${ey}L${hx} ${hy}`;
+    return l(p, K, 3.9) + l(p, col, 2.7) + (cm ? `<path d="${p}" style="fill:none;stroke:url(#bsCamo);stroke-width:2.7;stroke-linejoin:round;stroke-linecap:round"/>` : '') + l(p, '#ffffff22', .6);
+  };
+  const hand = (x, y) => o(x, y, 1.6, _.gl, .6) + l(`M${x - .6} ${y - 1}l1.2 .9M${x - .8} ${y}l1.4 .6`, '#00000066', .4);
+  const man = v => { const C = v.camo !== false, col = v.col || _.ud, [hr, hf] = v.hands || [[31.8, 26.2], [38.8, 21.8]], L = 'M17.6 27.4h4.6l.6 15.2h-4.8z', R = 'M23.2 27.4h5.4l1.8 15.2h-5z', T = v.long ? 'M16.4 15q.4-2.4 3.2-2.8h8.4q2.8.4 3.2 2.8l.8 14.6H15.6z' : 'M16.6 15q.4-2.4 3.2-2.8h8.2q2.8.4 3.2 2.8l.6 13.4H16z', A1 = 'M18 14.8l-2.4 5.4 2 5.6 2-.6-.8-4.8 1.6-3.4z', A2 = 'M29.2 14.8l3.6 4.4 4 2.2-1.2 2.4-5-1.6-3.2-3.6z';
+    return sh + (v.back || '') + g(L, v.leg || _.ud2) + (C ? camo(L) : '') + g('M16.2 42.2h6.8l.4 3h-7.4z', _.bt) + l('M16.6 44.4h6.4', '#ffffff2a', .5)
+    + g(R, v.leg || _.ud) + (C ? camo(R) : '') + l('M24.4 33.4q2.4 1.2 4.8.2M24.6 29.6q2.2.8 3.8 0', '#00000055', .6) + g('M24.2 32.4h4.6l.4 3h-5z', '#1c2321', .6) + g('M24.8 42.2h6.8l1.4 3h-8.6z', _.bt) + l('M25.4 44.4h7', '#ffffff2a', .5)
+    + g(T, v.col || _.u) + (C ? camo(T) : '') + l('M17.4 24q4 1.8 8.4.2', '#00000050', .6)
+    + (v.vest === false ? '' : g('M18.2 14.2h11.6l.8 12.4H17.6z', v.vest || _.vest, .7) + r(19, 20.2, 3.6, 3.8, '#3f4b45', .6, .6) + r(25, 20.2, 3.6, 3.8, '#3f4b45', .6, .6) + l('M19.4 21.4h2.8M25.4 21.4h2.8', '#ffffff38', .5) + l('M19.4 14.4l-.4 12M28.6 14.4l.4 12', '#1a201e', .9))
+    + (v.torso || '') + r(16.4, 27, 15.4, 2.2, _.dk, .5, .6) + r(22.6, 27.2, 2.6, 1.8, _.gold, .4, .4) + r(14.6, 24.4, 3, 4.4, '#4b5a45', 1.2, .5)
+    + arm(23.2, 15.2, hf[0], hf[1], `color-mix(in srgb,${col} 78%,#000)`, C) + (v.wpn || '') + hand(hf[0], hf[1]) + arm(26.6, 16.4, hr[0], hr[1], col, C) + hand(hr[0], hr[1]) + head(v.helm || ''); };
+  const helm = g('M20 8.8q-.9-7 4.4-7t4.6 6.4l.5 2.2H20z', _.hm) + camo('M20.4 5.6q4-1.8 8.4-.2l.4 3.2h-9z') + r(19.4, 8.2, 10.2, 1.5, _.hd, .7, .5) + r(24.2, 2.6, 2.6, 1.8, _.dk, .5, .4) + g('M18.8 9.4h2.2l.4 4.2-2 .4z', _.hd, .6) + l('M21.6 4.4q1.8-1.4 4-.8', '#ffffff90', .9) + l('M22.4 12.8q1.6 1.4 3.6 0', _.dk, .6) + r(22.4, 6.4, 4.2, 1.2, '#10161a', .5, .3);
+  // винтовка вынесена вперёд от корпуса: хват [31.8, 26.2], цевьё [38.8, 21.8]
+  const GUN = '#4a5752';
+  const rifle = (len = 5, ex = '') => g('M22.6 19.8l6 .6.4 4.4-6 .8z', '#3d4944', .7) + r(28.4, 19.6, 8.2, 4.2, GUN, 1.2) + g('M30.6 23.8l2.8.2-.8 4.2-2.8-.4z', _.dk, .6) + g('M34.2 23.8l2.6.2-.4 5.2-3-.4z', _.dk, .6) + r(36, 19.8, 6, 3.8, GUN, 1) + r(41.4, 20.6, len, 2.2, 'url(#bsBarrel)', 1, .7) + r(40.4 + len, 20.2, 2.2, 3, _.mt2, .6) + l('M29.4 20.2h12', '#ffffff40', .4) + r(30, 17.6, 5.6, 1.8, _.dk, .5) + o(33, 17.5, .9, _.glass, .3) + ex;
+  // пистолет: вытянут вперёд, хват [36.2, 25.2]
+  const pistol = (sil, tint = _.dk2) => g('M34.6 23.4l3.2.2.6 5.2-3.4-.2z', _.dk, .6) + r(34, 20.4, 9, 3.2, tint, 1.2) + l('M34.8 21h7.4', '#ffffff40', .4) + (sil ? r(42.6, 20.8, 5, 2.2, _.dk, 1) : r(42.6, 21, 1.6, 1.8, _.mt2, .4)) + l('M36.8 23.6q1 1.2 2 0', _.dk, .6);
+  const wheel = (x, y, rad) => o(x, y, rad, '#12171a', 1) + o(x, y, rad * .66, '#2a3330', .5) + o(x, y, rad * .34, 'url(#bsMetal)', .5) + [0, 1, 2, 3, 4].map(i => c(x + Math.cos(i * 1.2566) * rad * .5, y + Math.sin(i * 1.2566) * rad * .5, .35, K)).join('');
+  const F = {
+    soldier: man({ helm, wpn: rifle() }),
+    scout: `<ellipse cx="24" cy="45" rx="17" ry="1.8" style="fill:#0006"/>` + g('M2.6 12l3.4.2 3.6 8.4H3.6z', _.ud) + g('M6 20.4h20l-.6 4.8H6z', _.ud2) + e(29.4, 26, 13.6, 8.6, _.u) + camo('M17 26q1-8 12.4-8.6 11.6 0 13.6 8.6-4 8.6-13.6 8.6T17 26z')
+      + g('M30.4 19.4q9-1.2 13.6 6.4H30.4z', _.glass, .7) + l('M33 19.8l-1 5.8', K, .7) + l('M16 39h27M22 34.4l-1.8 4.6M37.6 34.4l1.8 4.6', 'url(#bsMetal)', 1.8) + r(27.6, 14.8, 3.6, 4.6, _.dk, 1) + r(14, 30.6, 13, 3.2, 'url(#bsBarrel)', 1.5, .7) + c(14.4, 32.2, 1.1, _.red) + r(26, 30.6, 5, 1.2, _.mt2, .5, .4)
+      + l('M17.4 30.4q11.6 3 24 0', _.red, 1.2) + star(24.4, 27.4, 1.8, _.ul) + e(29.4, 14, 17.5, 1.3, '#ffffff38', 0) + l('M12 14h35', '#f2f6f5', 1.8) + o(29.4, 14.2, 1.5, _.mt2, .6) + e(4.4, 16.4, 2.6, 3.4, '#ffffff55', .5) + l('M4.4 13v7M1.4 16.4h6', '#0007', .5),
+    tank: sh + r(3.2, 31.4, 41.6, 11.4, 'url(#bsBarrel)', 5.7, .9) + l('M6 33.2h36', '#ffffff26', .5) + [8.6, 14.8, 21, 27.2, 33.4, 39.6].map(x => o(x, 37.4, 3.6, '#222c28', .6) + o(x, 37.4, 2.2, '#3b4843', .4) + c(x, 37.4, .9, _.mt)).join('') + l('M5 31.8l.6 1.6M8 31.8l.6 1.6M11 31.8l.6 1.6M14 31.8l.6 1.6M17 31.8l.6 1.6M20 31.8l.6 1.6M23 31.8l.6 1.6M26 31.8l.6 1.6M29 31.8l.6 1.6M32 31.8l.6 1.6M35 31.8l.6 1.6M38 31.8l.6 1.6M41 31.8l.6 1.6', '#00000055', .5)
+      + g('M5.4 32l2.8-4.8h32.4l3.8 4.8z', _.ud) + camo('M5.4 32l2.8-4.8h32.4l3.8 4.8z') + g('M8.8 27.4l3.4-6h22.4l3.8 6z', _.u) + camo('M8.8 27.4l3.4-6h22.4l3.8 6z') + g('M14.2 21.6l3-5.4h13l3.4 5.4z', _.ud) + camo('M14.2 21.6l3-5.4h13l3.4 5.4z')
+      + o(21.2, 15.8, 2.6, 'url(#bsMetal)', .7) + o(21.2, 15.8, 1.1, '#1b2220', .4) + r(29.6, 17.2, 14, 2.9, 'url(#bsBarrel)', 1.3, .8) + l('M31 17.8h10', '#ffffff50', .5) + r(42.4, 16.4, 3.6, 4.6, 'url(#bsMetal)', 1, .8)
+      + l('M26 16.4l-1-9', '#1a201e', .6) + l('M12 24h24M10 29.6h28', '#00000044', .5) + [13, 20, 27, 34].map(x => c(x, 24.8, .5, '#ffffff55')).join('') + star(23.4, 28.4, 1.8, _.ul) + r(35.6, 28.8, 5, 1.8, _.dk, .7, .5),
+    ranger: man({ col: _.ud, vest: _.hd, helm: g('M16.6 8.6q3.4-1.6 7.8-1.6t8 1.6l-.4 1.2q-3.6-1.2-7.6-1.2t-7.4 1.2z', _.hm) + g('M20.4 8.2q-.4-5.4 4-5.4t4.2 5.2z', _.hm) + l('M20.8 7q3-1 7 0', _.hd, .8) + l('M22.4 12.8q1.6 1.4 3.6 0', _.dk, .6),
+      wpn: rifle(5, r(30.4, 16.8, 9.4, 2.4, _.mt2, 1.2) + o(31.8, 18, 1, _.glass, .4)), hands: [[31.8, 26.2], [38.8, 21.8]] }),
+    spy: man({ camo: false, col: '#2a3230', leg: '#1d2422', long: true, vest: false, torso: g('M19.2 14l4.8 7 4.8-7-1 11.6h-7.6z', _.wh, .6) + g('M23.2 15.6l.8 1.2.8-1.2.4 9h-2.4z', _.red, .4),
+      helm: g('M18.6 7.2q2.4 1 5.8 1t5.8-1q-.8-1.2-2.6-1.4-.6-4.4-3.2-4.4t-3.2 4.4q-1.8.2-2.6 1.4z', '#1f2624') + r(20.8, 6, 7.2, 1.4, _.u, .6, .4) + r(23.4, 8.2, 5.2, 2, '#0b1010', .9, .4) + l('M18.8 9.6l1.6 1', '#111', .7),
+      wpn: pistol(true), hands: [[36.2, 25.2], [34.8, 27]] }),
+    healer: man({ camo: false, col: _.wh, vest: '#dfe6e3', long: true, torso: f('M22.8 17.2h2.4v2.4h2.4V22h-2.4v2.4h-2.4V22h-2.4v-2.4h2.4z', _.red), back: r(12.4, 17, 5.6, 10, '#c9d2ce', 1.6),
+      helm: g('M20.2 8.6q-.8-6.6 4.2-6.6t4.4 6l.4 2.2H20.2z', _.wh) + f('M23.4 3.4h2v1.6h1.6v2h-1.6v1.6h-2V7h-1.6V5h1.6z', _.red) + l('M22.4 12.8q1.6 1.4 3.6 0', _.dk, .6),
+      wpn: l('M31.6 25.6v-2.2h3.8v2.2', _.mt2, 1.2) + r(29.4, 25.4, 8.8, 6.6, _.wh, 1.6) + f('M33.2 26.6h1.2v1.9h1.9v1.2h-1.9v1.9h-1.2v-1.9h-1.9v-1.2h1.9z', _.red), hands: [[33.5, 23.4], [27.6, 27.4]] }),
+    gunner: man({ helm, wpn: r(11, 13.8, 28, 5, _.dk2, 2.4) + r(8.4, 13, 3.6, 6.8, _.mt2, 1.4) + g('M38.6 12.4l8.6 3.8-8.6 3.8z', _.red) + r(31, 12, 4.4, 2, _.mt, 1) + g('M24.8 18.8h2.8l-.6 5.6-2.8-.2z', _.dk, .6) + g('M33 18.8h2.6l-.2 4.8-2.6-.2z', _.dk, .6), hands: [[26, 24.4], [34.4, 23.2]] }),
+    weak: man({ camo: false, col: '#7d8a92', vest: false, torso: g('M19.6 15h8.8l.4 12.4h-9.6z', _.u, .6) + r(19.8, 20, 8.4, 5.2, '#e9eeec', 1, .5),
+      helm: g('M20.2 7.8q-.4-5.6 4.2-5.6t4.2 5.4l-1 .6q-3-1-7.4 0z', _.u) + g('M26.4 7l4.4.8-.2 1.2-4.6-.2z', _.ud),
+      wpn: pistol(false, '#4b5560'), hands: [[36.2, 25.2], [26.2, 27.8]] }),
+    sniper: man({ col: _.hd, vest: '#3a4a35', helm: g('M18 12.8q-1.6-10.4 6.8-10.4t6.4 10.4q-3-2.4-6.4-2.4T18 12.8z', '#4f6a43') + f('M18.4 6.4l-3.6 2.4 4.6.2zM30.8 5.6l3.8 2.2-4.6.8zM22 3.4l.8-2.4 2 2.6z', '#6f8d5a') + r(24.2, 8.2, 4.6, 2.6, '#10161a', 1.2, .4),
+      wpn: rifle(5, r(30, 16.4, 10.6, 2.8, _.mt2, 1.2) + o(39.2, 17.8, 1.5, _.glass, .4) + l('M43 23.4l-1.8 5M46 23.4l1.8 5', _.dk, .9)), hands: [[31.8, 26.2], [38.8, 21.8]] }),
+    mgun: man({ helm, vest: '#3a443f', torso: l('M17.8 15l11.6 11.6', '#8c6b1d', 2.8) + l('M17.8 15l11.6 11.6', _.gold, 1.5),
+      wpn: g('M22.4 20l5.6.6.4 4-6 .4z', '#3d4944', .7) + r(28, 19.2, 9, 5, GUN, 1.4) + r(37, 20.4, 8, 2.8, 'url(#bsBarrel)', 1, .7) + r(37.6, 19.6, 5, 4.4, _.dk2, 1) + r(45, 20, 2.4, 3.8, _.mt2, .6) + g('M30.2 24.4l2.6 0-.6 3.8-2.6-.2z', _.dk, .6) + r(33.4, 25, 5, 4.2, _.pack, 1) + l('M38.4 25.6q2.6-.6 3.4-3', _.gold, 1) + l('M42.6 23.8l-1.6 5M45 23.8l1.6 5', _.dk, .9), hands: [[31, 26.4], [40.2, 22.4]] }),
+    kami: man({ col: _.ud, vest: '#3a423d', torso: [0, 1, 2].map(i => r(18.4 + i * 3.8, 20.4, 2.6, 5.6, _.red, .7, .5)).join('') + l('M18.4 20.4q5-2 10.2 0', _.gold, .7),
+      helm: g('M20.2 8q-.8-6 4.2-6t4.4 5.6l.4 2.4q-3.4-1-9-.6z', _.red) + r(19, 9.6, 10.6, 3.2, _.dk, 1.4, .5) + l('M28.6 5.4l4.6 2.6', _.red, 1.4) + l('M22.4 12.8q1.6 1.4 3.6 0', _.dk, .6),
+      wpn: o(39, 23.6, 4.6, _.dk2) + o(37.6, 22, 1.1, '#ffffff55') + r(37, 17.8, 4, 2.2, _.mt2, .6, .5) + l('M39.4 17.6q2.4-3.2 4.2-2.2', _.gold, 1) + star(44.4, 13.4, 2.2, '#ffb02e'), hands: [[35.4, 26.6], [38.2, 19.4]] }),
+    miner: man({ camo: false, col: '#c9811f', vest: false, torso: g('M18 14.6h12l.4 12.4h-12.8z', _.u, .6) + l('M18.4 21h11.6M18.4 25h11.6', '#e9eeec', 1.2),
+      helm: g('M19.6 8.4q-.4-6.4 4.8-6.4t5 6.2z', '#f2c640') + r(18.6, 7.8, 12.8, 1.8, '#d9a82a', .9, .5) + o(26.6, 4.6, 1.5, '#fff7c2', .5),
+      wpn: l('M28 34L36.8 11.6', _.wood, 2.2) + g('M30.4 9.8q7.6-4 13.6 1.6l-1.8 2q-5-3.6-10-.6z', _.mt), hands: [[31.3, 25.6], [33.6, 19.6]] }),
+    car: sh + g('M3 36.6v-6.4q0-1.8 1.8-2.4l5.4-1.6 3.8-6.4h18.4l3.4 6 4.4 1.6q2.4.6 2.4 3v6.2z', _.u) + camo('M3 36.6v-6.4q0-1.8 1.8-2.4l5.4-1.6 3.8-6.4h18.4l3.4 6 4.4 1.6q2.4.6 2.4 3v6.2z')
+      + g('M14.4 22.2l-2.6 5.6h7.8v-5.6z', _.glass, .7) + g('M33.2 22.4l3 5.4h-9v-5.4z', _.glass, .7) + l('M12.4 21.6l1.8 6.2M36.4 22l1.6 5.8', K, .9) + l('M5 31.4h38', '#00000045', .8) + r(2, 35, 44, 2.2, 'url(#bsMetal)', 1, .6)
+      + r(3.4, 29.6, 2.4, 3, _.red, .7, .5) + c(43.6, 31, 3.6, 'url(#bsGlow)') + o(43.4, 31, 1.5, '#fff7c8', .5) + r(8, 25.4, 3.6, 2.4, _.dk2, .6, .5) + r(14.6, 28.8, 3, 1.2, _.dk, .5, .4) + star(26, 32, 1.8, _.ul) + wheel(12.6, 38.4, 5.4) + wheel(36, 38.4, 5.4) + o(3.2, 28.4, 2.6, '#14191b', .7),
+    pulse: sh + `<g class="burn">` + c(24, 21, 13, 'url(#bsGlow)') + `</g>` + r(3.2, 31.6, 41.6, 10.8, 'url(#bsBarrel)', 5.4, .9) + [9, 15.4, 21.8, 28.2, 34.6, 41].map(x => o(x, 36.8, 3.2, '#222c28', .6) + c(x, 36.8, 1.2, '#7be7ff')).join('')
+      + g('M6 32.4l3-6h30l3 6z', _.ud) + camo('M6 32.4l3-6h30l3 6z') + g('M11.6 26.8q.8-10 12.4-10t12.4 10z', _.u) + l('M13 24h22M15 21h18', '#00000044', .5)
+      + c(24, 22, 7, 'url(#bsGlow)') + c(24, 22, 3, '#fff') + l('M13.4 19q10.6-9.6 21.2 0', '#7be7ff', 1.2) + l('M9.6 16q14.4-13.6 28.8 0', '#7be7ff88', 1) + l('M24 10.6v-4', _.mt, 1) + c(24, 6, 1.4, '#7be7ff')
+      + r(2, 25.6, 5.6, 6, 'url(#bsMetal)', 1.6) + r(40.4, 25.6, 5.6, 6, 'url(#bsMetal)', 1.6) + c(4.8, 28.6, 2.6, 'url(#bsGlow)') + c(43.2, 28.6, 2.6, 'url(#bsGlow)'),
+    commander: man({ camo: false, col: _.ud2, leg: _.ud2, long: true, vest: false, torso: g('M19.6 14.4l4.4 7 4.4-7-1 12.2h-6.8z', _.wh, .6) + l('M18 15l10.6 12', _.gold, 1.4) + o(27.6, 20, 1.3, _.gold, .4) + o(25.6, 22, 1.3, _.red, .4) + r(15.8, 14.2, 5.2, 2.2, _.gold, 1, .5) + r(27, 14.2, 5.2, 2.2, _.gold, 1, .5),
+      helm: g('M20.2 8q-.4-5.8 4.2-5.8t4.4 5.4l.4.8z', _.ud2) + r(18.6, 7.4, 12.2, 2.4, '#14191b', 1.2, .6) + r(19.8, 6.4, 9.8, 1.2, _.gold, .6, .4) + star(24.4, 4.8, 1.5, _.gold),
+      wpn: r(30.6, 20.2, 4.6, 7, _.dk, 1.2) + l('M33.8 20.2L35.2 12.6', _.mt, 1) + r(31.4, 21.4, 2.8, 1.6, _.glass, .4), hands: [[32.8, 26.2], [27.6, 27.6]] }),
+    heli: `<ellipse cx="24" cy="43" rx="18" ry="1.8" style="fill:#0006"/>` + g('M3 9.6h8.4l4.6 12.4H7.4z', _.ud) + g('M2.4 25.4l11-3.6v4.6l-8.4 2.4z', _.ud2) + g('M2 22.4l7-2.4h18l8.4.4q8.6 1.8 12.8 4.2-4.2 2.4-12.8 4.2l-8.4.6H9l-7-2.2z', _.u) + camo('M2 22.4l7-2.4h18l8.4.4q8.6 1.8 12.8 4.2-4.2 2.4-12.8 4.2l-8.4.6H9l-7-2.2z') + g('M38 20.6q5.8.8 9 3.8-3.2 3-9 3.6z', _.ud2) + g('M25.6 20.2q3.2-4.8 8.6-4.2 3.2.6 4.8 4.2z', _.glass, .7) + l('M30 16.2l-.6 4', K, .6) + g('M14.6 26.6h15.4l-12 10.2h-7z', _.ud) + g('M23.8 26.6h7.4l1.8 3.4H22z', _.dk, .6) + r(1.2, 22.2, 3.6, 4.4, 'url(#bsMetal)', 1.2, .6) + c(1.2, 24.4, 3.4, 'url(#bsFire)') + r(17, 34.6, 13.4, 2, 'url(#bsMetal)', 1, .6) + g('M30.4 34.6l3.6 1-3.6 1z', _.red, .5) + g('M17 33.6l2.4 1v1.6H17z', _.mt2, .4) + star(14.6, 23.8, 1.9, _.ul) + l('M10 22.8h20', '#00000040', .5),
+    arty: sh + g('M3.6 44.6l13.4-6.4 2 2.8-12.4 5z', _.dk) + wheel(15, 37.2, 7.4) + l('M15 30.2v14M8 37.2h14M10 32.2l10 10M20 32.2l-10 10', '#0007', .6)
+      + g('M18.6 28.2L38 12.4l4 4.8L22.6 33z', 'url(#bsBarrel)') + l('M20.8 28.4l17.4-14.2', '#ffffff40', .6) + g('M23.8 28.6l8.8-7.2 1.6 2-8.8 7.2z', _.dk2, .6) + g('M35.6 10.6l7.6-3.4 2 4.2-7.6 3.4z', 'url(#bsMetal)', .7) + g('M13.6 21.2l9.8-4.4 1.2 21-10.6.6z', _.u) + camo('M13.6 21.2l9.8-4.4 1.2 21-10.6.6z') + [20, 25, 31].map(y => c(15.4, y, .5, '#ffffff66')).join('') + star(19, 28, 2, _.ul) + g('M25.5 41.4l9-2.6.9 2.8-9 2.6z', _.gold, .6) + l('M27 41.8l6.2-1.8', '#ffffff66', .5)
+  };
+  const MAN = new Set(['soldier', 'weak', 'ranger', 'spy', 'healer', 'gunner', 'sniper', 'mgun', 'kami', 'miner', 'commander']);
+  return Object.fromEntries(Object.entries(F).map(([k, v]) => [k, `<svg class="ico fig${MAN.has(k) ? ' man' : ''}" viewBox="0 0 48 48" aria-hidden="true">${v}</svg>`]));
+})();   // фигуры юнитов
+// описания, которые показываются при наведении курсора (подсказки title)
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const unitDesc = k => `${UNITS[k].name}: HP ${UNITS[k].hp}, урон ${UNITS[k].dmg}, регенерация ${UNITS[k].regen}, скорость ${SPEED[k]}, цена ${UNITS[k].cost}.${specials(k).length ? ' Особое: ' + specialText(k) + '.' : ' Особых свойств нет.'}`;
+const spellDesc = id => ({
+  barrage: `Разовый удар по области ${SPELLS.barrage.size}×${SPELLS.barrage.size}: все враги в ней получают ${SPELLS.barrage.dmg} урона. Нельзя в туман, на базы и на башню.`,
+  siege: `Область ${SPELLS.siege.size}×${SPELLS.siege.size}: в начале вашего хода (${SPELLS.siege.turns} раза) враги в ней получают ${SPELLS.siege.dmg} урона. Нельзя в туман, на базы и на башню.`,
+  fog: `Область ${SPELLS.fog.size}×${SPELLS.fog.size}: враг видит её как туман войны, открытый лишь на 1 клетку вокруг его юнитов внутри или рядом. Действует ${SPELLS.fog.turns} ходов, считая этот. Вы видите внутри только то, что и при обычном тумане.`,
+  landing: `Следующего юнита можно поставить в ${SPELLS.landing.base} клетках от базы или в ${SPELLS.landing.tower} клетках от своей вышки; он сразу может действовать.`,
+  heal: `Область ${SPELLS.heal.size}×${SPELLS.heal.size}: в начале вашего хода союзники в ней получают регенерацию, как на базе.`,
+  cry: `Область ${SPELLS.cry.size}×${SPELLS.cry.size}: союзники в ней получают +${SPELLS.cry.speed} к скорости и +${SPELLS.cry.dmg} к урону, пока стоят в области. Действует ${SPELLS.cry.turns} хода, считая этот.`,
+  shrink: `Следующий купленный юнит: базовая цена делится на 2 (вверх) и +${SPELLS.shrink.extra}; его HP и урон вдвое меньше.`,
+  bomb: `Выберите эпицентр: там мгновенно происходит взрыв, враг в клетке получает ${SPELLS.bomb.dmg} урона. Через ход взрыв охватывает область 3×3 без эпицентра, ещё через ход — область 4×4 без средней 3×3, затем всё пропадает. Каждый раз ${SPELLS.bomb.dmg} урона врагам. Нельзя в туман, на базы и на башню.`
+})[id] || SPELLS[id].name;
+const BASE_VIEW = 4;   // зона обзора у своей базы (4 × 4 клетки)
+const INCOME = 3;   // золото в начале хода
+const mineAt = (x, y) => S.mines.find(m => m.x === x && m.y === y);
+// фракции: выбираются перед колодами
+const FACTIONS = {
+  army: { name: 'Базовая армия', info: 'без бонусов и штрафов' },
+  fascism: { name: 'Фашизм', info: '+1 к урону ваших юнитов по юнитам на базе или на вышке, но и по вашим юнитам +1 урона, пока они стоят на базе' },
+  democracy: { name: 'Демократия', info: '+1 к доходу, пока вышка захвачена вами; −1 к доходу, пока она не захвачена (с момента появления вышки)' },
+  communism: { name: 'Коммунизм', info: '+1 карта в колоде на выбор, но заклинания стоят на 1 золото дороже' }
+};
+const spellCost = (t, id) => id === 'shrink' ? SPELLS[id].cost : SPELLS[id].cost + (S.faction[t] === 'communism' ? 1 : 0);
+const deckSize = t => DECK_SIZE + (S.faction[t] === 'communism' ? 1 : 0);
+const incomeOf = t => Math.max(0, INCOME + mineCount(t) + (S.faction[t] === 'democracy' ? (S.towerOwner === t ? 1 : S.round >= TOWER_ROUND ? -1 : 0) : 0));
+const onBaseOrTower = v => !!baseAt(v.x, v.y) || (v.x === TOWER.x && v.y === TOWER.y);
+const mineCount = t => S.mines.filter(m => m.team === t).length;   // каждая шахта даёт +1 к доходу
+const canMine = (x, y) => {   // нельзя строить в 1 клетке вокруг баз, вышки и других шахт (включая саму клетку)
+  for (let dx = -1; dx <= 1; dx++)
+    for (let dy = -1; dy <= 1; dy++) {
+      const nx = x + dx, ny = y + dy;
+      if (baseAt(nx, ny) || (nx === TOWER.x && ny === TOWER.y) || mineAt(nx, ny)) return false;
+    }
+  return true;
+};
+const raidMine = u => {   // вражеский юнит на шахте уничтожает её, его команда получает 1 золото
+  const left = S.mines.filter(m => !(m.x === u.x && m.y === u.y && m.team !== u.team));
+  S.gold[u.team] += S.mines.length - left.length;
+  S.mines = left;
+};   // вражеский юнит на шахте уничтожает её
+let lastTap = null;   // последнее нажатие по клетке: два нажатия подряд = двойное
+const TOWER = { x: (N - 1) / 2, y: (N - 1) / 2 };   // вышка в центре карты
+const TOWER_ROUND = 10;   // с какого раунда вышку можно захватить
+const NAME = { red: 'красных', blue: 'синих' };
+const BASE = { red: { x: 0, y: 0 }, blue: { x: N - 1, y: N - 1 } };
+
+const fresh = () => ({ turn: 'red', round: 1, units: [], sel: null, hl: new Set(), atk: new Set(), hover: null, winner: null, towerOwner: null, faction: { red: 'army', blue: 'army' }, gold: { red: 6, blue: 3 }, spawn: { red: 'base', blue: 'base' }, landing: { red: false, blue: false }, pending: null, cast: null, zones: [], mines: [], aim: null, deck: { red: new Set(ALL_CARDS), blue: new Set(ALL_CARDS) }, shrink: { red: false, blue: false }, dismount: null });
+const S = fresh();
+S.mode = 'local';   // 'local' — на одном устройстве, 'bot' — против бота (бот играет синими)
+const BOT = { team: 'blue', lvl: 'easy', gen: 0, busy: false };
+const locked = () => !S.winner && (S.mode === 'bot' ? S.turn === BOT.team : S.mode === 'online' ? S.turn !== ONL.team || ONL.busy : false);   // ходит бот или соперник: ввод заблокирован
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const $ = s => document.querySelector(s);
+const key = (x, y) => x + ',' + y;
+const inb = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
+const baseAt = (x, y) => Object.keys(BASE).find(t => BASE[t].x === x && BASE[t].y === y);
+const unitAt = (x, y) => S.units.find(u => u.x === x && u.y === y && !u.car);
+const free = (x, y) => inb(x, y) && !unitAt(x, y);
+const hidden = (u, t) => !S.winner && !!u.invisible && u.team !== t;   // юнит невидим для команды t
+const freeFor = (x, y, t) => inb(x, y) && (!unitAt(x, y) || hidden(unitAt(x, y), t));   // клетка свободна с точки зрения команды t
+// враг наткнулся на невидимого шпиона: шпион виден, а повторно уйти в невидимость сможет через 3 хода
+function reveal(u) { u.invisible = false; u.hideCd = 3; }
+
+function reach(u) {
+  const seen = new Map([[key(u.x, u.y), 0]]), q = [[u.x, u.y]], out = new Set();
+  while (q.length) {
+    const [x, y] = q.shift(), d = seen.get(key(x, y));
+    if (d === spd(u)) continue;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const nx = x + dx, ny = y + dy, k = key(nx, ny);
+      if (!inb(nx, ny) || seen.has(k)) continue;
+      seen.set(k, d + 1); if (freeFor(nx, ny, u.team) || canBoard(u, nx, ny)) out.add(k); q.push([nx, ny]);
+    }
+  }
+  return out;
+}
+
+// точка появления юнитов: башня доступна только команде, захватившей её
+const spawnMode = t => S.spawn[t] === 'tower' && S.towerOwner === t ? 'tower' : 'base';
+const spawnPoint = t => spawnMode(t) === 'tower' ? TOWER : BASE[t];
+
+// зона десанта: до 4 клеток от своей базы (если на ней нет врага) и до 3 клеток от своей вышки
+function landingZone(t) {
+  const z = new Set(), b = BASE[t], e = unitAt(b.x, b.y);
+  const add = (c, r) => { for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) if (inb(c.x + dx, c.y + dy)) z.add(key(c.x + dx, c.y + dy)); };
+  if (!(e && e.team !== t && !hidden(e, t))) add(b, SPELLS.landing.base);
+  if (S.towerOwner === t) add(TOWER, SPELLS.landing.tower);
+  return z;
+}
+const landingCells = (t, type) => new Set([...landingZone(t)].filter(k => { const [x, y] = k.split(',').map(Number); return freeFor(x, y, t) || (type && boardableCar(t, type, x, y)); }));
+
+const AREA_SPELLS = ['barrage', 'siege', 'heal', 'cry', 'fog', 'bomb'];   // заклинания с выбором области
+const areaCast = () => AREA_SPELLS.includes(S.cast);
+const touchOnly = () => matchMedia('(hover: none)').matches;   // на сенсорных экранах область подтверждается вторым нажатием
+
+// область длительного обстрела с углом в клетке (x, y); null, если тут нельзя (туман, база, башня)
+function siegeArea(x, y, id = 'siege') {
+  const cfg = id === 'arty' ? { size: 3 } : SPELLS[id];   // 'arty' — зона «Артиллерии», правила как у обычных заклинаний
+  const n = cfg.size, x0 = Math.max(0, Math.min(x - Math.floor((n - 1) / 2), N - n)), y0 = Math.max(0, Math.min(y - Math.floor((n - 1) / 2), N - n)), cells = [];
+  for (let dx = 0; dx < n; dx++) for (let dy = 0; dy < n; dy++) {
+    const cx = x0 + dx, cy = y0 + dy;
+    if (!S.vis.has(key(cx, cy)) || (cfg.noBase && baseAt(cx, cy)) || (!cfg.anywhere && (baseAt(cx, cy) || (cx === TOWER.x && cy === TOWER.y)))) return null;
+    cells.push(key(cx, cy));
+  }
+  return cells;
+}
+
+// в начале хода команды: обстрел всех врагов в её областях, затем остаток срока уменьшается
+function tickZones() {
+  const t = S.turn;
+  for (const z of S.zones) {
+    if (z.team !== t) continue;
+    if (z.kind === 'heal') {   // лечение: союзники в области получают регенерацию, как от базы
+      S.units.filter(u => u.team === t && z.cells.includes(key(u.x, u.y))).forEach(u => { u.hp = Math.min(maxHp(u), u.hp + UNITS[u.type].regen); });
+      z.left--;
+      continue;
+    }
+    if (z.kind === 'cry' || z.kind === 'fog') { z.left--; continue; }   // боевой клич действует пассивно, только отсчитывает срок
+    if (z.kind === 'bomb') {   // бомба: 1-й ход — 3×3 без эпицентра, 2-й — 4×4 без средней 3×3, затем исчезает
+      z.stage++;
+      if (z.stage >= 3) { z.left = 0; continue; }
+      const [lo, hi, ilo, ihi] = z.stage === 1 ? [-1, 1, 0, 0] : [-1, 2, -1, 1];
+      const cells = [];
+      for (let dx = lo; dx <= hi; dx++) for (let dy = lo; dy <= hi; dy++)
+        if (!(dx >= ilo && dx <= ihi && dy >= ilo && dy <= ihi) && inb(z.cx + dx, z.cy + dy)) cells.push(key(z.cx + dx, z.cy + dy));
+      z.cells = cells;
+      cells.forEach(k => {
+        const e = S.units.find(u => !u.car && key(u.x, u.y) === k && u.team !== t);
+        if (!e) return;
+        const d = takeDmg(e, SPELLS.bomb.dmg);
+        if (d) S.gold[t] += Math.floor(UNITS[d.type].cost / 2);
+      });
+      continue;
+    }
+    if (z.kind === 'arty') {   // удар «Артиллерии»: урон врагам на зоне
+      z.cells.forEach(k => {
+        const e = S.units.find(u => !u.car && key(u.x, u.y) === k && u.team !== t);
+        if (!e) return;
+        const d = takeDmg(e, z.dmg);
+        if (d) S.gold[t] += Math.floor(UNITS[d.type].cost / 2);
+      });
+      z.left--;
+      continue;
+    }
+    if (z.once) { z.left = 0; continue; }   // след разового обстрела просто исчезает
+    z.cells.forEach(k => {
+      const e = S.units.find(u => !u.car && key(u.x, u.y) === k && u.team !== t);
+      if (!e) return;
+      const d = takeDmg(e, SPELLS.siege.dmg);
+      if (d) S.gold[t] += Math.floor(UNITS[d.type].cost / 2);
+    });
+    z.left--;
+  }
+  S.zones = S.zones.filter(z => z.left > 0);
+}
+
+function showPreview(area) {
+  document.querySelectorAll('.zone-prev').forEach(c => c.classList.remove('zone-prev', 'zone-prev-heal', 'zone-prev-gold', 'zone-prev-cry', 'zone-prev-fog'));
+  (area || []).forEach(k => {
+    const [x, y] = k.split(',');
+    const c = $(`.cell[data-x="${x}"][data-y="${y}"]`);
+    if (c) { c.classList.add('zone-prev'); if (S.cast === 'heal') c.classList.add('zone-prev-heal'); if (S.cast === 'cry') c.classList.add('zone-prev-cry'); if (S.cast === 'fog') c.classList.add('zone-prev-fog'); }
+  });
+}
+
+// тёмно-красная подсветка областей: чужие видны только на открытых клетках, свои — и в тумане
+function markZones() {
+  S.zones.forEach(z => z.cells.forEach(k => {
+    const [x, y] = k.split(',');
+    const c = $(`.cell[data-x="${x}"][data-y="${y}"]`);
+    if (!c || (c.classList.contains('fog') && z.team !== S.turn)) return;
+    c.classList.add('zone');
+    if (z.kind === 'heal') c.classList.add('zone-heal');
+    if (z.kind === 'cry') c.classList.add('zone-cry');
+    if (z.kind === 'fog') c.classList.add('zone-fog');
+    if (z.kind === 'arty') c.classList.add('zone-arty');
+    if (z.kind === 'bomb') c.classList.add('zone-bomb');
+  }));
+  if ((areaCast() || (S.sel && has(S.sel.u.type, 18))) && S.aim) showPreview(S.aim);
+}
+
+function spell(id) {
+  const t = S.turn, sp = SPELLS[id];
+  if (S.winner) return;
+  S.aim = null;
+  if (AREA_SPELLS.includes(id)) {
+    if (S.cast === id) S.cast = null;
+    else if (S.gold[t] >= spellCost(t, id)) { clear(); S.pending = null; S.cast = id; }
+  } else if (id === 'shrink') {   // «Уменьшение»: переключатель, золото тратится при покупке юнита
+    S.shrink[t] = !S.shrink[t];
+  } else if (S.landing[t]) {   // повторное нажатие отменяет десант и возвращает золото
+    S.landing[t] = false; S.pending = null; S.gold[t] += spellCost(t, id); clear();
+  } else if (S.gold[t] >= spellCost(t, id) && landingZone(t).size) {
+    S.gold[t] -= spellCost(t, id); S.landing[t] = true; S.cast = null; clear();
+  }
+  render();
+}
+
+function buy(type) {
+  const t = S.turn, b = spawnPoint(t), c = cost(t, type);
+  if (S.winner || S.gold[t] < c) return;
+  if (S.landing[t]) {   // десант активен: юнит выбирается здесь, а клетка — на поле
+    if (!landingCells(t, type).size) return;
+    S.cast = null; clear();
+    S.pending = S.pending === type ? null : type;
+    if (S.pending) S.hl = landingCells(t, type);
+    render(); return;
+  }
+  const su = unitAt(b.x, b.y);
+  if (su && hidden(su, t)) { reveal(su); render(); return; }   // на точке появления невидимый шпион: он раскрыт, покупка не совершена
+  const car = su && boardableCar(t, type, b.x, b.y) ? su : null;   // на точке появления своя пустая машина: юнит садится на неё
+  if (su && !car) return;
+  S.gold[t] -= c;
+  const nu = placeUnit(t, type, b.x, b.y);
+  if (car) { nu.car = car; car.rider = nu; }
+  clear(); render();
+}
+
+// вышка переходит к команде юнита, стоящего на ней (не раньше TOWER_ROUND)
+function updateTower() {
+  const u = unitAt(TOWER.x, TOWER.y);
+  if (u && S.round >= TOWER_ROUND) S.towerOwner = u.team;
+}
+
+function clear() { S.aim = null; S.dismount = null; S.sel = null; S.hl = new Set(); S.atk = new Set(); }
+
+const canHeal = (u, e) => has(u.type, 7) && e !== u && e.team === u.team && !!healTarget(e, u);   // лекарь лечит раненых союзников
+
+function targets(u) {
+  const out = new Set();
+  for (const e of S.units)
+    if (!e.car && Math.max(Math.abs(e.x - u.x), Math.abs(e.y - u.y)) <= range(u.type) && !hidden(e, u.team) && (e.team !== u.team || canHeal(u, e))) out.add(key(e.x, e.y));
+  return out;
+}
+
+// «Артиллерия»: точки в радиусе 2, вокруг которых можно разместить зону 3×3
+function artyCells(u) {
+  const out = new Set();
+  for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++)
+    if (inb(u.x + dx, u.y + dy) && siegeArea(u.x + dx, u.y + dy, 'arty')) out.add(key(u.x + dx, u.y + dy));
+  return out;
+}
+function options(u) {
+  S.sel = { u }; S.aim = null;
+  S.hl = (u.car || u).moved ? new Set() : reach(u);
+  S.atk = u.attacked || u.cool > 0 || (has(u.type, 3) && u.walked) ? new Set() : has(u.type, 18) ? artyCells(u) : targets(u);
+}
+
+function visible(t) {
+  const v = new Set(), b = BASE[t];
+  if (S.winner || !$('#handover').checked) {   // поле открыто после победы или без экрана передачи хода
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) v.add(key(x, y));
+    return v;
+  }
+  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++)
+    if (Math.abs(x - b.x) < BASE_VIEW && Math.abs(y - b.y) < BASE_VIEW) v.add(key(x, y));
+  if (S.landing[t]) landingZone(t).forEach(k => v.add(k));   // зона десанта видна, пока заклинание активно
+  for (const u of S.units) {
+    if (u.team !== t) continue;
+    const r = spd(u);
+    for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++)
+      if (inb(u.x + dx, u.y + dy)) v.add(key(u.x + dx, u.y + dy));
+  }
+  for (const z of S.zones)   // чужая «Дымовая завеса»: клетки скрыты, кроме клеток в 1 от своих юнитов (внутри завесы или рядом с ней)
+    if (z.kind === 'fog' && z.team !== t && z.left > 0)
+      z.cells.forEach(k => {
+        const [cx, cy] = k.split(',').map(Number);
+        if (!S.units.some(u => u.team === t && Math.max(Math.abs(u.x - cx), Math.abs(u.y - cy)) <= 1)) v.delete(k);
+      });
+  return v;
+}
+
+const describe = u => describe0(u) + (u.car ? ', едет на машине' : '') + (u.rider ? ' | на борту: ' + describe0(u.rider) : '');
+function describe0(u) {
+  const T = UNITS[u.type];
+  return `${T.name} ${NAME[u.team]}: HP ${u.hp} из ${maxHp(u)}, урон ${dmgOf(u)}, регенерация ${T.regen}, скорость ${spd(u)}${u.shrunk ? ', уменьшен' : ''}${u.invisible ? ', невидим' : ''}${u.cool > 0 ? ', не атакует ещё ходов: ' + u.cool : ''}${specials(u.type).length ? ', особое: ' + specialText(u.type) : ''}`;
+}
+
+function updateInfo() {
+  const hu = S.hover && S.vis.has(S.hover) && S.units.find(e => !e.car && key(e.x, e.y) === S.hover && !hidden(e, S.turn));
+  const iu = hu || (S.sel && S.sel.u);
+  $('#info').textContent = iu ? describe(iu) : 'Наведите на юнита, чтобы увидеть его HP и урон.';
+}
+
+const dist = (ax, ay, bx, by) => Math.max(Math.abs(ax - bx), Math.abs(ay - by));
+
+// атака по возможности: враг, из чьего радиуса юнит вышел, бьёт его в спину
+function opportunity(a, ox, oy) {
+  if (has(a.type, 5) || a.invisible) return;   // спешил 5 и невидимость: безнаказанный уход (после удара шпион уже уязвим)
+  for (const e of S.units.slice()) {
+    if (e.team === a.team || has(e.type, 18) || e.invisible || e.cool > 0 || e.noOpp || dist(ox, oy, e.x, e.y) > range(e.type) || dist(a.x, a.y, e.x, e.y) <= range(e.type)) continue;
+    const dead = takeDmg(a, dmgVs(e, a));
+    if (dead) {
+      S.gold[e.team] += reward(e, dead);
+      if (dead === a) return;
+    }
+  }
+}
+
+// поражение: у команды нет юнитов, а на её базе стоит враг
+function checkWin() {
+  for (const t of Object.keys(BASE)) {
+    const e = unitAt(BASE[t].x, BASE[t].y);
+    if (e && e.team !== t && !S.units.some(u => u.team === t)) S.winner = e.team;
+  }
+  if (S.winner) clear();
+}
+
+// удар юнита a по врагу e: урон, и при гибели цели золото
+function hit(a, e, mult = 1) {
+  const dead = takeDmg(e, dmgVs(a, e) * mult);
+  if (dead) S.gold[a.team] += reward(a, dead);
+}
+
+function click(x, y) {
+  const k = key(x, y), t = S.turn, u = unitAt(x, y);
+  const now = Date.now(), dbl = !!lastTap && lastTap.k === k && now - lastTap.t < 450;
+  lastTap = { k, t: now };
+  if (S.winner) return;
+  if (S.dismount) {   // высадка пассажира: выбор соседней клетки
+    const car = S.dismount, r = car.rider;
+    if (r && S.hl.has(k) && free(x, y)) {
+      car.rider = null; r.car = null; r.x = x; r.y = y; r.moved = r.attacked = true;
+      raidMine(r);
+      clear(); updateTower(); checkWin(); render(); return;
+    }
+    clear();
+  }
+  if (S.pending) {   // высадка юнита десантом
+    if (u && hidden(u, t)) { reveal(u); S.hl = landingCells(t, S.pending); render(); return; }   // клетка занята невидимым шпионом
+    const type = S.pending, c = cost(t, type);
+    if (landingCells(t, type).has(k) && S.gold[t] >= c) {
+      S.gold[t] -= c;
+      const cr = boardableCar(t, type, x, y) ? unitAt(x, y) : null;
+      const nu = placeUnit(t, type, x, y, true);   // десант: юнит сразу может действовать
+      if (cr) { nu.car = cr; cr.rider = nu; }
+      S.landing[t] = false;
+    }
+    S.pending = null; clear(); updateTower(); checkWin(); render(); return;
+  }
+  if (S.cast === 'siege') {   // химическое оружие: область 2×2
+    const area = siegeArea(x, y, 'siege');
+    if (!area) return;
+    if (touchOnly() && !(S.aim && S.aim[0] === area[0])) { S.aim = area; showPreview(area); return; }
+    if (S.gold[t] < spellCost(t, 'siege')) { S.cast = null; S.aim = null; render(); return; }
+    S.gold[t] -= spellCost(t, 'siege');
+    S.zones.push({ team: t, cells: area, left: SPELLS.siege.turns });
+    S.cast = null; S.aim = null; clear(); render(); return;
+  }
+  if (S.cast === 'heal') {   // лечение: область 2×2, союзники в ней получат регенерацию в начале вашего хода
+    const area = siegeArea(x, y, 'heal');
+    if (!area) return;
+    if (touchOnly() && !(S.aim && S.aim[0] === area[0])) { S.aim = area; showPreview(area); return; }
+    if (S.gold[t] < spellCost(t, 'heal')) { S.cast = null; S.aim = null; render(); return; }
+    S.gold[t] -= spellCost(t, 'heal');
+    S.zones.push({ team: t, cells: area, left: SPELLS.heal.turns, kind: 'heal' });
+    S.cast = null; S.aim = null; clear(); render(); return;
+  }
+  if (S.cast === 'cry') {   // боевой клич: область 3×3, союзники в ней получают +1 к скорости и урону
+    const area = siegeArea(x, y, 'cry');
+    if (!area) return;
+    if (touchOnly() && !(S.aim && S.aim[0] === area[0])) { S.aim = area; showPreview(area); return; }
+    if (S.gold[t] < spellCost(t, 'cry')) { S.cast = null; S.aim = null; render(); return; }
+    S.gold[t] -= spellCost(t, 'cry');
+    S.zones.push({ team: t, cells: area, left: SPELLS.cry.turns, kind: 'cry' });
+    S.cast = null; S.aim = null; clear(); render(); return;
+  }
+  if (S.cast === 'fog') {   // зона тумана: область 3×3, враг видит её как туман войны
+    const area = siegeArea(x, y, 'fog');
+    if (!area) return;
+    if (touchOnly() && !(S.aim && S.aim[0] === area[0])) { S.aim = area; showPreview(area); return; }
+    if (S.gold[t] < spellCost(t, 'fog')) { S.cast = null; S.aim = null; render(); return; }
+    S.gold[t] -= spellCost(t, 'fog');
+    S.zones.push({ team: t, cells: area, left: SPELLS.fog.turns, kind: 'fog' });
+    S.cast = null; S.aim = null; clear(); render(); return;
+  }
+  if (S.cast === 'bomb') {   // бомба: эпицентр — одна клетка, нельзя в туман, на базы и на башню
+    const area = siegeArea(x, y, 'bomb');
+    if (!area) return;
+    if (touchOnly() && !(S.aim && S.aim[0] === area[0])) { S.aim = area; showPreview(area); return; }
+    if (S.gold[t] < spellCost(t, 'bomb')) { S.cast = null; S.aim = null; render(); return; }
+    S.gold[t] -= spellCost(t, 'bomb');
+    const e = S.units.find(u => !u.car && u.x === x && u.y === y && u.team !== t);   // мгновенный взрыв в эпицентре
+    if (e) { const d = takeDmg(e, SPELLS.bomb.dmg); if (d) S.gold[t] += Math.floor(UNITS[d.type].cost / 2); }
+    S.zones.push({ team: t, kind: 'bomb', cx: x, cy: y, stage: 0, cells: [key(x, y)], left: 1 });
+    S.cast = null; S.aim = null; clear(); updateTower(); checkWin(); render(); return;
+  }
+  if (S.cast === 'barrage') {   // обстрел: область 2×2, нельзя в туман, на базы и на башню
+    const area = siegeArea(x, y, 'barrage');
+    if (!area) return;
+    if (touchOnly() && !(S.aim && S.aim[0] === area[0])) { S.aim = area; showPreview(area); return; }
+    if (S.gold[t] < spellCost(t, 'barrage')) { S.cast = null; S.aim = null; render(); return; }
+    S.gold[t] -= spellCost(t, 'barrage');
+    for (const e of S.units.filter(u => !u.car && u.team !== t && area.includes(key(u.x, u.y)))) {
+      const d = takeDmg(e, SPELLS.barrage.dmg);
+      if (d) S.gold[t] += Math.floor(UNITS[d.type].cost / 2);
+    }
+    S.zones.push({ team: t, cells: area, left: 1, once: true });   // след обстрела остаётся подсвеченным до вашего следующего хода
+    S.cast = null; S.aim = null; clear(); updateTower(); checkWin(); render(); return;
+  }
+  if (dbl && u && u.team === t && has(u.type, 14) && !isDone(u) && canMine(x, y)) {   // двойное нажатие: шахтёр строит шахту под собой и исчезает
+    S.units.splice(S.units.indexOf(u), 1);
+    S.mines.push({ team: t, x, y });
+    lastTap = null; clear(); render(); return;
+  }
+  if (dbl && u && u.team === t && u.rider) {   // двойное нажатие на машину с пассажиром: высадка
+    const cells = new Set();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]])
+      if (inb(x + dx, y + dy) && free(x + dx, y + dy)) cells.add(key(x + dx, y + dy));
+    lastTap = null; clear();
+    if (cells.size) { S.dismount = u; S.hl = cells; }
+    render(); return;
+  }
+  if (S.sel && S.hl.has(k)) {
+    if (u && hidden(u, t)) { reveal(u); options(S.sel.u); render(); return; }   // наступили на невидимого шпиона: передвижение не тратится
+    const a = S.sel.u;
+    if (canBoard(a, x, y)) {   // посадка на свою машину
+      const ox = a.x, oy = a.y;
+      a.x = x; a.y = y;
+      opportunity(a, ox, oy);
+      if (S.units.includes(a)) {
+        a.car = u; u.rider = a; a.moved = true; a.walked = true; a.invisible = false;
+        options(a);
+        if (!S.atk.size && !S.hl.size) clear();
+      } else clear();
+    } else {   // обычный ход; машина с пассажиром ходит вместе
+      const m = a.car || a, ox = m.x, oy = m.y;
+      m.x = x; m.y = y; m.moved = true; m.walked = true;
+      if (m.rider) { m.rider.x = x; m.rider.y = y; m.rider.moved = true; m.rider.walked = true; }
+      opportunity(m, ox, oy);
+      if (S.units.includes(m)) {
+        raidMine(m);
+        if (has(m.type, 10) && !(m.hideCd > 0)) m.invisible = true;   // после перемещения шпион становится невидимым
+        options(S.units.includes(a) ? a : m);
+        if (!S.atk.size) clear();
+      } else clear();
+    }
+  } else if (S.sel && S.atk.has(k) && has(S.sel.u.type, 18)) {   // «Артиллерия»: выстрел по точке, зона ударит в начале следующего хода владельца
+    const a = S.sel.u, area = siegeArea(x, y, 'arty');
+    if (!area) return;
+    if (touchOnly() && !(S.aim && S.aim[0] === area[0])) { S.aim = area; showPreview(area); return; }
+    S.zones.push({ team: a.team, cells: area, left: 1, kind: 'arty', dmg: dmgOf(a) });
+    S.aim = null;
+    a.shots = (a.shots || 0) + 1;
+    a.attacked = a.shots >= maxShots(a.type);
+    a.moved = true;
+    if (a.car) a.car.moved = true;
+    if (a.rider) a.rider.moved = true;
+    options(a);
+    if (!S.hl.size && !S.atk.size) clear();
+  } else if (S.sel && S.atk.has(k)) {
+    const a = S.sel.u, ally = u.team === a.team;
+    if (ally) { const ht = healTarget(u, a); if (ht) ht.hp = Math.min(maxHp(ht), ht.hp + UNITS[ht.type].regen); }   // лечение на величину регенерации союзника (сначала пассажир)
+    else {
+      const stab = has(a.type, 10) && a.invisible;   // удар шпиона из невидимости
+      hit(a, u, stab ? 2 : 1);
+      if (stab) { S.gold[a.team] += 2; reveal(a); u.noOpp = true; if (u.rider) u.rider.noOpp = true; }   // цель удара из невидимости не проводит атак по возможности до конца хода
+      if (has(a.type, 10)) a.cool = 2;   // 2 хода без атак и без провоцированных атак
+      if (has(a.type, 8))   // сплеш: враги в восьми соседних клетках (квадрат 3×3) тоже получают урон
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+          const e = unitAt(u.x + dx, u.y + dy);
+          if (e && e.team !== a.team) hit(a, e);
+        }
+    }
+    if (has(a.type, 12)) { removeUnit(a); clear(); updateTower(); checkWin(); render(); return; }   // камикадзе уничтожается после атаки
+    a.shots = (a.shots || 0) + 1;
+    a.attacked = a.shots >= maxShots(a.type);
+    a.moved = !has(a.type, 1);   // обычный юнит после атаки не ходит, а у особого юнита ход после атаки восстанавливается
+    if (a.moved) { if (a.car) a.car.moved = true; if (a.rider) a.rider.moved = true; }   // атака останавливает и машину, и пассажира
+    options(a);
+    if (!S.hl.size && !S.atk.size) clear();
+  } else if (u && u.team === t) {
+    const pair = u.rider ? [u, u.rider] : [u], cur = S.sel ? pair.indexOf(S.sel.u) : -1;
+    const next = cur >= 0 && pair.length > 1 ? pair[1 - cur] : pair.find(p => !isDone(p));   // повторное нажатие переключает машину и пассажира
+    if (next && !isDone(next)) options(next); else clear();
+  } else clear();
+  updateTower();
+  checkWin();
+  render();
+}
+
+// декор поля: трава, камни, цветы, кусты и ёлки (по клетке, без случайности между перерисовками)
+const DECO = [
+  '<g fill="none" stroke="#4f9150" stroke-width="2.2" stroke-linecap="round"><path d="M17 38q0-8-3-13M23 38q0-10 0-16M29 38q1-8 4-12"/></g>',
+  '<ellipse cx="24" cy="38" rx="10" ry="2.4" fill="#0003"/><ellipse cx="24" cy="32" rx="9" ry="6.5" fill="#76847f"/><ellipse cx="21.5" cy="29.8" rx="5" ry="3" fill="#9aa8a3"/>',
+  '<g><circle cx="16" cy="33" r="2.6" fill="#f2a7c3"/><circle cx="25" cy="28" r="2.6" fill="#fff"/><circle cx="32" cy="35" r="2.6" fill="#ffd24a"/><circle cx="16" cy="33" r=".9" fill="#c05582"/><circle cx="25" cy="28" r=".9" fill="#d9a400"/><circle cx="32" cy="35" r=".9" fill="#b07a00"/><path d="M16 36v4M25 31v8M32 38v3" stroke="#4f9150" stroke-width="1.4"/></g>',
+  '<ellipse cx="24" cy="39" rx="12" ry="2.6" fill="#0003"/><circle cx="18" cy="31" r="7.5" fill="#3b7544"/><circle cx="29" cy="32" r="7" fill="#46844d"/><circle cx="23.5" cy="26" r="6.5" fill="#56985c"/>',
+  '<ellipse cx="24" cy="40" rx="9" ry="2.4" fill="#0003"/><rect x="22" y="31" width="4" height="8" fill="#6b4a2b"/><path d="M24 5l8 11h-4.5l7 10H13.5l7-10H16z" fill="#2f6a3e"/><path d="M24 5l8 11H16z" fill="#3d804c"/>'
+];
+function deco(x, y) {
+  let v = Math.imul(x * 92837111 ^ y * 689287499, 2246822519) >>> 0;
+  v = Math.imul(v ^ (v >>> 15), 2654435761) >>> 0; v = (v ^ (v >>> 13)) >>> 0;
+  if (v % 100 >= 26) return '';
+  const t = (v >>> 8) % DECO.length, sc = (.82 + ((v >>> 12) % 4) * .08).toFixed(2);
+  return `<svg class="deco" viewBox="0 0 48 48" aria-hidden="true" style="transform:scale(${sc})${(v >>> 5) & 1 ? ' scaleX(-1)' : ''}">${DECO[t]}</svg>`;
+}
+function render() {
+  const t = S.mode === 'bot' ? 'red' : S.mode === 'online' ? ONL.team : S.turn;   // против бота и в онлайне интерфейс показывает команду игрока
+  S.vis = visible(t);
+  document.documentElement.style.setProperty('--team', `var(--${t})`);
+  document.documentElement.style.setProperty('--foe', `var(--${t === 'red' ? 'blue' : 'red'})`);
+  $('#turn').textContent = S.winner ? (S.mode === 'bot' ? (S.winner === 'red' ? 'Вы победили!' : 'Победил бот') : S.mode === 'online' ? (S.winner === ONL.team ? 'Вы победили!' : 'Вы проиграли') : 'Победа ' + NAME[S.winner] + '!') : 'Ход ' + NAME[S.turn] + (S.mode === 'bot' && S.turn === BOT.team ? ' (бот)' : S.mode === 'online' ? (S.turn === ONL.team ? ' (ваш ход)' : ' (соперник)') : '');
+  document.querySelector('.bar').classList.toggle('win', !!S.winner);
+  $('#round').innerHTML = `<span class="hc">Раунд <b>${S.round}</b></span><span class="hc gold">🪙 <b>${S.gold[t]}</b> <i>+${incomeOf(t)}</i></span><span class="hc">${FACTIONS[S.faction[t]].name}</span>` + (S.mode === 'online' ? olChips() : '') + (S.mode === 'bot' ? `<span class="hc dim">бот: ${{ easy: 'лёгкий', medium: 'средний', hard: 'сложный' }[BOT.lvl]}</span>` : '') + (S.round < TOWER_ROUND ? `<span class="hc dim">вышка с ${TOWER_ROUND}-го</span>` : '<span class="hc tw">вышка открыта</span>');
+  let h = '';
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const k = key(x, y), b = baseAt(x, y), u0 = unitAt(x, y), u = u0 && hidden(u0, t) ? undefined : u0;
+    if (!S.vis.has(k)) {
+      h += `<button class="cell fog" type="button" data-x="${x}" data-y="${y}" aria-label="Клетка ${x + 1}, ${y + 1}, скрыта туманом"></button>`;
+      continue;
+    }
+    let inner = b || (x === TOWER.x && y === TOWER.y) ? '' : deco(x, y), label = `Клетка ${x + 1}, ${y + 1}`;
+    if (b) {
+      inner = `<span class="base" style="--c:var(--${b})"></span>`;
+      label += `, база ${NAME[b]}`;
+    }
+    if (x === TOWER.x && y === TOWER.y) {
+      inner = `<span class="base tower" style="--c:${S.towerOwner ? 'var(--' + S.towerOwner + ')' : 'var(--neutral)'}"></span>`;
+      label += ', вышка, ' + (S.towerOwner ? NAME[S.towerOwner] : 'нейтральная');
+    }
+    const mn = mineAt(x, y);
+    if (mn) {
+      inner += `<span class="mine" style="--c:var(--${mn.team})"></span>`;
+      label += `, шахта ${NAME[mn.team]}`;
+    }
+    if (u) {
+      const sel = S.sel && S.sel.u === u, done = isDone(u), mx = maxHp(u);
+      inner += `<span class="unit${u.type === 'scout' ? ' fast' : u.type === 'tank' ? ' big' : u.type === 'ranger' ? ' ranged' : u.type === 'spy' ? ' spy' : u.type === 'healer' ? ' med' : u.type === 'gunner' ? ' gun' : u.type === 'weak' ? ' civ' : u.type === 'sniper' ? ' snip' : u.type === 'mgun' ? ' mg' : u.type === 'kami' ? ' kami' : u.type === 'miner' ? ' miner' : u.type === 'car' ? ' car' : u.type === 'pulse' ? ' pulse' : u.type === 'commander' ? ' cmd' : u.type === 'heli' ? ' heli' : u.type === 'arty' ? ' arty' : ''}${done ? ' done' : ''}${u.invisible ? ' ghost' : ''}${cryOf(u) ? ' cried' : ''}${sel ? ' sel' : ''}" data-t="${u.type}" style="--c:var(--${u.team})">${ICO[u.type] || ''}</span><span class="hp" style="--c:var(--${u.team});--w:${u.hp / mx * 100}%"><i></i></span>`;
+      label += `, ${UNITS[u.type].name.toLowerCase()} ${NAME[u.team]}, здоровье ${u.hp} из ${mx}${u.invisible ? ', невидим' : ''}${done ? ', действия закончились' : ''}`;
+      if (u.rider) {
+        const r = u.rider;
+        inner += `<span class="rider${isDone(r) ? ' done' : ''}${S.sel && S.sel.u === r ? ' sel' : ''}" style="--c:var(--${u.team})">${UNITS[r.type].name[0]}</span><span class="hp rhp" style="--c:var(--${u.team});--w:${r.hp / maxHp(r) * 100}%"><i></i></span>`;
+        label += `, на борту ${UNITS[r.type].name.toLowerCase()}, здоровье ${r.hp} из ${maxHp(r)}`;
+      }
+    }
+    h += `<button class="cell${S.hl.has(k) ? ' hl' : ''}${S.atk.has(k) ? (u && S.sel && u.team === S.sel.u.team ? ' heal' : ' atk') : ''}" type="button" data-x="${x}" data-y="${y}" aria-label="${label}"${u ? ` title="${describe(u)}"` : ''}>${inner}</button>`;
+  }
+  $('#board').innerHTML = h;
+  markZones();
+  const sp = spawnPoint(t), onTower = spawnMode(t) === 'tower', baseFree = freeFor(sp.x, sp.y, t);
+  $('#spawnBase').checked = !onTower;
+  $('#spawnTower').checked = onTower;
+  $('#spawnTower').disabled = S.towerOwner !== t || !!S.winner;
+  $('#spawnBase').disabled = !!S.winner;
+  const canBuy = S.landing[t] ? landingCells(t).size > 0 : baseFree;
+  let hint = 'Купите юнита в магазине или выберите своего: он может походить и атаковать. Цель: уничтожить всех юнитов врага и занять его базу.';
+  if (S.sel) hint = S.hl.size || S.atk.size ? 'Идите на отмеченную клетку или атакуйте врага в рамке.' : 'У этого юнита нет доступных действий.';
+  else if (!baseFree && boardableCar(t, 'soldier', sp.x, sp.y)) hint = 'На точке появления стоит ваша машина: купленный юнит сядет на неё.';
+  else if (!baseFree) { const w = onTower ? 'башне' : 'базе', p = onTower ? 'Башня' : 'База'; hint = unitAt(sp.x, sp.y).team !== t ? `На вашей ${w} стоит враг: покупка невозможна, уничтожьте его.` : `${p} занята: освободите её, чтобы купить нового юнита.`; }
+  if (areaCast()) { const n = SPELLS[S.cast].size; hint = `${SPELLS[S.cast].name}: выберите область ${n}×${n} (${SPELLS[S.cast].noBase ? 'не в тумане и не на базах' : SPELLS[S.cast].anywhere ? 'не в тумане' : 'не в тумане, не на базах и не на башне'})` + (touchOnly() ? '; нажмите ещё раз, чтобы подтвердить.' : '.') + ' Повторное нажатие на заклинание отменяет его.'; }
+  else if (S.pending) hint = 'Десант: выберите отмеченную клетку для юнита.';
+  else if (S.landing[t]) hint = 'Десант активен: выберите юнита в магазине. Повторное нажатие на заклинание отменит его и вернёт золото.';
+  if (S.shrink[t] && !areaCast() && !S.pending && !S.sel) hint = 'Уменьшение активно: следующий купленный юнит будет уменьшен (цена показана в магазине). Повторное нажатие на заклинание отменяет его.';
+  if (S.sel && has(S.sel.u.type, 14)) hint += ' Двойное нажатие на шахтёре строит шахту под ним (не на базе, башне и шахте), шахтёр исчезает.';
+  if (S.sel && (S.sel.u.car || S.sel.u.rider)) hint += ' Нажмите на машину ещё раз (не быстро), чтобы переключить машину и пассажира; двойное нажатие высаживает пассажира.';
+  else if (S.sel && has(S.sel.u.type, 15)) hint += ' Свой юнит может зайти на эту машину.';
+  if (S.dismount) hint = 'Высадка: выберите соседнюю клетку. Юнит не будет действовать до начала следующего хода.';
+  if (locked()) hint = S.mode === 'online' ? (ONL.busy ? 'Отправляю ход…' : 'Ходит соперник… подождите.') : 'Ходит бот… подождите.';
+  if (S.winner) hint = S.mode === 'online' ? (ONL.endMsg || 'Игра окончена.') : 'Игра окончена. Нажмите «Сбросить игру».';
+  $('#hint').textContent = hint;
+  updateInfo();
+  document.querySelectorAll('#shop .buy').forEach(b => { b.hidden = !S.deck[t].has(b.dataset.type); b.disabled = !!S.winner || locked() || !(canBuy || (!S.landing[t] && boardableCar(t, b.dataset.type, sp.x, sp.y))) || S.gold[t] < cost(t, b.dataset.type); b.querySelector('.pc').textContent = cost(t, b.dataset.type); b.classList.toggle('on', S.pending === b.dataset.type); });
+  document.querySelectorAll('#spells .buy').forEach(b => {
+    const id = b.dataset.spell, on = id === 'landing' ? S.landing[t] : id === 'shrink' ? S.shrink[t] : S.cast === id;
+    b.hidden = !S.deck[t].has(id);
+    const sc = b.querySelector('.sc'); if (sc) sc.textContent = spellCost(t, id);
+    b.classList.toggle('on', on);
+    b.disabled = !!S.winner || locked() || (!on && (S.gold[t] < spellCost(t, id) || (id === 'landing' && !landingZone(t).size)));
+  });
+  $('#end').disabled = !!S.winner || locked();
+}
+
+function hover(e) {
+  const c = e.target.closest('.cell');
+  S.hover = c ? key(+c.dataset.x, +c.dataset.y) : null;
+  if (areaCast() && !(touchOnly() && S.aim)) showPreview(c ? siegeArea(+c.dataset.x, +c.dataset.y, S.cast) : null);
+  else if (S.sel && has(S.sel.u.type, 18) && !(touchOnly() && S.aim)) showPreview(c && S.atk.has(key(+c.dataset.x, +c.dataset.y)) ? siegeArea(+c.dataset.x, +c.dataset.y, 'arty') : null);
+  updateInfo();
+}
+$('#board').addEventListener('mouseover', hover);
+$('#board').addEventListener('focusin', hover);
+$('#board').addEventListener('mouseleave', () => { S.hover = null; if (areaCast() && !S.aim) showPreview(null); updateInfo(); });
+
+$('#board').addEventListener('click', e => {
+  const c = e.target.closest('.cell');
+  if (c && !locked()) { click(+c.dataset.x, +c.dataset.y); if (S.mode === 'online') olAfter(); }
+});
+
+// импульс: враги, закончившие ход в радиусе атаки импульсного танка, получают его урон
+function pulse(t) {
+  for (const v of S.units.filter(u => u.team === t && !u.car)) {
+    let tgt = v;
+    for (const e of S.units.filter(x => x.team !== t && has(x.type, 16))) {
+      if (!tgt) break;
+      if (dist(tgt.x, tgt.y, e.x, e.y) > range(e.type)) continue;
+      const d = takeDmg(tgt, dmgOf(e));
+      if (d) { S.gold[e.team] += reward(e, d); tgt = d.rider || null; }
+    }
+  }
+}
+function endTurn(silent) {
+  S.units.forEach(u => { u.noOpp = false; });
+  pulse(S.turn);
+  checkWin();
+  if (S.turn === 'blue') S.round++;
+  S.turn = S.turn === 'red' ? 'blue' : 'red';
+  updateTower();
+  S.units.forEach(u => {
+    if (u.team !== S.turn) return;
+    u.moved = u.attacked = u.walked = false; u.shots = 0;
+    if (u.cool > 0) u.cool--;
+    if (u.hideCd > 0) u.hideCd--;
+    u.hp = Math.min(maxHp(u), u.hp + regenAmount(u));
+  });
+  S.gold[S.turn] += incomeOf(S.turn);
+  tickZones();
+  checkWin();
+  S.pending = null; S.cast = null; S.aim = null; S.shrink = { red: false, blue: false };
+  clear(); render();
+  if ($('#handover').checked) showWait();
+  if (S.mode === 'bot' && S.turn === BOT.team && !S.winner) botTurn();
+  if (S.mode === 'online' && !silent) olPushTurn();
+}
+$('#end').addEventListener('click', () => { if (!locked()) endTurn(); });
+
+$('#shop').innerHTML = Object.keys(UNITS).map(k =>
+  `<button class="buy" type="button" data-type="${k}" title="${esc(unitDesc(k))}"><span class="pico">${ICO[k]}</span><span class="ptxt"><b>${UNITS[k].name}</b><small class="stats"><span class="s-hp">♥ ${UNITS[k].hp}</span><span class="s-dm">⚔ ${UNITS[k].dmg}</span><span class="s-rg">✚ ${UNITS[k].regen}</span><span class="s-sp">➤ ${SPEED[k]}</span><span class="price">◉ <span class="pc">${UNITS[k].cost}</span></span></small>${specials(k).length ? `<small class="sp">особое: ${specialText(k)}</small>` : ''}</span></button>`
+).join('');
+$('#spells').innerHTML = `<button class="buy spell" type="button" data-spell="barrage" title="${esc(spellDesc('barrage'))}"><b>Обстрел</b><small>цена <span class="sc" data-s="barrage">${SPELLS.barrage.cost}</span>, урон ${SPELLS.barrage.dmg} всем врагам в области ${SPELLS.barrage.size}×${SPELLS.barrage.size}</small><small>нельзя в туман, на базы и на башню</small></button>
+<button class="buy spell" type="button" data-spell="bomb" title="${esc(spellDesc('bomb'))}"><b>Бомба</b><small>цена <span class="sc" data-s="bomb">${SPELLS.bomb.cost}</span>, урон ${SPELLS.bomb.dmg}: взрыв в эпицентре, через ход 3×3 без эпицентра, ещё через ход 4×4 без средней 3×3</small><small>нельзя в туман, на базы и на башню</small></button>
+<button class="buy spell" type="button" data-spell="landing" title="${esc(spellDesc('landing'))}"><b>Десант</b><small>цена <span class="sc" data-s="landing">${SPELLS.landing.cost}</span>, следующего юнита можно поставить в ${SPELLS.landing.base} клетках от базы или в ${SPELLS.landing.tower} от своей вышки</small><small>повторное нажатие отменяет и возвращает золото</small></button>
+<button class="buy spell" type="button" data-spell="siege" title="${esc(spellDesc('siege'))}"><b>Химическое оружие</b><small>цена <span class="sc" data-s="siege">${SPELLS.siege.cost}</span>, урон ${SPELLS.siege.dmg}, область ${SPELLS.siege.size}×${SPELLS.siege.size}</small><small>бьёт всех врагов в области в начале вашего хода, ${SPELLS.siege.turns} хода</small><small>нельзя в туман, на базы и на башню</small></button>
+<button class="buy spell" type="button" data-spell="heal" title="${esc(spellDesc('heal'))}"><b>Лечение</b><small>цена <span class="sc" data-s="heal">${SPELLS.heal.cost}</span>, область ${SPELLS.heal.size}×${SPELLS.heal.size}</small><small>союзники в области в начале вашего хода получают регенерацию как на базе, ${SPELLS.heal.turns} ход</small><small>нельзя в туман и на базы</small></button>
+<button class="buy spell" type="button" data-spell="cry" title="${esc(spellDesc('cry'))}"><b>Боевой клич</b><small>цена <span class="sc" data-s="cry">${SPELLS.cry.cost}</span>, область ${SPELLS.cry.size}×${SPELLS.cry.size}, ${SPELLS.cry.turns} хода, считая этот</small><small>союзники в области получают +${SPELLS.cry.speed} к скорости и +${SPELLS.cry.dmg} к урону, пока стоят в ней</small><small>нельзя в туман и на базы</small></button>
+<button class="buy spell" type="button" data-spell="fog" title="${esc(spellDesc('fog'))}"><b>Дымовая завеса</b><small>цена <span class="sc" data-s="fog">${SPELLS.fog.cost}</span>, область ${SPELLS.fog.size}×${SPELLS.fog.size}, ${SPELLS.fog.turns} ходов, считая этот</small><small>враг видит область как туман, открытый лишь на 1 клетку вокруг его юнитов внутри или рядом; свои юниты враг видит; вы видите внутри только в радиусе видимости своих юнитов, как при обычном тумане (для вас это прозрачная тёмная зона)</small><small>нельзя в туман и на базы</small></button>
+<button class="buy spell" type="button" data-spell="shrink" title="${esc(spellDesc('shrink'))}"><b>Уменьшение</b><small>+${SPELLS.shrink.extra} к цене следующего юнита; его базовая цена делится на 2 с округлением вверх</small><small>HP и урон юнита вдвое меньше (с округлением вверх)</small><small>повторное нажатие отменяет</small></button>`;
+$('#spells').addEventListener('click', e => {
+  const b = e.target.closest('.buy');
+  if (b && !locked()) { spell(b.dataset.spell); if (S.mode === 'online') olAfter(); }
+});
+function showWait() {
+  $('#waitText').textContent = 'Ожидание игрока (' + { red: 'красные', blue: 'синие' }[S.turn] + ')';
+  document.querySelector('main').inert = true;
+  $('#wait').hidden = false;
+  $('#start').focus();
+}
+$('#start').addEventListener('click', () => {
+  $('#wait').hidden = true;
+  document.querySelector('main').inert = false;
+  $('#end').focus();
+});
+
+$('#handover').addEventListener('change', render);
+$('#spawnBase').addEventListener('change', () => { if (locked()) return render(); S.spawn[S.turn] = 'base'; render(); });
+$('#spawnTower').addEventListener('change', () => { if (locked()) return render(); S.spawn[S.turn] = S.towerOwner === S.turn ? 'tower' : 'base'; render(); });
+
+let armed = null;
+$('#reset').addEventListener('click', e => {
+  const btn = e.currentTarget;
+  if (!armed) {   // первое нажатие просит подтверждения
+    btn.textContent = S.mode === 'online' ? 'Точно сдаться? Нажмите ещё раз' : 'Точно сбросить? Нажмите ещё раз';
+    armed = setTimeout(() => { armed = null; btn.textContent = S.mode === 'online' ? 'Сдаться' : 'Сбросить игру'; }, 3000);
+    return;
+  }
+  clearTimeout(armed); armed = null;
+  btn.textContent = 'Сбросить игру';
+  if (S.mode === 'online') { olResign(btn); return; }
+  const m = S.mode;
+  BOT.gen++;
+  Object.assign(S, fresh());
+  S.mode = m;
+  render();
+  openPick();
+});
+
+$('#shop').addEventListener('click', e => {
+  const b = e.target.closest('.buy');
+  if (b && !locked()) { buy(b.dataset.type); if (S.mode === 'online') olAfter(); }
+});
+
+document.querySelector('main').inert = true;   // пока открыто главное меню
+// выбор колод: сначала красные, затем синие, по DECK_SIZE карт из юнитов и заклинаний
+let pickTab = 'units', shopTab = 'units';
+let pick = null;   // { stage: 'faction' | 'deck', team, faction | chosen }
+$('#menu .waitbox').classList.add('deck');
+const cardInfo = id => UNITS[id] ? `HP ${UNITS[id].hp}, урон ${UNITS[id].dmg}, цена ${UNITS[id].cost}` : SPELLS[id].extra ? `заклинание, +${SPELLS[id].extra} к цене юнита` : `заклинание, цена ${SPELLS[id].cost}`;
+function renderPick0() {
+  const t = pick.team;
+  document.documentElement.style.setProperty('--team', `var(--${t})`);
+  if (pick.stage === 'faction') {
+    $('#pickTitle').textContent = `Фракция ${NAME[t]}: выберите одну`;
+    $('#pickGrid').innerHTML = Object.keys(FACTIONS).map(id => `<button class="buy${pick.faction === id ? ' on' : ''}" type="button" data-faction="${id}"><span class="pico">${FIC[id] || '✦'}</span><span class="ptxt"><b>${FACTIONS[id].name}</b><small>${FACTIONS[id].info}</small></span></button>`).join('');
+    $('#play').disabled = false;
+    $('#play').textContent = t === 'red' ? 'Подтвердить, дальше синие' : 'Подтвердить, к выбору карт';
+    $('#skip').hidden = true;
+    $('#pickTabs').hidden = true;
+    return;
+  }
+  const n = pick.chosen.size, size = deckSize(t), cu = [...pick.chosen].filter(id => UNITS[id]).length;
+  $('#pickTabs').hidden = false;
+  $('#pickTabs [data-tab="units"]').textContent = `Юниты · ${cu}`;
+  $('#pickTabs [data-tab="spells"]').textContent = `Заклинания · ${n - cu}`;
+  document.querySelectorAll('#pickTabs [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === pickTab));
+  $('#pickTitle').textContent = `Колода ${NAME[t]} (${FACTIONS[S.faction[t]].name}): выберите ${size} карт (${n}/${size})`;
+  $('#pickGrid').innerHTML = ALL_CARDS.filter(id => (pickTab === 'spells') === !!SPELLS[id]).map(id => `<button class="buy${SPELLS[id] ? ' spell' : ''}${pick.chosen.has(id) ? ' on' : ''}${!pick.chosen.has(id) && n >= size ? ' dis' : ''}" type="button" data-card="${id}"${!pick.chosen.has(id) && n >= size ? ' aria-disabled="true"' : ''}><span class="pico">${UNITS[id] ? ICO[id] : (SIC[id] || '✦')}</span><span class="ptxt"><b>${(UNITS[id] || SPELLS[id]).name}</b><small>${cardInfo(id)}</small></span></button>`).join('');
+  $('#play').disabled = n !== size;
+  $('#play').textContent = t === 'red' ? 'Подтвердить, дальше синие' : 'Подтвердить и начать игру';
+  $('#skip').hidden = false;
+}
+function renderPick() {
+  renderPick0();
+  if (S.mode === 'bot') $('#play').textContent = pick.stage === 'faction' ? 'Подтвердить, к выбору карт' : 'Подтвердить и начать игру';
+  if (S.mode === 'online') { $('#play').textContent = pick.stage === 'faction' ? 'Подтвердить, к выбору карт' : 'Подтвердить и ждать соперника'; $('#skip').hidden = true; }
+  refreshTip();
+}
+function openPick() {
+  pickTab = 'units';
+  pick = { stage: 'faction', team: 'red', faction: 'army' };
+  $('#menu').hidden = false;
+  document.querySelector('main').inert = true;
+  renderPick();
+  focusFirst();
+}
+function closePick() {
+  pick = null;
+  if (S.mode === 'bot') botSetup();
+  $('#menu').hidden = true;
+  document.querySelector('main').inert = false;
+  render();
+}
+// стилизованная подсказка рядом с картой (справа, слева, сверху или снизу — где хватает места)
+const SIC = {
+  barrage: `<svg class="sico" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="42" rx="15" ry="3" fill="#0008"/><circle cx="24" cy="33" r="14" fill="url(#bsFire)"/><path d="M11 37l6-10 3 5 4-11 4 11 3-5 6 10z" fill="#ffb02e" opacity=".85"/><path d="M20.5 3l5.5 2-1.4 13-5.4-1.2z" fill="url(#bsMetal)" stroke="#0d1311" stroke-width=".7"/><path d="M19.4 16.6l5.3 1.2-1 3.4-4.8-1.4z" fill="#c0392b" stroke="#0d1311" stroke-width=".6"/></svg>`,
+  siege: `<svg class="sico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="29" r="10" fill="url(#bsToxic)"/><circle cx="32" cy="28" r="11" fill="url(#bsToxic)"/><circle cx="24" cy="19" r="10" fill="url(#bsToxic)"/><circle cx="24" cy="27" r="9" fill="#e9ff8a55"/><path d="M24 12.5l9 16H15z" fill="#f2c640" stroke="#1a2a10" stroke-width="1.6" stroke-linejoin="round"/><path d="M24 18v6" stroke="#1a2a10" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="26.6" r="1.3" fill="#1a2a10"/><path d="M14 38q1 4 0 6M24 39q1 3 0 6M34 38q1 4 0 6" stroke="#8fd13a" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`,
+  fog: `<svg class="sico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="15" cy="29" r="10" fill="url(#bsSmoke)"/><circle cx="31" cy="27" r="12" fill="url(#bsSmoke)"/><circle cx="23" cy="17" r="9" fill="url(#bsSmoke)"/><circle cx="24" cy="30" r="8" fill="#ffffff33"/><rect x="18" y="37" width="12" height="7" rx="2" fill="url(#bsMetal)" stroke="#0d1311" stroke-width=".7"/><rect x="21" y="35" width="6" height="3" rx="1" fill="#55615c" stroke="#0d1311" stroke-width=".6"/></svg>`,
+  bomb: `<svg class="sico" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="22" cy="43" rx="13" ry="2.4" fill="#0008"/><circle cx="22" cy="29" r="14" fill="#1b2220" stroke="#0d1311" stroke-width="1"/><circle cx="22" cy="29" r="14" fill="url(#bsShade)"/><ellipse cx="17" cy="23" rx="5" ry="3" fill="#fff" opacity=".22"/><rect x="18.5" y="11" width="7.5" height="5.5" rx="1.2" fill="url(#bsMetal)" stroke="#0d1311" stroke-width=".7"/><path d="M26 12.5q6-6 11-2" stroke="#c8a24a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="38.5" cy="10" r="6" fill="url(#bsFire)"/></svg>`,
+  landing: `<svg class="sico" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 22Q24-4 43 22z" fill="#d8443a" stroke="#0d1311" stroke-width=".8"/><path d="M14 22Q18 6 24 4q6 2 10 18" fill="#f4f7f6" opacity=".9"/><path d="M5 22Q24-4 43 22z" fill="url(#bsShade)"/><path d="M7 22l14 17M24 22v17M41 22L27 39" stroke="#e8ecea" stroke-width="1" fill="none"/><rect x="19" y="38" width="10" height="8" rx="1" fill="#8d5b2e" stroke="#0d1311" stroke-width=".7"/><path d="M19 42h10M24 38v8" stroke="#5a3a1c" stroke-width=".8"/></svg>`,
+  heal: `<svg class="sico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="url(#bsHeal)"/><path d="M19.5 8h9v11.5H40v9H28.5V40h-9V28.5H8v-9h11.5z" fill="#fff" stroke="#1f7a46" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 9h8v11H20z" fill="#fff" opacity=".6"/></svg>`,
+  cry: `<svg class="sico" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="13" cy="45.4" rx="6.5" ry="1.7" fill="#0008"/><rect x="11.4" y="5" width="3" height="40" rx="1.5" fill="url(#bsMetal)" stroke="#0d1311" stroke-width=".6"/><circle cx="12.9" cy="5" r="2.7" fill="#f2c640" stroke="#0d1311" stroke-width=".6"/><path d="M14.4 9h25.6l-5 7.5 5 7.5H14.4z" fill="#d8443a" stroke="#0d1311" stroke-width=".9" stroke-linejoin="round"/><path d="M14.4 9h25.6l-5 7.5 5 7.5H14.4z" fill="url(#bsShade)"/><path d="M26.6 11.8l1.8 3.8 4 .4-3 2.8.9 4-3.7-2-3.7 2 .9-4-3-2.8 4-.4z" fill="#f2c640"/><path d="M42 11q3 5.5 0 11M44.4 8.2q4.4 8.3 0 16.6" stroke="#f2c640" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>`,
+  shrink: `<svg class="sico" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 17V6h11M31 6h11v11M42 31v11H31M17 42H6V31" stroke="#7fd4ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="16" width="16" height="16" rx="3" fill="url(#bsMetal)" stroke="#0d1311" stroke-width=".8"/><path d="M24 20v8M20 24h8" stroke="#2f3934" stroke-width="2" stroke-linecap="round"/></svg>`
+};
+document.querySelectorAll('#spells .buy').forEach(b => {
+  const t = document.createElement('span'), p = document.createElement('span');
+  t.className = 'ptxt'; p.className = 'pico'; p.innerHTML = SIC[b.dataset.spell] || '✦';
+  while (b.firstChild) t.appendChild(b.firstChild);
+  b.append(p, t);
+});
+const FIC = { army: '🎖️', fascism: '⚔️', democracy: '🗳️', communism: '🔨' };
+const unitTag = k => has(k, 7) || has(k, 17) ? 'Поддержка' : has(k, 15) ? 'Транспорт' : has(k, 14) ? 'Экономика' : has(k, 12) ? 'Смертник' : has(k, 18) || has(k, 8) ? 'Огневая поддержка' : has(k, 9) || has(k, 4) ? 'Дальний бой' : 'Ближний бой';
+const chip = (cls, ico, txt) => `<span class="chip ${cls}"><em>${ico}</em>${txt}</span>`;
+const tipBox = $('#menu .waitbox').appendChild(Object.assign(document.createElement('div'), { className: 'tip', id: 'tip' }));
+let tipId = null;
+function tipHtml(b) {
+  if (b.dataset.faction) { const f = FACTIONS[b.dataset.faction]; return `<div class="tip-h"><span class="pico">${FIC[b.dataset.faction] || '✦'}</span><div><b>${f.name}</b><i>Фракция</i></div></div><div class="tip-sp"><small>Эффект</small>${f.info}</div>`; }
+  const id = b.dataset.card;
+  if (UNITS[id]) {
+    const U = UNITS[id], sp = specials(id);
+    return `<div class="tip-h"><span class="pico">${ICO[id]}</span><div><b>${U.name}</b><i>Юнит · ${unitTag(id)}</i></div></div>`
+      + `<div class="tip-st">${chip('c-hp', '♥', 'HP ' + U.hp)}${chip('c-dm', '⚔', 'урон ' + U.dmg)}${chip('c-rg', '✚', 'реген ' + U.regen)}${chip('c-sp', '➤', 'скорость ' + SPEED[id])}${chip('c-co', '◉', 'цена ' + U.cost)}</div>`
+      + `<div class="tip-sp"><small>${sp.length ? 'Особое' : 'Особенности'}</small>${sp.length ? specialText(id) : 'особых свойств нет'}</div>`;
+  }
+  const S0 = SPELLS[id];
+  return `<div class="tip-h"><span class="pico">${SIC[id] || '✦'}</span><div><b>${S0.name}</b><i>Заклинание</i></div></div>`
+    + `<div class="tip-st">${chip('c-co', '◉', S0.extra ? '+' + S0.extra + ' к цене юнита' : 'цена ' + S0.cost)}${S0.size ? chip('c-zn', '▦', S0.size + '×' + S0.size) : ''}${S0.turns ? chip('c-sp', '⏳', S0.turns + ' ход.') : ''}${S0.dmg && !S0.speed ? chip('c-dm', '⚔', S0.dmg + ' урона') : ''}</div>`
+    + `<div class="tip-sp"><small>Действие</small>${spellDesc(id)}</div>`;
+}
+function drawTip(b) {
+  const wb = tipBox.parentElement, bw = wb.clientWidth, tw = Math.min(280, bw - 24);
+  tipBox.style.width = tw + 'px';
+  tipBox.innerHTML = tipHtml(b);
+  const th = tipBox.offsetHeight, x = b.offsetLeft, y = b.offsetTop, cw = b.offsetWidth, ch = b.offsetHeight, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  let side, left, top;
+  if (bw - (x + cw) >= tw + 14) { side = 'right'; left = x + cw + 12; top = y + ch / 2 - th / 2; }
+  else if (x >= tw + 14) { side = 'left'; left = x - tw - 12; top = y + ch / 2 - th / 2; }
+  else if (y >= th + 14) { side = 'top'; top = y - th - 12; left = x + cw / 2 - tw / 2; }
+  else { side = 'bottom'; top = y + ch + 12; left = x + cw / 2 - tw / 2; }
+  left = clamp(left, 6, bw - tw - 6); top = Math.max(6, top);
+  tipBox.dataset.side = side;
+  tipBox.style.left = left + 'px'; tipBox.style.top = top + 'px';
+  tipBox.style.setProperty('--ay', clamp(y + ch / 2 - top - 6, 14, th - 30) + 'px');
+  tipBox.style.setProperty('--ax', clamp(x + cw / 2 - left - 6, 14, tw - 30) + 'px');
+  tipBox.classList.add('show');
+}
+function hideTip() { tipId = null; tipBox.classList.remove('show'); }
+function refreshTip() {
+  if (!tipId) return;
+  const b = $(`#pickGrid [data-card="${tipId}"],#pickGrid [data-faction="${tipId}"]`);
+  if (b) drawTip(b); else hideTip();
+}
+function showPickInfo(e) {
+  const b = e.target.closest('[data-card],[data-faction]');
+  if (!b || (e.type === 'focusin' && !b.matches(':focus-visible'))) return;
+  tipId = b.dataset.card || b.dataset.faction;
+  drawTip(b);
+}
+function focusFirst() { $('#pickGrid .buy').focus(); hideTip(); }
+$('#pickGrid').addEventListener('mouseleave', hideTip);
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#pickGrid')) hideTip(); });
+$('#pickGrid').addEventListener('mouseover', showPickInfo);
+$('#pickGrid').addEventListener('focusin', showPickInfo);
+$('#pickGrid').addEventListener('click', e => {
+  if (pick.stage === 'faction') {
+    const f = e.target.closest('[data-faction]');
+    if (!f) return;
+    pick.faction = f.dataset.faction;
+    renderPick();
+    $(`#pickGrid [data-faction="${pick.faction}"]`).focus();
+    return;
+  }
+  const b = e.target.closest('[data-card]');
+  if (!b) return;
+  const id = b.dataset.card;
+  if (pick.chosen.has(id)) pick.chosen.delete(id);
+  else if (pick.chosen.size < deckSize(pick.team)) pick.chosen.add(id);
+  renderPick();
+  $(`#pickGrid [data-card="${id}"]`).focus();
+});
+$('#play').addEventListener('click', () => {
+  if (!pick) return;
+  if (S.mode === 'online') {
+    if (pick.stage === 'faction') { S.faction[pick.team] = pick.faction; pick = { stage: 'deck', team: pick.team, chosen: new Set() }; renderPick(); focusFirst(); return; }
+    if (pick.chosen.size === deckSize(pick.team)) olSubmitPick({ f: S.faction[pick.team], d: [...pick.chosen] });
+    return;
+  }
+  if (pick.stage === 'faction') {   // сначала фракции обеих команд, потом колоды
+    S.faction[pick.team] = pick.faction;
+    pick = pick.team === 'red' && S.mode !== 'bot' ? { stage: 'faction', team: 'blue', faction: 'army' } : { stage: 'deck', team: 'red', chosen: new Set() };
+    renderPick(); focusFirst();
+    return;
+  }
+  if (pick.chosen.size !== deckSize(pick.team)) return;
+  S.deck[pick.team] = new Set(pick.chosen);
+  if (pick.team === 'red' && S.mode !== 'bot') { pick = { stage: 'deck', team: 'blue', chosen: new Set() }; renderPick(); focusFirst(); }
+  else closePick();
+});
+$('#skip').addEventListener('click', () => {   // пропуск: у обеих команд все юниты и заклинания (фракции сохраняются)
+  if (!pick || pick.stage === 'faction') return;
+  S.deck = { red: new Set(ALL_CARDS), blue: new Set(ALL_CARDS) };
+  closePick();
+});
+
+
+// два «слайда»: юниты и заклинания (в игре и в меню выбора карт), переключение кнопками или свайпом
+function setShopTab(t) {
+  shopTab = t;
+  $('#shop').hidden = t !== 'units'; $('#spells').hidden = t !== 'spells';
+  document.querySelectorAll('#shopTabs [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+}
+$('#shopTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setShopTab(b.dataset.tab); });
+$('#pickTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && pick && pick.stage === 'deck') { pickTab = b.dataset.tab; renderPick(); } });
+const swipe = (el, fn) => { let x0 = 0, y0 = 0; el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true }); el.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) fn(dx < 0 ? 'spells' : 'units'); }); };
+swipe($('#shop'), setShopTab); swipe($('#spells'), setShopTab);
+swipe($('#pickGrid'), t => { if (pick && pick.stage === 'deck') { pickTab = t; renderPick(); } });
+setShopTab('units');
+render();
+
+// ===== бот (играет синими) =====
+const BOT_POOL = ['soldier', 'scout', 'tank', 'ranger', 'healer', 'gunner', 'weak', 'sniper', 'mgun', 'kami', 'pulse', 'commander', 'heli'];   // юниты, которых бот умеет покупать
+const shuffle = a => a.slice().sort(() => Math.random() - .5);
+function botSetup() {   // фракция и колода бота зависят от сложности
+  const L = BOT.lvl;
+  S.faction.blue = L === 'easy' ? 'army' : Math.random() < .5 ? 'communism' : 'army';
+  const n = deckSize('blue');
+  const pref = L === 'easy' ? shuffle(['soldier', 'scout', 'weak', 'ranger', 'kami', 'healer', 'heli', 'gunner'])
+    : L === 'medium' ? ['soldier', 'tank', 'ranger', ...shuffle(['mgun', 'healer', 'gunner', 'sniper', 'heli'])]
+    : ['soldier', 'tank', 'sniper', 'mgun', 'barrage', 'gunner', 'healer'];
+  S.deck.blue = new Set(pref.slice(0, n));
+}
+const botUnits = () => S.units.filter(u => u.team === BOT.team && !u.car);
+const foes = () => S.units.filter(u => u.team !== BOT.team && !u.car && !hidden(u, BOT.team));
+const nearest = (u, L) => L.reduce((b, e) => !b || dist(u.x, u.y, e.x, e.y) < dist(u.x, u.y, b.x, b.y) ? e : b, null);
+// ценность удара юнита a по цели e (для союзника — лечение)
+function tScore(a, e) {
+  if (e.team === a.team) { const ht = healTarget(e, a); return ht ? Math.min(UNITS[ht.type].regen, maxHp(ht) - ht.hp) * 1.3 : -1; }
+  const d = dmgVs(a, e) * (has(a.type, 10) && a.invisible ? 2 : 1), kill = d >= e.hp;
+  let v = Math.min(d, e.hp) * 2 + (kill ? 8 + UNITS[e.type].cost * 1.5 : 0) + UNITS[e.type].cost * .3;
+  if (has(a.type, 12)) v -= kill ? 4 : 14;   // камикадзе стоит бить только наверняка
+  return v;
+}
+// сколько урона получит юнит u в клетке (x, y) от врагов в следующий ход
+function threatAt(u, x, y) {
+  let s = 0;
+  for (const e of foes()) if (!(e.cool > 0) && dist(x, y, e.x, e.y) <= SPEED[e.type] + (cryOf(e) ? 1 : 0) + range(e.type)) s += Math.min(dmgVs(e, u), u.hp);
+  return s;
+}
+function botGoal(u) {
+  const F = foes(), own = BASE[BOT.team];
+  if (has(u.type, 7) || has(u.type, 17)) {   // лекарь и командир держатся рядом со своими
+    const al = S.units.filter(a => a.team === u.team && a !== u && !a.car && !has(a.type, 7) && !has(a.type, 17));
+    const hurt = al.filter(a => a.hp < maxHp(a));
+    const t = nearest(u, hurt.length ? hurt : al);
+    if (t) return t;
+  }
+  if (BOT.lvl !== 'easy' && u.hp <= maxHp(u) * .35 && F.some(e => dist(u.x, u.y, e.x, e.y) <= 6)) return own;   // раненый отходит на базу лечиться
+  const f = nearest(u, F);
+  if (BOT.lvl !== 'easy' && S.round >= TOWER_ROUND - 2 && S.towerOwner !== BOT.team && dist(u.x, u.y, TOWER.x, TOWER.y) <= (f ? dist(u.x, u.y, f.x, f.y) : 99) + 2) return TOWER;
+  return f || BASE.red;
+}
+function moveScore(u, x, y, goal) {
+  const L = BOT.lvl, adv = Math.min(1, foes().length / Math.max(1, botUnits().length)), risk = (L === 'easy' ? 0 : L === 'medium' ? .4 : .8) * adv;   // при численном перевесе бот меньше боится потерь
+  let s = -dist(x, y, goal.x, goal.y);
+  if (!has(u.type, 3)) {   // сможет ли атаковать из новой клетки
+    let best = 0;
+    for (const e of foes()) if (dist(x, y, e.x, e.y) <= range(u.type)) best = Math.max(best, tScore(u, e));
+    s += best * (L === 'easy' ? .3 : .6);
+  }
+  if (risk) {
+    s -= threatAt(u, x, y) * risk;
+    if (!has(u.type, 5) && !u.invisible) for (const e of foes())   // уход из радиуса врага: атака по возможности
+      if (!(e.cool > 0) && dist(u.x, u.y, e.x, e.y) <= range(e.type) && dist(x, y, e.x, e.y) > range(e.type)) s -= dmgVs(e, u) * risk;
+  }
+  if (S.round >= TOWER_ROUND && x === TOWER.x && y === TOWER.y && S.towerOwner !== BOT.team) s += 7;
+  return s + Math.random() * (L === 'easy' ? 3 : L === 'medium' ? .8 : .25);
+}
+async function botAct(u, g) {
+  const L = BOT.lvl;
+  for (let i = 0; i < 6; i++) {
+    if (BOT.gen !== g || S.winner || !S.units.includes(u)) return;
+    options(u);
+    const atk = [...S.atk], mv = [...S.hl];
+    if (!atk.length && !mv.length) break;
+    let act = null;
+    if (atk.length) {
+      let best = null, bs = -1e9;
+      for (const k of atk) { const [x, y] = k.split(',').map(Number), e = unitAt(x, y); if (!e) continue; const sc = tScore(u, e); if (sc > bs) { bs = sc; best = k; } }
+      if (best && bs > (L === 'easy' ? 0 : -.5) && (L !== 'easy' || Math.random() < .85)) act = best;
+    }
+    if (!act && mv.length) {
+      const goal = botGoal(u);
+      let best = null, bs = -1e9;
+      for (const k of mv) { const [x, y] = k.split(',').map(Number), sc = moveScore(u, x, y, goal); if (sc > bs) { bs = sc; best = k; } }
+      const stay = moveScore(u, u.x, u.y, goal) - .3;
+      if (best && (L === 'easy' || bs > stay)) act = best;
+    }
+    if (!act) break;
+    await sleep(L === 'hard' ? 300 : 420);
+    if (BOT.gen !== g || S.winner) return;
+    const [x, y] = act.split(',').map(Number);
+    lastTap = null;
+    click(x, y);
+  }
+  clear(); render();
+}
+async function botSpells(g) {
+  const t = BOT.team, L = BOT.lvl;
+  if (L === 'easy') return;
+  for (const id of (L === 'hard' ? ['bomb', 'barrage'] : ['barrage'])) {
+    if (BOT.gen !== g || S.winner || !S.deck[t].has(id) || S.gold[t] < spellCost(t, id)) continue;
+    let best = null, bv = 0;
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+      const area = siegeArea(x, y, id);
+      if (!area) continue;
+      let v = 0;
+      for (const e of foes()) {
+        const k = key(e.x, e.y), d = SPELLS[id].dmg;
+        if (area.includes(k)) v += Math.min(d, e.hp) * 1.5 + (d >= e.hp ? UNITS[e.type].cost : 0);
+        else if (id === 'bomb' && dist(x, y, e.x, e.y) <= 1) v += d * .8;   // бомба заденет соседей на следующем ходу
+      }
+      if (v > bv) { bv = v; best = [x, y]; }
+    }
+    if (best && bv >= spellCost(t, id) * (L === 'hard' ? 2.5 : 3.5)) {
+      await sleep(450);
+      if (BOT.gen !== g || S.winner) return;
+      spell(id);
+      lastTap = null; click(best[0], best[1]);
+      if (S.cast) click(best[0], best[1]);   // на сенсорных экранах область подтверждается вторым нажатием
+      S.cast = null; S.aim = null; render();
+    }
+  }
+}
+async function botBuy(g) {
+  const t = BOT.team, L = BOT.lvl, sp = spawnPoint(t);
+  if (unitAt(sp.x, sp.y)) return;
+  const opts = BOT_POOL.filter(k => S.deck[t].has(k) && cost(t, k) <= S.gold[t]);
+  if (!opts.length || (L === 'easy' && Math.random() < .3)) return;
+  const val = k => (UNITS[k].hp + UNITS[k].dmg * 3 + (range(k) > 1 ? 3 : 0) + SPEED[k] * .5) / (UNITS[k].cost + 1) + UNITS[k].cost * .12;
+  const mine = botUnits().length;
+  const pool = opts.filter(k => !(has(k, 7) || has(k, 17)) || mine >= 3);   // лекарь и командир — когда есть кого поддерживать
+  const list = pool.length ? pool : opts;
+  let pick;
+  if (L === 'easy') pick = list[Math.random() * list.length | 0];
+  else { const sorted = list.slice().sort((a, b) => val(b) - val(a)); pick = Math.random() < (L === 'hard' ? .12 : .35) ? sorted[Math.random() * sorted.length | 0] : sorted[0]; }
+  await sleep(350);
+  if (BOT.gen !== g || S.winner) return;
+  buy(pick);
+}
+async function botTurn() {
+  if (BOT.busy) return;
+  BOT.busy = true;
+  const g = BOT.gen;
+  try {
+    await sleep(600);
+    await botSpells(g);
+    const order = botUnits().sort((a, b) => (has(a.type, 7) ? 1 : 0) - (has(b.type, 7) ? 1 : 0) || dist(a.x, a.y, BASE.red.x, BASE.red.y) - dist(b.x, b.y, BASE.red.x, BASE.red.y));
+    for (const u of order) { if (BOT.gen !== g || S.winner) break; if (S.units.includes(u)) await botAct(u, g); }
+    if (BOT.gen === g && !S.winner) await botBuy(g);
+  } catch (e) { console.error(e); }
+  BOT.busy = false;
+  if (BOT.gen === g && !S.winner && S.mode === 'bot' && S.turn === BOT.team) {
+    clear(); render();
+    await sleep(400);
+    if (BOT.gen === g && S.turn === BOT.team && !S.winner) endTurn();
+  }
+}
+
+// ===== главное меню =====
+function renderHome(st) {
+  const b = $('#homeBody');
+  if (st === 'bot') b.innerHTML = `<h2>Сложность бота</h2>
+    <button class="end" type="button" data-act="lvl" data-lv="easy">Лёгкий<small>бот ошибается и играет просто</small></button>
+    <button class="end" type="button" data-act="lvl" data-lv="medium">Средний<small>бот считает урон и осторожен</small></button>
+    <button class="end" type="button" data-act="lvl" data-lv="hard">Сложный<small>бот фокусит цели и применяет заклинания</small></button>
+    <button class="reset" type="button" data-act="back">← Назад</button>`;
+  else if (st === 'multi') b.innerHTML = `<h2>Мультиплеер</h2>
+    <button class="end" type="button" data-act="local">На устройстве<small>двое играют по очереди на одном экране</small></button>
+    <button class="end" type="button" data-act="online">Онлайн<small>с другом или случайным игроком</small></button>
+    <button class="reset" type="button" data-act="back">← Назад</button>`;
+  else b.innerHTML = `<button class="end" type="button" data-act="bot">Играть с ботом</button><button class="end" type="button" data-act="multi">Мультиплеер</button>`;
+  const f = b.querySelector('button'); if (f) f.focus();
+}
+function showHome(st) {
+  BOT.gen++;
+  olStop(); $('#onl').hidden = true; $('#note').hidden = true;
+  $('#reset').textContent = 'Сбросить игру';
+  pick = null;
+  if (typeof hideTip === 'function') hideTip();
+  $('#menu').hidden = true; $('#wait').hidden = true; $('#home').hidden = false;
+  document.querySelector('main').inert = true;
+  document.documentElement.style.setProperty('--team', 'var(--blue)');
+  renderHome(st);
+}
+function startGame(mode, lv) {
+  BOT.gen++;
+  Object.assign(S, fresh());
+  S.mode = mode;
+  if (lv) BOT.lvl = lv;
+  $('#handover').checked = false;
+  $('#handover').closest('label').style.display = mode === 'bot' ? 'none' : '';
+  $('#home').hidden = true;
+  render();
+  openPick();
+}
+$('#homeBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const a = b.dataset.act;
+  if (a === 'bot' || a === 'multi') renderHome(a);
+  else if (a === 'back') renderHome('main');
+  else if (a === 'lvl') startGame('bot', b.dataset.lv);
+  else if (a === 'local') startGame('local');
+  else if (a === 'online') showOnline();
+});
+$('#toHome').addEventListener('click', () => S.mode === 'online' ? showOnline() : showHome('main'));
+$('#pickBack').addEventListener('click', () => S.mode === 'online' ? showOnline() : showHome('main'));
+
+
+// ===== онлайн: пошаговая игра через Firestore =====
+// Игра хранится документом bwgames/{id}: state — снимок позиции на начало хода игрока turnUid, deadline — время, до которого надо сходить.
+// Игрок делает ход у себя и по «Закончить ход» отправляет новый снимок. Если время вышло, ход пропускается (sk0/sk1 — пропуски); 3 пропуска — поражение.
+const FB_KEY = 'AIzaSyAZOIKTInBnwQ_S1Cq80Nz2yeiACcIRwpE', FB_PID = 'medieval-1753f', ACC_KEY = 'medieval-acc';
+const FB_DOC = 'https://firestore.googleapis.com/v1/projects/' + FB_PID + '/databases/(default)/documents';
+const SKIPMAX = 3, LIMIT = { live: 60000, daily: 86400000 }, OL_POLL = { live: 3000, daily: 15000 }, MODE_NAME = { live: 'Живая · 1 мин на ход', daily: '24 часа на ход' };
+const ONL = { gid: null, doc: null, team: 'red', opp: '', idx: 0, mode: 'live', view: 'lobby', games: null, friends: null, busy: false, ver: -1, t: {}, msg: '', endMsg: '', q: null };
+class OlErr extends Error { constructor(c, m) { super(m); this.code = c; } }
+const olAcc = () => { try { return JSON.parse(localStorage.getItem(ACC_KEY) || 'null'); } catch (e) { return null; } };
+const olErr = e => ({ NET: 'Нет связи с сервером. Проверьте интернет.', AUTH: 'Нужно войти в аккаунт в лаунчере.', DENIED: 'Нет доступа к серверу игры (правила базы данных ещё не обновлены).', QUOTA: 'Сервер на сегодня исчерпал лимит. Попробуйте завтра.', NOT_FOUND: 'Игра не найдена.', CONFLICT: 'Данные изменились, попробуйте ещё раз.' }[e && e.code] || 'Ошибка сервера.');
+async function olFetch(url, opt) {
+  let r; try { r = await fetch(url, opt); } catch (e) { throw new OlErr('NET', ''); }
+  let j = null; try { j = await r.json(); } catch (e) { }
+  if (r.ok) return j || {};
+  const er = (j && j.error) || {}, st = er.status || '';
+  if (st === 'FAILED_PRECONDITION' || st === 'ABORTED' || st === 'ALREADY_EXISTS' || r.status === 409) throw new OlErr('CONFLICT', '');
+  if (st === 'NOT_FOUND' || r.status === 404) throw new OlErr('NOT_FOUND', '');
+  if (st === 'PERMISSION_DENIED' || r.status === 403) throw new OlErr('DENIED', '');
+  if (r.status === 401 || st === 'UNAUTHENTICATED') throw new OlErr('AUTH', '');
+  if (r.status === 429 || st === 'RESOURCE_EXHAUSTED') throw new OlErr('QUOTA', '');
+  throw new OlErr('ERR', er.message || '');
+}
+async function olTok() {
+  const a = olAcc(); if (!a || !a.rt) throw new OlErr('AUTH', '');
+  if (a.it && a.exp - 60000 > Date.now()) return a.it;
+  const j = await olFetch('https://securetoken.googleapis.com/v1/token?key=' + FB_KEY, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(a.rt) });
+  const b = olAcc() || a; b.it = j.id_token; b.rt = j.refresh_token || b.rt; b.exp = Date.now() + (+j.expires_in || 3600) * 1000;
+  try { localStorage.setItem(ACC_KEY, JSON.stringify(b)); } catch (e) { }
+  return b.it;
+}
+const olReq = async (path, opt = {}) => olFetch(FB_DOC + path, Object.assign({}, opt, { headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await olTok() } }));
+function olV(v) { if (v === null || v === undefined) return { nullValue: null }; if (typeof v === 'boolean') return { booleanValue: v }; if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }; if (typeof v === 'string') return { stringValue: v }; if (Array.isArray(v)) return { arrayValue: v.length ? { values: v.map(olV) } : {} }; const f = {}; for (const k in v) f[k] = olV(v[k]); return { mapValue: { fields: f } }; }
+function olP(v) { if (!v || 'nullValue' in v) return null; if ('booleanValue' in v) return v.booleanValue; if ('integerValue' in v) return +v.integerValue; if ('doubleValue' in v) return v.doubleValue; if ('stringValue' in v) return v.stringValue; if ('arrayValue' in v) return (v.arrayValue.values || []).map(olP); if ('mapValue' in v) { const o = {}, f = v.mapValue.fields || {}; for (const k in f) o[k] = olP(f[k]); return o; } return null; }
+function olDoc(d) { const o = {}, f = d.fields || {}; for (const k in f) o[k] = olP(f[k]); o._id = d.name.split('/').pop(); o._t = d.updateTime; return o; }
+const olBody = o => ({ fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, olV(v)])) });
+async function olQuery(col, field, op, val) { const r = await olReq(':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: field }, op, value: olV(val) } }, limit: 100 } }) }); return (r || []).filter(x => x.document).map(x => olDoc(x.document)); }
+const olGet = async (col, id) => olDoc(await olReq('/' + col + '/' + id));
+// запись части полей; pre — updateTime документа, который мы читали (если документ изменился, будет CONFLICT)
+async function olPatch(col, id, obj, pre) { const q = Object.keys(obj).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&') + (pre ? '&currentDocument.updateTime=' + encodeURIComponent(pre) : ''); return olDoc(await olReq('/' + col + '/' + id + '?' + q, { method: 'PATCH', body: JSON.stringify(olBody(obj)) })); }
+const olCreate = async (col, id, obj) => olDoc(await olReq('/' + col + '/' + id + '?currentDocument.exists=false', { method: 'PATCH', body: JSON.stringify(olBody(obj)) }));
+const olDel = (col, id) => olReq('/' + col + '/' + id, { method: 'DELETE' }).catch(() => { });
+const olRand = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+// ---- снимок позиции
+function snapState() {
+  const idx = new Map(S.units.map((u, i) => [u, i]));
+  return JSON.stringify({
+    turn: S.turn, round: S.round, winner: S.winner, towerOwner: S.towerOwner, faction: S.faction, gold: S.gold, spawn: S.spawn, landing: S.landing, shrink: S.shrink, zones: S.zones, mines: S.mines,
+    deck: { red: [...S.deck.red], blue: [...S.deck.blue] },
+    units: S.units.map(u => Object.assign({}, u, { car: u.car ? idx.get(u.car) : null, rider: u.rider ? idx.get(u.rider) : null }))
+  });
+}
+function loadState(str) {
+  const d = JSON.parse(str), m = S.mode;
+  Object.assign(S, fresh()); S.mode = m;
+  const us = d.units.map(o => Object.assign({}, o));
+  us.forEach((u, i) => { u.car = d.units[i].car != null ? us[d.units[i].car] : null; u.rider = d.units[i].rider != null ? us[d.units[i].rider] : null; });
+  Object.assign(S, { turn: d.turn, round: d.round, winner: d.winner, towerOwner: d.towerOwner, faction: d.faction, gold: d.gold, spawn: d.spawn, landing: d.landing, shrink: d.shrink, zones: d.zones, mines: d.mines, units: us });
+  S.deck = { red: new Set(d.deck.red), blue: new Set(d.deck.blue) };
+  clear();
+}
+
+// ---- уведомления и таймеры
+function notify(text, sticky) {
+  $('#noteT').textContent = text; $('#note').hidden = false;
+  clearTimeout(ONL.t.note); if (!sticky) ONL.t.note = setTimeout(() => { $('#note').hidden = true; }, 7000);
+}
+$('#noteOk').addEventListener('click', () => { $('#note').hidden = true; });
+function olStop() { for (const k of ['poll', 'tick', 'lob', 'q']) { clearInterval(ONL.t[k]); ONL.t[k] = null; } olQueueLeave(); }
+const fmtT = ms => { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); if (s >= 3600) return Math.floor(s / 3600) + ' ч ' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ' мин'; return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function olChips() {
+  const d = ONL.doc; if (!d) return '';
+  const my = d['sk' + ONL.idx] | 0, op = d['sk' + (1 - ONL.idx)] | 0;
+  return `<span class="hc ${d.mode === 'live' ? 'live' : ''}">${d.mode === 'live' ? '⚡ живая' : '24 ч'}</span><span class="hc" id="tmr">${olTmrText()}</span><span class="hc ${my ? 'warn' : 'dim'}">ваши пропуски <b>${my}</b>/${SKIPMAX}</span><span class="hc dim">соперник ${esc(ONL.oppNick || '')}: ${op}/${SKIPMAX}</span>`;
+}
+function olTmrText() { const d = ONL.doc; return d && d.status === 'play' ? (d.turnUid === ONL.me ? '⏱ ваш ход ' : '⏱ соперник ') + fmtT(d.deadline - Date.now()) : ''; }
+function olTick() {
+  const d = ONL.doc, el = $('#tmr'); if (!d || d.status !== 'play') { if (el) el.textContent = ''; return; }
+  const left = d.deadline - Date.now();
+  if (el) { el.textContent = (d.turnUid === ONL.me ? '⏱ ваш ход ' : '⏱ соперник ') + fmtT(left); el.classList.toggle('warn', d.turnUid === ONL.me && left < 15000); }
+  if (left < -2500 && !ONL.polling && !ONL.busy) olPoll();
+  if (ONL.pending && !ONL.busy) olWrite(ONL.pending);
+}
+
+// ---- загрузка игры в поле
+async function olOpen(gid) {
+  olStop(); ONL.msg = '';
+  try {
+    const d = await olGet('bwgames', gid);
+    ONL.gid = gid; ONL.doc = d; ONL.me = olAcc().uid; ONL.idx = d.players.indexOf(ONL.me);
+    if (ONL.idx < 0) throw new OlErr('DENIED', '');
+    ONL.opp = d.players[1 - ONL.idx]; ONL.oppNick = d['nk' + (1 - ONL.idx)] || 'Соперник'; ONL.team = d.red === ONL.me ? 'red' : 'blue'; ONL.ver = -1; ONL.pending = null; ONL.endMsg = '';
+    ONL.sk = [d.sk0 | 0, d.sk1 | 0];
+    if (d.status === 'invite') { ONL.view = 'lobby'; return olLobbyShow(); }
+    if (d.status === 'cancel') { ONL.msg = 'Игра отменена.'; return olLobbyShow(); }
+    S.mode = 'online';
+    ONL.t.poll = setInterval(olPoll, OL_POLL[d.mode] || 5000);
+    ONL.t.tick = setInterval(olTick, 1000);
+    await olApply(d, true);
+  } catch (e) { ONL.msg = olErr(e); olLobbyShow(); }
+}
+function olEnterBoard() {
+  $('#onl').hidden = true; $('#home').hidden = true; $('#menu').hidden = true;
+  document.querySelector('main').inert = false;
+  $('#handover').checked = false; $('#handover').closest('label').style.display = 'none';
+  $('#reset').textContent = 'Сдаться';
+}
+// применить свежий документ игры
+async function olApply(d, first) {
+  const prev = ONL.doc; ONL.doc = d;
+  const mySk = d['sk' + ONL.idx] | 0, opSk = d['sk' + (1 - ONL.idx)] | 0;
+  if (d.status === 'cancel') { olStop(); ONL.msg = 'Игра отменена: соперник не выбрал колоду вовремя.'; return olLobbyShow(); }
+  if (d.status === 'pick') {
+    if (d['pk' + ONL.idx]) {
+      if (d.pk0 && d.pk1) return olStartPlay(d);
+      if (Date.now() > d.pdl + 3000) { try { await olPatch('bwgames', d._id, { status: 'cancel', upd: Date.now() }, d._t); } catch (e) { } return olApply(await olGet('bwgames', d._id)); }
+      return olView('pickwait');
+    }
+    if (first || ONL.view !== 'pick') { ONL.view = 'pick'; olStartPick(); }
+    return;
+  }
+  // play / done
+  if (ONL.view === 'pickwait' || ONL.view === 'pick') { ONL.view = 'game'; olEnterBoard(); }
+  if (first) olEnterBoard();
+  ONL.view = 'game';
+  if (d.ver !== ONL.ver) {
+    S.mode = 'online'; loadState(d.state); ONL.ver = d.ver;
+    if (d.status === 'done') { S.winner = d.winner === (d.red) ? 'red' : 'blue'; }
+    render();
+  }
+  // уведомления о пропусках
+  const key = 'bw.sk.' + d._id + '.' + ONL.me, seen = +(localStorage.getItem(key) || 0);
+  if (mySk > seen) { try { localStorage.setItem(key, String(mySk)); } catch (e) { } if (d.status !== 'done') notify(`Вы пропустили ход (${mySk} из ${SKIPMAX}). Ход перешёл сопернику. За ${SKIPMAX} пропуска засчитывается поражение.`, true); }
+  if (prev && !first && opSk > (prev['sk' + (1 - ONL.idx)] | 0) && d.status !== 'done') notify(`Соперник пропустил ход (${opSk} из ${SKIPMAX}).`);
+  if (d.status === 'done') {
+    olStop(); ONL.t.tick = setInterval(olTick, 1000);
+    const win = d.winner === ONL.me;
+    ONL.endMsg = ({ skips: win ? 'Соперник пропустил 3 хода: вам засчитана победа.' : 'Три пропуска хода: засчитано поражение.', resign: win ? 'Соперник сдался.' : 'Вы сдались.', base: win ? 'Вы победили!' : 'Вы проиграли.' })[d.why] || (win ? 'Вы победили!' : 'Вы проиграли.');
+    if (!ONL.shownEnd || ONL.shownEnd !== d._id) { ONL.shownEnd = d._id; notify(ONL.endMsg, true); }
+    render(); return;
+  }
+  // время вышло: пропуск хода засчитывает любой из двух клиентов
+  if (d.status === 'play' && Date.now() > d.deadline + 2500) return olTimeout(d);
+}
+async function olPoll() {
+  if (ONL.polling || ONL.busy || !ONL.gid) return;
+  ONL.polling = true;
+  try { const d = await olGet('bwgames', ONL.gid); if (d._t !== ONL.doc._t || (d.status === 'play' && Date.now() > d.deadline + 2500)) await olApply(d); } catch (e) { }
+  ONL.polling = false;
+}
+// пропуск хода: опоздавший получает +1 к пропускам, ход переходит сопернику (позиция без изменений); 3 пропуска — поражение
+async function olTimeout(d) {
+  if (ONL.timing) return; ONL.timing = true;
+  try {
+    const late = d.turnUid, li = d.players.indexOf(late), sk = [d.sk0 | 0, d.sk1 | 0]; sk[li]++;
+    const f = { sk0: sk[0], sk1: sk[1], upd: Date.now(), ver: d.ver + 1 }, other = d.players[1 - li];
+    if (sk[li] >= SKIPMAX) { Object.assign(f, { status: 'done', winner: other, why: 'skips' }); }
+    else {
+      S.mode = 'online'; loadState(d.state); endTurn(true);
+      Object.assign(f, { state: snapState(), turnUid: other, deadline: Date.now() + LIMIT[d.mode] });
+      if (S.winner) Object.assign(f, { status: 'done', winner: S.winner === d.red ? d.red : other, why: 'base' });
+    }
+    const r = await olPatch('bwgames', d._id, f, d._t);
+    await olApply(r);
+  } catch (e) { if (e.code === 'CONFLICT') { try { await olApply(await olGet('bwgames', d._id)); } catch (x) { } } }
+  ONL.timing = false;
+}
+// мой ход закончен: движок уже перешёл к следующему игроку, отправляем снимок
+async function olPushTurn() {
+  const d = ONL.doc, f = { state: snapState(), ver: d.ver + 1, turnUid: ONL.opp, deadline: Date.now() + LIMIT[d.mode], upd: Date.now() };
+  if (S.winner) Object.assign(f, { status: 'done', winner: ONL.me, why: 'base' });
+  return olWrite(f);
+}
+async function olWrite(f) {
+  ONL.busy = true; ONL.pending = null; render();
+  try {
+    const r = await olPatch('bwgames', ONL.gid, f, ONL.doc._t);
+    ONL.busy = false; ONL.doc = r; ONL.ver = r.ver; render();
+    if (r.status === 'done') olApply(r);
+  } catch (e) {
+    ONL.busy = false;
+    if (e.code === 'CONFLICT') { try { notify('Ход не принят: время вышло или игра изменилась.'); ONL.ver = -1; await olApply(await olGet('bwgames', ONL.gid)); } catch (x) { ONL.pending = f; } }
+    else { ONL.pending = f; ONL.busy = false; notify('Нет связи: ход будет отправлен, как только соединение вернётся.'); }
+    render();
+  }
+}
+// победа в середине хода (взятие базы, заклинание): сразу завершаем игру
+async function olAfter() {
+  if (S.mode !== 'online' || !S.winner || ONL.doc.status === 'done' || ONL.busy) return;
+  const d = ONL.doc;
+  return olWrite({ state: snapState(), ver: d.ver + 1, status: 'done', winner: ONL.me, why: 'base', upd: Date.now() });
+}
+async function olResign(btn) {
+  btn.textContent = 'Сдаться'; const d = ONL.doc;
+  if (!d || d.status !== 'play') return;
+  try { const r = await olPatch('bwgames', d._id, { status: 'done', winner: ONL.opp, why: 'resign', ver: d.ver + 1, upd: Date.now() }, d._t); await olApply(r); } catch (e) { notify(olErr(e)); }
+}
+
+// ---- выбор колоды онлайн
+function olStartPick() {
+  $('#onl').hidden = true; $('#home').hidden = true; $('#reset').textContent = 'Сдаться';
+  S.mode = 'online'; Object.assign(S, fresh()); S.mode = 'online';
+  pick = { stage: 'faction', team: ONL.team, faction: 'army' }; pickTab = 'units';
+  $('#menu').hidden = false; document.querySelector('main').inert = true;
+  renderPick(); focusFirst();
+}
+async function olSubmitPick(p) {
+  try {
+    const d = await olGet('bwgames', ONL.gid);
+    const r = await olPatch('bwgames', d._id, { ['pk' + ONL.idx]: JSON.stringify(p), upd: Date.now() }, d._t);
+    pick = null; ONL.doc = r; olApply(r);
+  } catch (e) { if (e.code === 'CONFLICT') return olSubmitPick(p); notify(olErr(e)); }
+}
+async function olStartPlay(d) {
+  try {
+    const pk = [JSON.parse(d.pk0), JSON.parse(d.pk1)], ri = d.players.indexOf(d.red), bi = 1 - ri;
+    S.mode = 'online'; Object.assign(S, fresh()); S.mode = 'online';
+    S.faction = { red: pk[ri].f, blue: pk[bi].f }; S.deck = { red: new Set(pk[ri].d), blue: new Set(pk[bi].d) };
+    const f = { status: 'play', state: snapState(), ver: 1, turnUid: d.red, deadline: Date.now() + LIMIT[d.mode], upd: Date.now() };
+    const r = await olPatch('bwgames', d._id, f, d._t);
+    await olApply(r);
+  } catch (e) { try { await olApply(await olGet('bwgames', d._id)); } catch (x) { } }
+}
+
+// ---- лобби
+async function olLoadLobby() {
+  const L = await olQuery('bwgames', 'players', 'ARRAY_CONTAINS', ONL.me);
+  ONL.games = L.filter(g => g.status !== 'cancel' && !(g.status === 'done' && Date.now() - g.upd > 2 * 864e5)).sort((a, b) => b.upd - a.upd).slice(0, 30);
+  // просроченные ходы засчитываем, чтобы пропуски и поражения не ждали, пока кто-то откроет игру
+  for (const g of ONL.games) if (g.status === 'play' && Date.now() > g.deadline + 2500) { S.mode = 'online'; ONL.me = olAcc().uid; try { const d = await olTimeoutQuiet(g); if (d) Object.assign(g, d); } catch (e) { } }
+}
+async function olTimeoutQuiet(g) {
+  const li = g.players.indexOf(g.turnUid), sk = [g.sk0 | 0, g.sk1 | 0]; sk[li]++;
+  const f = { sk0: sk[0], sk1: sk[1], upd: Date.now(), ver: g.ver + 1 }, other = g.players[1 - li];
+  if (sk[li] >= SKIPMAX) Object.assign(f, { status: 'done', winner: other, why: 'skips' });
+  else { const keep = S.mode; S.mode = 'online'; loadState(g.state); endTurn(true); Object.assign(f, { state: snapState(), turnUid: other, deadline: Date.now() + LIMIT[g.mode] }); if (S.winner) Object.assign(f, { status: 'done', winner: S.winner === g.red ? g.red : other, why: 'base' }); S.mode = keep; }
+  return olPatch('bwgames', g._id, f, g._t);
+}
+function olView(v) { ONL.view = v; $('#menu').hidden = true; $('#home').hidden = true; $('#onl').hidden = false; document.querySelector('main').inert = true; renderOnline(); }
+async function olLobbyShow() {
+  olStop(); BOT.gen++; S.mode = 'online';
+  ONL.view = 'lobby'; $('#menu').hidden = true; $('#home').hidden = true; $('#note').hidden = true; $('#onl').hidden = false; document.querySelector('main').inert = true;
+  document.documentElement.style.setProperty('--team', 'var(--blue)');
+  renderOnline();
+  const a = olAcc(); if (!a) return;
+  ONL.me = a.uid;
+  const load = async () => { try { await olLoadLobby(); ONL.msg = ONL.view === 'lobby' ? ONL.msg : ONL.msg; if (ONL.view === 'lobby') renderOnline(); } catch (e) { ONL.msg = olErr(e); if (ONL.view === 'lobby') renderOnline(); } };
+  await load();
+  ONL.t.lob = setInterval(() => { if (ONL.view === 'lobby' && !document.hidden) load(); }, 8000);
+}
+function showOnline() { const a = olAcc(); if (a) ONL.me = a.uid; ONL.msg = ''; olLobbyShow(); }
+const gameLine = g => {
+  const me = ONL.me, i = g.players.indexOf(me), opp = esc(g['nk' + (1 - i)] || 'Соперник'), mode = g.mode === 'live' ? '⚡ живая' : '24 часа';
+  if (g.status === 'invite') return g.host === me
+    ? `<div class="orow"><span class="ot"><b>${opp}</b><small>приглашение отправлено · ${mode}</small></span><button data-act="cancel" data-g="${g._id}">Отменить</button></div>`
+    : `<div class="orow me"><span class="ot"><b>${opp}</b><small>зовёт вас в игру · ${mode}</small></span><button class="go" data-act="accept" data-g="${g._id}">Принять</button><button data-act="cancel" data-g="${g._id}">Нет</button></div>`;
+  if (g.status === 'pick') return `<div class="orow"><span class="ot"><b>${opp}</b><small>выбор колод · ${mode}</small></span><button class="go" data-act="open" data-g="${g._id}">Открыть</button></div>`;
+  if (g.status === 'done') { const w = g.winner === me; return `<div class="orow"><span class="ot"><b>${opp}</b><small>${w ? 'победа' : 'поражение'} · ${mode}</small></span><button data-act="open" data-g="${g._id}">Открыть</button><button data-act="cancel" data-g="${g._id}">✕</button></div>`; }
+  const mine = g.turnUid === me;
+  return `<div class="orow${mine ? ' me' : ''}"><span class="ot"><b>${opp}</b><small>${mine ? 'ваш ход' : 'ход соперника'} · ${mode} · осталось ${fmtT(g.deadline - Date.now())}</small></span><button class="${mine ? 'go' : ''}" data-act="open" data-g="${g._id}">${mine ? 'Ходить' : 'Открыть'}</button></div>`;
+};
+function renderOnline() {
+  const b = $('#onlBody'), v = ONL.view;
+  if (!olAcc()) { b.innerHTML = `<h2>Онлайн</h2><p class="meta">Чтобы играть онлайн, войдите в аккаунт в лаунчере и откройте игру оттуда.</p><button class="reset" type="button" data-act="home">← Назад</button>`; return; }
+  if (v === 'search') { b.innerHTML = `<h2>Случайный соперник</h2><div class="spin"></div><p class="meta">Ищем игрока на режим «${MODE_NAME[ONL.mode]}»…<br>Можно закрыть игру: ищем, пока она открыта.</p><button class="reset" type="button" data-act="lobby">Отменить поиск</button>`; return; }
+  if (v === 'pickwait') { b.innerHTML = `<h2>Колода выбрана</h2><div class="spin"></div><p class="meta">Ждём, пока ${esc(ONL.oppNick || 'соперник')} выберет свою. Игра начнётся сама.</p><button class="reset" type="button" data-act="lobby">В лобби</button>`; return; }
+  if (v === 'friends') {
+    b.innerHTML = `<h2>Пригласить друга</h2><p class="meta">Режим: ${MODE_NAME[ONL.mode]}</p>` + (ONL.friends === null ? '<p class="meta">Загрузка…</p>' : !ONL.friends.length ? '<p class="meta">Друзей пока нет. Добавьте их в лаунчере (аккаунт → «Друзья»).</p>' : ONL.friends.map(f => `<div class="orow"><span class="ot"><b>${esc(f.nick)}</b></span><button class="go" data-act="invite" data-u="${f.uid}" data-n="${esc(f.nick)}">Позвать</button></div>`).join('')) + (ONL.msg ? `<p class="meta">${esc(ONL.msg)}</p>` : '') + `<button class="reset" type="button" data-act="lobby">← Назад</button>`;
+    return;
+  }
+  const L = ONL.games;
+  b.innerHTML = `<h2>Онлайн</h2><div class="tabs"><button type="button" data-act="mode" data-m="live" aria-selected="${ONL.mode === 'live'}">⚡ Живая · 1 мин</button><button type="button" data-act="mode" data-m="daily" aria-selected="${ONL.mode === 'daily'}">24 часа</button></div>
+    <p class="meta">Пропуск хода (не успели) — предупреждение, три пропуска — поражение.</p>
+    <button class="end" type="button" data-act="queue">Случайный соперник</button><button class="end" type="button" data-act="friends">Пригласить друга</button>`
+    + (ONL.msg ? `<p class="meta" style="color:#ff9a9a">${esc(ONL.msg)}</p>` : '') + `<h2>Мои игры</h2>` + (L === null ? '<p class="meta">Загрузка…</p>' : L.length ? L.map(gameLine).join('') : '<p class="meta">Пока нет игр.</p>') + `<button class="reset" type="button" data-act="home">← Назад</button>`;
+}
+// ---- случайный соперник: очередь bwq/{uid}; больший uid забирает меньшего, поэтому двое не займут друг друга одновременно
+async function olQueueStart() {
+  ONL.view = 'search'; renderOnline(); const a = olAcc(); ONL.me = a.uid; const mode = ONL.mode, nick = a.nick || a.login || 'Игрок';
+  try {
+    try { await olDel('bwq', ONL.me); } catch (e) { }
+    await olCreate('bwq', ONL.me, { uid: ONL.me, nick, mode, ts: Date.now(), gid: '' });
+    ONL.q = { mode, nick, last: 0 };
+    const tick = async () => {
+      if (!ONL.q || ONL.view !== 'search') return;
+      try {
+        const mine = await olGet('bwq', ONL.me);
+        if (mine.gid) { try { const g = await olGet('bwgames', mine.gid); await olDel('bwq', ONL.me); ONL.q = null; return olOpen(g._id); } catch (e) { if (e.code !== 'NOT_FOUND') throw e; } }
+        if (Date.now() - ONL.q.last > 12000) { ONL.q.last = Date.now(); await olPatch('bwq', ONL.me, { ts: Date.now() }); }
+        const L = (await olQuery('bwq', 'mode', 'EQUAL', mode)).filter(x => x.uid !== ONL.me && !x.gid && Date.now() - x.ts < 40000 && ONL.me > x.uid).sort((x, y) => x.ts - y.ts);
+        for (const o of L) {
+          const gid = olRand();
+          try { await olPatch('bwq', o.uid, { gid }, o._t); } catch (e) { if (e.code === 'CONFLICT') continue; throw e; }
+          const redMe = Math.random() < .5, now = Date.now();
+          await olCreate('bwgames', gid, { players: [o.uid, ONL.me], nk0: o.nick, nk1: nick, host: ONL.me, red: redMe ? ONL.me : o.uid, mode, status: 'pick', state: '', ver: 0, turnUid: '', deadline: 0, sk0: 0, sk1: 0, pk0: '', pk1: '', winner: '', why: '', created: now, upd: now, pdl: now + (mode === 'live' ? 120000 : 864e5) });
+          await olDel('bwq', ONL.me); ONL.q = null; return olOpen(gid);
+        }
+      } catch (e) { ONL.msg = olErr(e); }
+    };
+    ONL.t.q = setInterval(tick, 2500); tick();
+  } catch (e) { ONL.msg = olErr(e); ONL.view = 'lobby'; renderOnline(); }
+}
+function olQueueLeave() { if (!ONL.q) return; ONL.q = null; clearInterval(ONL.t.q); olDel('bwq', ONL.me); }
+// ---- друг
+async function olFriends() {
+  ONL.view = 'friends'; ONL.friends = null; ONL.msg = ''; renderOnline();
+  try {
+    const L = await olQuery('friends', 'u', 'ARRAY_CONTAINS', ONL.me);
+    const F = L.map(d => { const o = d.a === ONL.me ? 'b' : 'a'; return { uid: d[o], nick: d[o + 'n'] || 'Друг' }; });
+    if (F.length) { try { const N = await olQuery('nicks', 'uid', 'IN', F.map(f => f.uid).slice(0, 30)); for (const n of N) { const f = F.find(x => x.uid === n.uid); if (f && n.nick) f.nick = n.nick; } } catch (e) { } }
+    ONL.friends = F.sort((x, y) => x.nick.localeCompare(y.nick));
+  } catch (e) { ONL.friends = []; ONL.msg = olErr(e); }
+  if (ONL.view === 'friends') renderOnline();
+}
+async function olInvite(uid, nick) {
+  const a = olAcc(), now = Date.now(), gid = olRand(), mode = ONL.mode;
+  try {
+    await olCreate('bwgames', gid, { players: [ONL.me, uid], nk0: a.nick || a.login, nk1: nick, host: ONL.me, red: Math.random() < .5 ? ONL.me : uid, mode, status: 'invite', state: '', ver: 0, turnUid: '', deadline: 0, sk0: 0, sk1: 0, pk0: '', pk1: '', winner: '', why: '', created: now, upd: now, pdl: 0 });
+    ONL.msg = 'Приглашение отправлено: ' + nick + '. Когда он откроет «Онлайн», увидит его в списке.'; ONL.view = 'lobby'; olLobbyShow();
+  } catch (e) { ONL.msg = olErr(e); renderOnline(); }
+}
+async function olAccept(gid) {
+  try { const d = await olGet('bwgames', gid), now = Date.now(); const r = await olPatch('bwgames', gid, { status: 'pick', pdl: now + (d.mode === 'live' ? 120000 : 864e5), upd: now }, d._t); olOpen(gid); } catch (e) { ONL.msg = olErr(e); renderOnline(); }
+}
+$('#onlBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
+  if (a === 'home') showHome('multi');
+  else if (a === 'lobby') { olQueueLeave(); ONL.msg = ''; olLobbyShow(); }
+  else if (a === 'mode') { ONL.mode = b.dataset.m; renderOnline(); }
+  else if (a === 'queue') olQueueStart();
+  else if (a === 'friends') olFriends();
+  else if (a === 'invite') olInvite(b.dataset.u, b.dataset.n);
+  else if (a === 'open') olOpen(b.dataset.g);
+  else if (a === 'accept') olAccept(b.dataset.g);
+  else if (a === 'cancel') { await olDel('bwgames', b.dataset.g); try { await olLoadLobby(); } catch (x) { } renderOnline(); }
+});
+showHome('main');
+</script>
+</body>
+</html>
