@@ -10,10 +10,15 @@
 <style>
 *{box-sizing:border-box;margin:0}
 body{background:radial-gradient(1200px 600px at 50% -10%,#2a2217,#12100d 60%);color:#eadfc8;font:16px/1.4 system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px 40px}
-header{max-width:900px;margin:0 auto;padding:28px 0 18px;display:flex;align-items:center;gap:12px}
-header img{width:40px;height:40px}
-h1{font-size:22px;letter-spacing:.5px}
-header small{margin-left:auto;opacity:.5;font-size:12px}
+header{max-width:900px;margin:0 auto;padding:22px 0 14px;display:flex;align-items:center;gap:12px}
+header>img{width:40px;height:40px}
+h1{font-size:20px;letter-spacing:.5px;white-space:nowrap}
+.me{margin-left:auto;display:flex;align-items:center;gap:10px;background:#1b1712;border:1px solid #3a3022;border-radius:99px;padding:5px 14px 5px 5px;cursor:pointer;max-width:52%;min-width:0}
+.me b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me small{display:block;font-size:11px;opacity:.6}
+.me.out{padding:10px 18px;background:#c9a24a;color:#1a1409;font-weight:700;border:0}
+.av{width:38px;height:38px;border-radius:50%;background:#2d2619 center/cover;display:flex;align-items:center;justify-content:center;font-weight:700;color:#c9a24a;flex:none;overflow:hidden}
+.av.big{width:96px;height:96px;font-size:36px}
 main{max-width:900px;margin:0 auto;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .card{background:#1b1712;border:1px solid #3a3022;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
 .card:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
@@ -23,44 +28,109 @@ main{max-width:900px;margin:0 auto;display:grid;gap:16px;grid-template-columns:r
 .badge{align-self:flex-start;font-size:12px;padding:3px 9px;border-radius:99px;background:#2d2619;border:1px solid #4a3d28}
 .badge.new{background:#3a2a0c;border-color:var(--c);color:#ffd88a}
 ul{padding-left:18px;font-size:13px;opacity:.75}
-button,.play{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 16px;background:var(--c);color:#1a1409;font-weight:700;text-align:center;text-decoration:none}
-.row{display:flex;gap:8px;margin-top:auto}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 16px;background:#c9a24a;color:#1a1409;font-weight:700}
+.row{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
 .row>*{flex:1}
-.ghost{background:#2d2619;color:#eadfc8;font-weight:500}
+.card .row button{background:var(--c)}
+.ghost{background:#2d2619!important;color:#eadfc8!important;font-weight:500!important}
+.red{background:#5a2020!important;color:#ffd0d0!important}
 .msg{max-width:900px;margin:0 auto 14px;font-size:13px;opacity:.7}
+#ov{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:9}
+#ov.on{display:flex}
+.sheet{background:#1b1712;border:1px solid #3a3022;border-radius:18px 18px 0 0;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:20px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+@media(min-width:600px){#ov{align-items:center}.sheet{border-radius:18px}}
+.sheet h3{font-size:19px}
+label{font-size:12px;opacity:.7;margin-top:4px}
+input{font:inherit;background:#12100d;border:1px solid #3a3022;border-radius:10px;padding:12px;color:#eadfc8;width:100%}
+.err{color:#ff9a8a;font-size:13px;min-height:18px}
+.ok{color:#9ad48a}.wt{color:#ffd88a}
+.tabs{display:flex;gap:6px}.tabs button{flex:1;background:#2d2619;color:#eadfc8;font-weight:500}.tabs button.on{background:#c9a24a;color:#1a1409;font-weight:700}
+.top{display:flex;align-items:center;gap:14px}
+.prow{display:flex;gap:8px;align-items:center;border-top:1px solid #2d2619;padding:10px 0}
+.prow span{flex:1;font-size:14px}.prow small{opacity:.6}
+.prow button{padding:8px 10px;font-size:13px}
+.x{position:absolute;right:14px;top:10px;background:none;color:#eadfc8;font-size:22px;padding:4px 10px}
 </style>
 </head>
 <body>
-<header><img src="icon.svg" alt=""><h1>LAT Launcher</h1><small id="ver"></small></header>
+<header><img src="icon.svg" alt=""><h1>LAT Launcher</h1><div class="me out" id="me" onclick="openAcc()">Войти</div></header>
 <div class="msg" id="msg">Загрузка списка игр…</div>
 <main id="list"></main>
+<div id="ov" onclick="if(event.target===this)closeAcc()"><div class="sheet" id="sh"></div></div>
+<input type="file" id="file" accept="image/*" hidden>
 <script>
+/* ===== Firebase (REST, как в игре) ===== */
+const FB={key:'AIzaSyAZOIKTInBnwQ_S1Cq80Nz2yeiACcIRwpE',pid:'medieval-1753f'};
+const FB_DOC='https://firestore.googleapis.com/v1/projects/'+FB.pid+'/databases/(default)/documents';
+const ACC_KEY='medieval-acc';   // тот же ключ, что читает игра — вход общий
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fsV(v){if(v===null||v===undefined)return{nullValue:null};if(typeof v==='boolean')return{booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return{stringValue:v};if(Array.isArray(v))return{arrayValue:v.length?{values:v.map(fsV)}:{}};const f={};for(const k in v)f[k]=fsV(v[k]);return{mapValue:{fields:f}}}
+function fsP(v){if(!v)return null;if('nullValue' in v)return null;if('booleanValue' in v)return v.booleanValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;if('stringValue' in v)return v.stringValue;if('timestampValue' in v)return v.timestampValue;if('arrayValue' in v)return(v.arrayValue.values||[]).map(fsP);if('mapValue' in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=fsP(f[k]);return o}return null}
+function fsDoc(d){const o={},f=d.fields||{};for(const k in f)o[k]=fsP(f[k]);o._id=d.name.split('/').pop();return o}
+function fsBody(o){const f={};for(const k in o)if(k[0]!=='_')f[k]=fsV(o[k]);return{fields:f}}
+class FbErr extends Error{constructor(c,m){super(m);this.code=c}}
+async function fbFetch(url,opt){let r;try{r=await fetch(url,opt)}catch(e){throw new FbErr('NET','')}let j=null;try{j=await r.json()}catch(e){}if(r.ok)return j||{};const er=j&&j.error||{},st=er.status||'',m=er.message||'';
+ if(r.status===429||st==='RESOURCE_EXHAUSTED')throw new FbErr('QUOTA',m);if(st==='PERMISSION_DENIED'||r.status===403)throw new FbErr('PERMISSION_DENIED',m);if(r.status===401||st==='UNAUTHENTICATED')throw new FbErr('AUTH',m);if(st==='NOT_FOUND'||r.status===404)throw new FbErr('NOT_FOUND',m);throw new FbErr(m.split(' ')[0]||st||('HTTP'+r.status),m)}
+function errText(e){const c=e&&e.code||'';if(c==='QUOTA')return'Сервер на сегодня исчерпал лимит. Попробуйте завтра.';if(c==='NET')return'Нет связи с сервером. Проверьте интернет.';if(c==='EMAIL_EXISTS')return'Такой логин уже занят.';if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(c))return'Неверный логин или пароль.';if(/WEAK_PASSWORD/.test(c))return'Пароль должен быть не короче 6 символов.';if(/TOO_MANY_ATTEMPTS/.test(c))return'Слишком много попыток. Подождите немного.';if(c==='PERMISSION_DENIED')return'Нет прав на это действие.';if(c==='AUTH')return'Сессия закончилась. Войдите заново.';return'Ошибка: '+c}
+
+/* ===== Сессия ===== */
+let ACT=null;try{ACT=JSON.parse(localStorage.getItem(ACC_KEY)||'null')}catch(e){}
+const save=()=>{try{ACT?localStorage.setItem(ACC_KEY,JSON.stringify(ACT)):localStorage.removeItem(ACC_KEY)}catch(e){}};
+const accEmail=l=>l.toLowerCase()+'@medieval.game';
+async function auth(kind,login,pass){const j=await fbFetch('https://identitytoolkit.googleapis.com/v1/accounts:'+kind+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:accEmail(login),password:pass,returnSecureToken:true})});return{uid:j.localId,it:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000}}
+async function tok(){if(!ACT)throw new FbErr('AUTH','');if(ACT.it&&ACT.exp-60000>Date.now())return ACT.it;const j=await fbFetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ACT.rt)});ACT.it=j.id_token;ACT.rt=j.refresh_token||ACT.rt;ACT.exp=Date.now()+(+j.expires_in||3600)*1000;save();return ACT.it}
+async function fsReq(path,opt={}){return fbFetch(FB_DOC+path,Object.assign({},opt,{headers:{'Content-Type':'application/json',Authorization:'Bearer '+await tok()}}))}
+async function loadProfile(){const p=fsDoc(await fsReq('/users/'+ACT.uid));ACT.nick=p.nick;ACT.verified=!!p.verified;ACT.admin=!!p.admin;ACT.stats=p.stats||{};ACT.banUntil=+p.banUntil||0;ACT.banReason=p.banReason||'';ACT.avatar=p.avatar||'';save();return p}
+async function register(login,pass,nick){const a=await auth('signUp',login,pass);ACT={uid:a.uid,login,nick,it:a.it,rt:a.rt,exp:a.exp,verified:false,admin:false};save();
+ await fsReq('/users/'+a.uid,{method:'PATCH',body:JSON.stringify(fsBody({login,nick,verified:false,admin:false,created:Date.now(),stats:{games:0,wins:0,losses:0}}))})}
+async function login(l,p){const a=await auth('signInWithPassword',l,p);ACT={uid:a.uid,login:l,it:a.it,rt:a.rt,exp:a.exp};save();
+ try{await loadProfile()}catch(e){if(e.code==='NOT_FOUND'){ACT.nick=l;ACT.verified=false;ACT.admin=false;ACT.rejected=1;save()}else throw e}}
+const logout=()=>{ACT=null;save();paintMe();closeAcc()};
+const banLeft=u=>{const t=+(u&&u.banUntil)||0;return t>Date.now()?t:0};
+
+/* ===== Шапка и аватар ===== */
+const avHtml=(a,cls='')=>'<div class="av '+cls+'"'+(a&&a.avatar?' style="background-image:url('+esc(a.avatar)+')"':'')+'>'+(a&&a.avatar?'':esc(((a&&(a.nick||a.login))||'?')[0].toUpperCase()))+'</div>';
+function status(a){return banLeft(a)?'забанен':a.rejected?'заявка отклонена':a.admin?'админ':a.verified?'проверен':'ждёт проверки'}
+function paintMe(){const m=$('me');if(!ACT){m.className='me out';m.textContent='Войти';return}m.className='me';m.innerHTML=avHtml(ACT)+'<div><b>'+esc(ACT.nick||ACT.login)+'</b><small>'+status(ACT)+'</small></div>'}
+async function refresh(){if(!ACT)return;try{await loadProfile();paintMe()}catch(e){if(e.code==='AUTH'){ACT=null;save()}paintMe()}}
+
+/* ===== Окно аккаунта ===== */
+let AM='in',AT='me',PEND=null;
+function openAcc(){AM='in';AT='me';$('ov').classList.add('on');drawAcc();if(ACT)refresh().then(drawAcc)}
+function closeAcc(){$('ov').classList.remove('on')}
+function drawAcc(){const sh=$('sh');
+ if(!ACT){const up=AM==='up';sh.innerHTML='<button class="x" onclick="closeAcc()">×</button><h3>'+(up?'Создать аккаунт':'Вход')+'</h3><label>Логин (латиница, цифры, _ — от 3 до 16)</label><input id="l" maxlength="16" autocomplete="username" autocapitalize="off">'+(up?'<label>Ник в игре</label><input id="n" maxlength="20">':'')+'<label>Пароль (от 6 символов)</label><input id="p" type="password" maxlength="64" autocomplete="'+(up?'new-password':'current-password')+'"><div class="err" id="e"></div><button id="go" onclick="submit()">'+(up?'Создать':'Войти')+'</button><button class="ghost" onclick="AM=\''+(up?'in':'up')+'\';drawAcc()">'+(up?'У меня есть аккаунт':'Создать аккаунт')+'</button>'+(up?'<p class="meta">После создания аккаунт проверяет админ. Пока он не проверен, сборки в игре можно смотреть, но не создавать.</p>':'')+'<p class="meta">Один аккаунт — для Medieval и других игр платформы.</p>';return}
+ let h='<button class="x" onclick="closeAcc()">×</button><div class="top"><div onclick="$(\'file\').click()" style="cursor:pointer">'+avHtml(ACT,'big')+'</div><div><h3>'+esc(ACT.nick||ACT.login)+'</h3><div class="meta">логин: '+esc(ACT.login)+'</div><div class="'+(ACT.verified||ACT.admin?'ok':'wt')+'" style="font-size:13px">'+status(ACT)+'</div></div></div>';
+ if(ACT.admin)h+='<div class="tabs"><button class="'+(AT==='me'?'on':'')+'" onclick="AT=\'me\';drawAcc()">Профиль</button><button class="'+(AT==='req'?'on':'')+'" onclick="AT=\'req\';loadPend()">Заявки'+(PEND&&PEND.length?' ('+PEND.length+')':'')+'</button></div>';
+ if(AT==='req'&&ACT.admin){h+='<div id="pl">'+(PEND===null?'Загрузка…':!PEND.length?'<p class="meta">Заявок нет.</p>':PEND.map(p=>'<div class="prow"><span><b>'+esc(p.nick||p.login)+'</b><br><small>логин '+esc(p.login||'?')+' · '+(p.created?new Date(p.created).toLocaleString('ru-RU'):'?')+'</small></span><button onclick="verify(\''+p._id+'\',1)">Принять</button><button class="red" onclick="verify(\''+p._id+'\',0)">Отклонить</button></div>').join(''))+'</div><div class="err" id="e"></div>'}
+ else{const s=ACT.stats||{};h+='<p style="font-size:14px;opacity:.85">Игр '+(s.games|0)+' · побед '+(s.wins|0)+' · поражений '+(s.losses|0)+'</p><div class="err" id="e"></div><button class="ghost" onclick="$(\'file\').click()">'+(ACT.avatar?'Сменить иконку':'Загрузить иконку')+'</button>'+(ACT.avatar?'<button class="ghost" onclick="setAvatar(\'\')">Убрать иконку</button>':'')+'<button class="ghost" onclick="refresh().then(drawAcc)">Обновить статус</button><button class="red" onclick="logout()">Выйти</button>'}
+ sh.innerHTML=h}
+async function submit(){const l=($('l').value||'').trim(),p=$('p').value||'',n=$('n')?($('n').value||'').trim().replace(/[<>]/g,'').slice(0,20):'',e=$('e'),b=$('go');
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(l)){e.textContent='Логин: 3–16 символов, латиница, цифры и _.';return}if(p.length<6){e.textContent='Пароль не короче 6 символов.';return}
+ b.disabled=true;e.textContent='Подождите…';try{if(AM==='up')await register(l,p,n||l);else await login(l,p);paintMe();drawAcc()}catch(x){e.textContent=errText(x);b.disabled=false}}
+async function loadPend(){AT='req';PEND=null;drawAcc();try{const r=await fsReq(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'users'}],where:{fieldFilter:{field:{fieldPath:'verified'},op:'EQUAL',value:{booleanValue:false}}},limit:200}})});PEND=(r||[]).filter(x=>x.document).map(x=>fsDoc(x.document));drawAcc()}catch(x){PEND=[];drawAcc();$('e').textContent=errText(x)}}
+async function verify(uid,ok){try{if(ok)await fsReq('/users/'+uid+'?updateMask.fieldPaths=verified',{method:'PATCH',body:JSON.stringify(fsBody({verified:true}))});else await fsReq('/users/'+uid,{method:'DELETE'});PEND=(PEND||[]).filter(p=>p._id!==uid);drawAcc()}catch(x){$('e').textContent=errText(x)}}
+
+/* ===== Иконка аккаунта ===== */
+async function setAvatar(url){const e=$('e');try{await fsReq('/users/'+ACT.uid+'?updateMask.fieldPaths=avatar',{method:'PATCH',body:JSON.stringify(fsBody({avatar:url}))});ACT.avatar=url;save();paintMe();drawAcc()}catch(x){if(e)e.textContent=errText(x)}}
+$('file').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f||!ACT)return;
+ const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const S=128,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(u);setAvatar(c.toDataURL('image/jpeg',.82))};
+ img.onerror=()=>{const e=$('e');if(e)e.textContent='Не удалось прочитать картинку.'};img.src=u};
+
+/* ===== Игры ===== */
 const KEY='lat.played';
 const seen=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return{}}};
-const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function load(){
-  const msg=document.getElementById('msg');
-  try{
-    const r=await fetch('games.json?t='+Date.now(),{cache:'no-store'});
-    const d=await r.json();
-    document.getElementById('ver').textContent='v'+d.platform.version;
-    msg.textContent='Игры всегда открываются в последней версии.';
-    const s=seen(), list=document.getElementById('list');
-    list.innerHTML=d.games.map(g=>{
-      const last=s[g.id], isNew=last&&last<g.version, first=!last;
-      const b=first?'<span class="badge">Новая для вас</span>':isNew?'<span class="badge new">Обновлено: v'+last+' → v'+g.version+'</span>':'<span class="badge">v'+g.version+' · актуальная</span>';
-      return '<div class="card" style="--c:'+esc(g.color)+'"><h2>'+esc(g.title)+'</h2><div class="tag">'+esc(g.tagline)+'</div>'+b+
-        (isNew?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+
-        '<div class="meta">Автор: '+esc(g.author)+' · обновлено '+esc(g.updated)+'</div>'+
-        '<div class="row"><button data-id="'+esc(g.id)+'" data-v="'+g.version+'" data-p="'+esc(g.path)+'">Играть</button></div></div>';
-    }).join('');
-    list.onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;
-      const o=seen();o[b.dataset.id]=+b.dataset.v;save(o);
-      location.href=b.dataset.p+'?v='+b.dataset.v;};
-  }catch(e){msg.textContent='Не удалось загрузить список игр. Проверьте интернет.'}
-}
-load();
+async function load(){const msg=$('msg');
+ try{const d=await(await fetch('games.json?t='+Date.now(),{cache:'no-store'})).json();
+  msg.textContent='Игры всегда открываются в последней версии. Платформа v'+d.platform.version+'.';
+  const s=seen(),list=$('list');
+  list.innerHTML=d.games.map(g=>{const last=s[g.id],isNew=last&&last<g.version,first=!last;
+   const b=first?'<span class="badge">Новая для вас</span>':isNew?'<span class="badge new">Обновлено: v'+last+' → v'+g.version+'</span>':'<span class="badge">v'+g.version+' · актуальная</span>';
+   return'<div class="card" style="--c:'+esc(g.color)+'"><h2>'+esc(g.title)+'</h2><div class="tag">'+esc(g.tagline)+'</div>'+b+(isNew?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'<div class="meta">Автор: '+esc(g.author)+' · обновлено '+esc(g.updated)+'</div><div class="row"><button data-id="'+esc(g.id)+'" data-v="'+g.version+'" data-p="'+esc(g.path)+'">Играть</button></div></div>'}).join('');
+  list.onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;const o=seen();o[b.dataset.id]=+b.dataset.v;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}location.href=b.dataset.p+'?v='+b.dataset.v}}
+ catch(e){msg.textContent='Не удалось загрузить список игр. Проверьте интернет.'}}
+paintMe();refresh();load();
 </script>
 </body>
 </html>
