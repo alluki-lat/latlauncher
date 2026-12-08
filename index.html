@@ -18,6 +18,7 @@
 *{box-sizing:border-box;margin:0}
 body{background:radial-gradient(900px 500px at 85% -10%,#3a2a8a55,transparent 60%),radial-gradient(800px 500px at 0% 0%,#1b5fa055,transparent 60%),var(--bg);background-attachment:fixed;color:var(--tx);font:16px/1.45 system-ui,-apple-system,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px 40px}
 header{max-width:900px;margin:0 auto;padding:22px 0 16px;display:flex;align-items:center;gap:12px}
+#fsb{display:none;margin-left:auto;width:40px;height:40px;padding:0;border-radius:50%;align-items:center;justify-content:center;background:#ffffff0d;border:1px solid var(--line);color:var(--tx);cursor:pointer}#fsb+#dl,#fsb+#inst,#fsb+.me{margin-left:8px}
 #dl{display:none;margin-left:auto;align-items:center;height:40px;padding:0 16px;border-radius:99px;background:#ffffff0d;border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:14px;white-space:nowrap}#dl+#inst{margin-left:8px}
 #inst{display:none;margin-left:auto;width:40px;height:40px;padding:0;border-radius:50%;align-items:center;justify-content:center;background:#ffffff0d;border:1px solid var(--line);color:var(--tx);cursor:pointer}#inst+.me{margin-left:0}#dl+.me{margin-left:8px}
 header>img{width:42px;height:42px;filter:drop-shadow(0 0 10px #5ad1ff66)}
@@ -73,7 +74,7 @@ input:focus{outline:0;border-color:var(--a1);box-shadow:0 0 0 3px #5ad1ff22}
 </style>
 </head>
 <body>
-<header><img src="icon.svg" alt=""><h1>LAT Launcher</h1><a id="dl" href="https://github.com/alluki-lat/latlauncher/releases/latest" target="_blank" rel="noopener" title="Скачать программу для Windows">Скачать для ПК</a><button id="inst" onclick="install()" title="Установить как приложение" aria-label="Установить как приложение"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="me out" id="me" onclick="openAcc()">Войти</div></header>
+<header><img src="icon.svg" alt=""><h1>LAT Launcher</h1><button id="fsb" onclick="appFs()" title="Полный экран (F11)" aria-label="Полный экран"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a id="dl" href="https://github.com/alluki-lat/latlauncher/releases/latest" target="_blank" rel="noopener" title="Скачать программу для Windows">Скачать для ПК</a><button id="inst" onclick="install()" title="Установить как приложение" aria-label="Установить как приложение"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="me out" id="me" onclick="openAcc()">Войти</div></header>
 <div class="msg" id="ban"></div>
 <div class="msg" id="msg">Загрузка списка игр…</div>
 <main id="list"></main>
@@ -220,12 +221,14 @@ async function stuUpload(){const e=$('e'),b=$('sf-go'),g=STU.g;let id,title,tag;
 /* ===== Программа для ПК (Tauri) ===== */
 try{if(/[?&]app=1/.test(location.search))localStorage.setItem('lat.app','1')}catch(e){}
 const IN_APP=(()=>{try{return localStorage.getItem('lat.app')==='1'&&!!window.__TAURI_INTERNALS__}catch(e){return false}})();
+function appFs(){location.href=location.origin+location.pathname+'?togglefs=1'}
+addEventListener('keydown',e=>{if(IN_APP&&e.key==='F11'){e.preventDefault();appFs()}});
 /* ===== Установка как приложение ===== */
 let DEF=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;paintInst()});
 addEventListener('appinstalled',()=>{DEF=null;paintInst()});
-function paintInst(){const b=$('inst');if(!b)return;b.style.display=(standalone()||IN_APP)?'none':'inline-flex';const d=$('dl');if(d)d.style.display=(IN_APP||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))?'none':'inline-flex'}
+function paintInst(){const b=$('inst');if(!b)return;b.style.display=(standalone()||IN_APP)?'none':'inline-flex';const f=$('fsb');if(f)f.style.display=IN_APP?'inline-flex':'none';const d=$('dl');if(d)d.style.display=(IN_APP||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))?'none':'inline-flex'}
 async function install(){if(DEF){DEF.prompt();try{await DEF.userChoice}catch(e){}DEF=null;paintInst();return}
  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
  $('msg').textContent=ios?'На iPhone: кнопка «Поделиться» → «На экран Домой».':'В меню браузера (⋮) выберите «Установить приложение» или «Добавить на главный экран».'}

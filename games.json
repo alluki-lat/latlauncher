@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 24
+    "version": 25
   },
   "games": [
     {
@@ -10,11 +10,11 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 322,
+      "version": 323,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "В программе для ПК игра открывается в отдельном окне со своей иконкой"
+        "Полноэкранный режим в программе для ПК: кнопка ⛶ и F11"
       ],
       "icon": "games/medieval/icon.jpg"
     },
@@ -23,12 +23,12 @@
       "title": "Infinite Pyramid",
       "tagline": "Ты застрял в пирамиде Хеопса. Найди лестницу и поднимись выше.",
       "author": "null_zxc",
-      "version": 6,
+      "version": 7,
       "color": "#d9a441",
       "icon": "games/infinite-pyramid/icon.jpg",
       "path": "games/infinite-pyramid/index.html",
       "notes": [
-        "В программе для ПК игра открывается в отдельном окне со своей иконкой"
+        "Полноэкранный режим в программе для ПК: кнопка ⛶ и F11"
       ],
       "updated": "2026-12-08"
     }
