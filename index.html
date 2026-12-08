@@ -54,6 +54,7 @@ input{font:inherit;background:#12100d;border:1px solid #3a3022;border-radius:10p
 </head>
 <body>
 <header><img src="icon.svg" alt=""><h1>LAT Launcher</h1><div class="me out" id="me" onclick="openAcc()">Войти</div></header>
+<div class="msg" id="ban" style="display:none;color:#ff9a8a;opacity:1;background:#2a1212;border:1px solid #5a2020;border-radius:10px;padding:10px 12px"></div>
 <div class="msg" id="msg">Загрузка списка игр…</div>
 <main id="list"></main>
 <div id="ov" onclick="if(event.target===this)closeAcc()"><div class="sheet" id="sh"></div></div>
@@ -81,18 +82,20 @@ const accEmail=l=>l.toLowerCase()+'@medieval.game';
 async function auth(kind,login,pass){const j=await fbFetch('https://identitytoolkit.googleapis.com/v1/accounts:'+kind+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:accEmail(login),password:pass,returnSecureToken:true})});return{uid:j.localId,it:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000}}
 async function tok(){if(!ACT)throw new FbErr('AUTH','');if(ACT.it&&ACT.exp-60000>Date.now())return ACT.it;const j=await fbFetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ACT.rt)});ACT.it=j.id_token;ACT.rt=j.refresh_token||ACT.rt;ACT.exp=Date.now()+(+j.expires_in||3600)*1000;save();return ACT.it}
 async function fsReq(path,opt={}){return fbFetch(FB_DOC+path,Object.assign({},opt,{headers:{'Content-Type':'application/json',Authorization:'Bearer '+await tok()}}))}
-async function loadProfile(){const p=fsDoc(await fsReq('/users/'+ACT.uid));ACT.nick=p.nick;ACT.verified=!!p.verified;ACT.admin=!!p.admin;ACT.stats=p.stats||{};ACT.banUntil=+p.banUntil||0;ACT.banReason=p.banReason||'';ACT.avatar=p.avatar||'';save();return p}
+async function loadProfile(){const p=fsDoc(await fsReq('/users/'+ACT.uid));ACT.nick=p.nick;ACT.verified=!!p.verified;ACT.admin=!!p.admin;ACT.stats=p.stats||{};ACT.banUntil=+p.banUntil||0;ACT.banReason=p.banReason||'';ACT.lbanUntil=+p.lbanUntil||0;ACT.lbanReason=p.lbanReason||'';ACT.avatar=p.avatar||'';save();return p}
 async function register(login,pass,nick){const a=await auth('signUp',login,pass);ACT={uid:a.uid,login,nick,it:a.it,rt:a.rt,exp:a.exp,verified:false,admin:false};save();
  await fsReq('/users/'+a.uid,{method:'PATCH',body:JSON.stringify(fsBody({login,nick,verified:false,admin:false,created:Date.now(),stats:{games:0,wins:0,losses:0}}))})}
 async function login(l,p){const a=await auth('signInWithPassword',l,p);ACT={uid:a.uid,login:l,it:a.it,rt:a.rt,exp:a.exp};save();
  try{await loadProfile()}catch(e){if(e.code==='NOT_FOUND'){ACT.nick=l;ACT.verified=false;ACT.admin=false;ACT.rejected=1;save()}else throw e}}
 const logout=()=>{ACT=null;save();paintMe();closeAcc()};
 const banLeft=u=>{const t=+(u&&u.banUntil)||0;return t>Date.now()?t:0};
+const lbanLeft=u=>{const t=+(u&&u.lbanUntil)||0;return t>Date.now()?t:0};
 
 /* ===== Шапка и аватар ===== */
 const avHtml=(a,cls='')=>'<div class="av '+cls+'"'+(a&&a.avatar?' style="background-image:url('+esc(a.avatar)+')"':'')+'>'+(a&&a.avatar?'':esc(((a&&(a.nick||a.login))||'?')[0].toUpperCase()))+'</div>';
-function status(a){return banLeft(a)?'забанен':a.rejected?'заявка отклонена':a.admin?'админ':a.verified?'проверен':'ждёт проверки'}
-function paintMe(){const m=$('me');if(!ACT){m.className='me out';m.textContent='Войти';return}m.className='me';m.innerHTML=avHtml(ACT)+'<div><b>'+esc(ACT.nick||ACT.login)+'</b><small>'+status(ACT)+'</small></div>'}
+function status(a){return lbanLeft(a)?'забанен в лаунчере':a.rejected?'заявка отклонена':a.admin?'админ':a.verified?'проверен':'ждёт проверки'}
+function paintBan(){const b=$('ban'),t=ACT&&!ACT.admin?lbanLeft(ACT):0;if(!t){b.style.display='none';return}b.style.display='block';b.textContent='Аккаунт забанен в лаунчере '+banText(t)+(ACT.lbanReason?'. Причина: '+ACT.lbanReason:'')+'. Игры недоступны.'}
+function paintMe(){paintBan();const m=$('me');if(!ACT){m.className='me out';m.textContent='Войти';return}m.className='me';m.innerHTML=avHtml(ACT)+'<div><b>'+esc(ACT.nick||ACT.login)+'</b><small>'+status(ACT)+'</small></div>'}
 async function refresh(){if(!ACT)return;try{await loadProfile();paintMe()}catch(e){if(e.code==='AUTH'){ACT=null;save()}paintMe()}}
 
 /* ===== Окно аккаунта ===== */
@@ -115,14 +118,14 @@ async function loadPlayers(){AT='plr';PLR=null;PLB=null;drawAcc();try{const r=aw
 const banText=t=>t>=BANF?'навсегда':'до '+new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 function playersView(){if(PLR===null)return'Загрузка…';const f=PLF.toLowerCase();const L=PLR.filter(u=>!f||(u.login||'').toLowerCase().includes(f)||(u.nick||'').toLowerCase().includes(f));
  const D=[['1 час',36e5],['1 день',864e5],['3 дня',2592e5],['7 дней',6048e5],['30 дней',2592e6],['Навсегда',BANF]];
- return'<input id="pf" placeholder="Поиск по нику или логину" value="'+esc(PLF)+'" oninput="PLF=this.value;drawAcc();const i=$(\'pf\');i.focus();i.setSelectionRange(i.value.length,i.value.length)"><p class="meta">Всего аккаунтов: '+PLR.length+'</p>'+
- (L.length?L.map(u=>{const bl=banLeft(u),me=ACT&&u._id===ACT.uid;let h='<div class="prow">'+avHtml(u)+'<span><b>'+esc(u.nick||u.login)+'</b> · '+esc(u.login||'?')+'<br><small>'+(u.admin?'<i class="ok">админ</i>':u.verified?'проверен':'<i class="wt">ждёт проверки</i>')+(bl?' · бан '+banText(bl)+(u.banReason?' — '+esc(u.banReason):''):'')+'</small></span>';
+ return'<input id="pf" placeholder="Поиск по нику или логину" value="'+esc(PLF)+'" oninput="PLF=this.value;drawAcc();const i=$(\'pf\');i.focus();i.setSelectionRange(i.value.length,i.value.length)"><p class="meta">Всего аккаунтов: '+PLR.length+'. Бан здесь — на весь лаунчер; бан в игре даётся в самой игре.</p>'+
+ (L.length?L.map(u=>{const bl=lbanLeft(u),me=ACT&&u._id===ACT.uid;let h='<div class="prow">'+avHtml(u)+'<span><b>'+esc(u.nick||u.login)+'</b> · '+esc(u.login||'?')+'<br><small>'+(u.admin?'<i class="ok">админ</i>':u.verified?'проверен':'<i class="wt">ждёт проверки</i>')+(bl?' · бан лаунчера '+banText(bl)+(u.lbanReason?' — '+esc(u.lbanReason):''):'')+(banLeft(u)?' · бан в игре '+banText(banLeft(u)):'')+'</small></span>';
   if(!u.admin&&!me){h+=bl?'<button class="ghost" onclick="ban(\''+u._id+'\',0)">Разбан</button>':'<button class="red" onclick="PLB=PLB===\''+u._id+'\'?null:\''+u._id+'\';drawAcc()">Бан</button>';if(!u.verified)h+='<button onclick="verify(\''+u._id+'\',1)">Принять</button>'}
   h+='</div>';
   if(PLB===u._id)h+='<div style="padding:6px 0 10px"><input id="br" maxlength="120" placeholder="Причина (необязательно)"><div class="row" style="margin-top:8px">'+D.map(d=>'<button class="red" onclick="ban(\''+u._id+'\','+d[1]+')">'+d[0]+'</button>').join('')+'</div></div>';
   return h}).join(''):'<p class="meta">Никого не найдено.</p>')+'<div class="err" id="e"></div>'}
 async function ban(uid,ms){const u=(PLR||[]).find(x=>x._id===uid);if(!u)return;const rs=$('br')?($('br').value||'').trim().slice(0,120):'';const t=ms?(ms>=BANF?BANF:Date.now()+ms):0;
- try{await fsReq('/users/'+uid+'?updateMask.fieldPaths=banUntil&updateMask.fieldPaths=banReason',{method:'PATCH',body:JSON.stringify(fsBody({banUntil:t,banReason:ms?rs:''}))});u.banUntil=t;u.banReason=ms?rs:'';PLB=null;drawAcc()}catch(x){$('e').textContent=errText(x)}}
+ try{await fsReq('/users/'+uid+'?updateMask.fieldPaths=lbanUntil&updateMask.fieldPaths=lbanReason',{method:'PATCH',body:JSON.stringify(fsBody({lbanUntil:t,lbanReason:ms?rs:''}))});u.lbanUntil=t;u.lbanReason=ms?rs:'';PLB=null;drawAcc()}catch(x){$('e').textContent=errText(x)}}
 async function verify(uid,ok){try{if(ok)await fsReq('/users/'+uid+'?updateMask.fieldPaths=verified',{method:'PATCH',body:JSON.stringify(fsBody({verified:true}))});else await fsReq('/users/'+uid,{method:'DELETE'});PEND=(PEND||[]).filter(p=>p._id!==uid);if(PLR){if(ok){const q=PLR.find(x=>x._id===uid);if(q)q.verified=true}else PLR=PLR.filter(x=>x._id!==uid)}drawAcc()}catch(x){$('e').textContent=errText(x)}}
 
 /* ===== Иконка аккаунта ===== */
@@ -141,7 +144,7 @@ async function load(){const msg=$('msg');
   list.innerHTML=d.games.map(g=>{const last=s[g.id],isNew=last&&last<g.version,first=!last;
    const b=first?'<span class="badge">Новая для вас</span>':isNew?'<span class="badge new">Обновлено: v'+last+' → v'+g.version+'</span>':'<span class="badge">v'+g.version+' · актуальная</span>';
    return'<div class="card" style="--c:'+esc(g.color)+'"><h2>'+esc(g.title)+'</h2><div class="tag">'+esc(g.tagline)+'</div>'+b+(isNew?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'<div class="meta">Автор: '+esc(g.author)+' · обновлено '+esc(g.updated)+'</div><div class="row"><button data-id="'+esc(g.id)+'" data-v="'+g.version+'" data-p="'+esc(g.path)+'">Играть</button></div></div>'}).join('');
-  list.onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;const o=seen();o[b.dataset.id]=+b.dataset.v;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}location.href=b.dataset.p+'?v='+b.dataset.v}}
+  list.onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;if(ACT&&!ACT.admin&&lbanLeft(ACT)){paintBan();scrollTo(0,0);return}const o=seen();o[b.dataset.id]=+b.dataset.v;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}location.href=b.dataset.p+'?v='+b.dataset.v}}
  catch(e){msg.textContent='Не удалось загрузить список игр. Проверьте интернет.'}}
 paintMe();refresh();load();
 </script>
