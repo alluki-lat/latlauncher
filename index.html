@@ -57,7 +57,7 @@ input:focus{outline:0;border-color:var(--a1);box-shadow:0 0 0 3px #5ad1ff22}
 .prow span{flex:1;font-size:14px;min-width:0}.prow small{color:var(--mu)}
 .prow button{padding:8px 10px;font-size:13px}.prow .av{width:34px;height:34px;font-size:14px}
 .x{position:absolute;right:12px;top:10px;background:none!important;color:var(--tx);font-size:24px;padding:4px 10px}
-#gate{position:fixed;inset:0;z-index:99;background:radial-gradient(800px 500px at 50% 0%,#3a2a8a66,transparent 60%),#0b0d1f;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}#gate.on{display:flex}#gate img{width:64px;height:64px;filter:drop-shadow(0 0 14px #5ad1ff88)}#gate input{max-width:220px;text-align:center;font-size:28px;letter-spacing:10px}#gate button{min-width:220px}#gate .err{min-height:20px}
+#ov.lock{background:radial-gradient(800px 500px at 50% 0%,#3a2a8a66,transparent 60%),#0b0d1f;align-items:center;backdrop-filter:none}#ov.lock .sheet{border-radius:22px}.lockhead{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.lockhead img{width:60px;height:60px;filter:drop-shadow(0 0 14px #5ad1ff88)}.codein{text-align:center;font-size:28px!important;letter-spacing:10px}
 #ban{display:none;color:#ffb4cc;background:#3a1030;border:1px solid #7a2450;border-radius:12px;padding:10px 12px}
 </style>
 </head>
@@ -66,18 +66,17 @@ input:focus{outline:0;border-color:var(--a1);box-shadow:0 0 0 3px #5ad1ff22}
 <div class="msg" id="ban"></div>
 <div class="msg" id="msg">Загрузка списка игр…</div>
 <main id="list"></main>
-<div id="gate"><img src="icon.svg" alt=""><h1 style="font-size:24px">LAT Launcher</h1><p class="meta">Введите код доступа</p><input id="gc" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" onkeydown="if(event.key==='Enter')gateGo()"><div class="err" id="ge"></div><button onclick="gateGo()">Войти</button></div>
 <div id="ov" onclick="if(event.target===this)closeAcc()"><div class="sheet" id="sh"></div></div>
 <input type="file" id="file" accept="image/*" hidden>
 <script>
-/* ===== Код доступа ===== */
+/* ===== Код доступа (после проверки аккаунта) ===== */
 const GH='0a83526b99233badb09205a2b6ad0edbb40fb22596bf6523a9b08c74d1843042';
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-let GF=0,GL=0;
-async function gateGo(){const e=document.getElementById('ge');if(Date.now()<GL){e.textContent='Подождите немного…';return}const v=document.getElementById('gc').value.trim();let h='';try{h=await sha('lat-launcher:'+v)}catch(x){e.textContent='Браузер не поддерживается.';return}
- if(h===GH){try{localStorage.setItem('lat.gate',GH)}catch(x){}document.getElementById('gate').classList.remove('on');return}
- GF++;e.textContent='Неверный код.';document.getElementById('gc').value='';if(GF>=5){GF=0;GL=Date.now()+30000;e.textContent='Слишком много попыток. Подождите 30 секунд.'}}
-try{if(localStorage.getItem('lat.gate')!==GH)document.getElementById('gate').classList.add('on')}catch(x){document.getElementById('gate').classList.add('on')}
+let GF=0,GL=0,LOCK='';
+const gateOk=()=>{try{return localStorage.getItem('lat.gate')===GH}catch(e){return false}};
+async function gateGo(){const e=$('ge');if(Date.now()<GL){e.textContent='Подождите немного…';return}const v=$('gc').value.trim();let h='';try{h=await sha('lat-launcher:'+v)}catch(x){e.textContent='Браузер не поддерживается.';return}
+ if(h===GH){try{localStorage.setItem('lat.gate',GH)}catch(x){}route();return}
+ GF++;e.textContent='Неверный код.';$('gc').value='';if(GF>=5){GF=0;GL=Date.now()+30000;e.textContent='Слишком много попыток. Подождите 30 секунд.'}}
 /* ===== Firebase (REST, как в игре) ===== */
 const FB={key:'AIzaSyAZOIKTInBnwQ_S1Cq80Nz2yeiACcIRwpE',pid:'medieval-1753f'};
 const FB_DOC='https://firestore.googleapis.com/v1/projects/'+FB.pid+'/databases/(default)/documents';
@@ -105,7 +104,7 @@ async function register(login,pass,nick){const a=await auth('signUp',login,pass)
  await fsReq('/users/'+a.uid,{method:'PATCH',body:JSON.stringify(fsBody({login,nick,verified:false,admin:false,created:Date.now(),stats:{games:0,wins:0,losses:0}}))})}
 async function login(l,p){const a=await auth('signInWithPassword',l,p);ACT={uid:a.uid,login:l,it:a.it,rt:a.rt,exp:a.exp};save();
  try{await loadProfile()}catch(e){if(e.code==='NOT_FOUND'){ACT.nick=l;ACT.verified=false;ACT.admin=false;ACT.rejected=1;save()}else throw e}}
-const logout=()=>{ACT=null;save();paintMe();closeAcc()};
+const logout=()=>{ACT=null;save();try{localStorage.removeItem('lat.gate')}catch(e){}paintMe();route()};
 const banLeft=u=>{const t=+(u&&u.banUntil)||0;return t>Date.now()?t:0};
 const lbanLeft=u=>{const t=+(u&&u.lbanUntil)||0;return t>Date.now()?t:0};
 
@@ -113,15 +112,19 @@ const lbanLeft=u=>{const t=+(u&&u.lbanUntil)||0;return t>Date.now()?t:0};
 const avHtml=(a,cls='')=>'<div class="av '+cls+'"'+(a&&a.avatar?' style="background-image:url('+esc(a.avatar)+')"':'')+'>'+(a&&a.avatar?'':esc(((a&&(a.nick||a.login))||'?')[0].toUpperCase()))+'</div>';
 function status(a){return lbanLeft(a)?'забанен в лаунчере':a.rejected?'заявка отклонена':a.admin?'админ':a.verified?'проверен':'ждёт проверки'}
 function paintBan(){const b=$('ban'),t=ACT&&!ACT.admin?lbanLeft(ACT):0;if(!t){b.style.display='none';return}b.style.display='block';b.textContent='Аккаунт забанен в лаунчере '+banText(t)+(ACT.lbanReason?'. Причина: '+ACT.lbanReason:'')+'. Игры недоступны.'}
-function paintMe(){paintBan();const m=$('me');if(!ACT){m.className='me out';m.textContent='Войти';return}m.className='me';m.innerHTML=avHtml(ACT)+'<div><b>'+esc(ACT.nick||ACT.login)+'</b><small>'+status(ACT)+'</small></div>'}
+function paintMe(){paintBan();$('me').style.display=LOCK?'none':'';const m=$('me');if(!ACT){m.className='me out';m.textContent='Войти';return}m.className='me';m.innerHTML=avHtml(ACT)+'<div><b>'+esc(ACT.nick||ACT.login)+'</b><small>'+status(ACT)+'</small></div>'}
 async function refresh(){if(!ACT)return;try{await loadProfile();paintMe()}catch(e){if(e.code==='AUTH'){ACT=null;save()}paintMe()}}
+function route(){const n=!ACT?'login':(!ACT.verified&&!ACT.admin)?'pend':!gateOk()?'code':'';const was=LOCK;LOCK=n;const ov=$('ov');ov.classList.toggle('lock',!!n);if(n){ov.classList.add('on');if(n!==was||!ov.dataset.l)drawAcc();ov.dataset.l=n}else{if(was)closeAcc();ov.dataset.l=''}paintMe();paintBan()}
+setInterval(async()=>{if(LOCK==='pend'&&!document.hidden){await refresh();route()}},20000);
 
 /* ===== Окно аккаунта ===== */
 let AM='in',AT='me',PEND=null,PLR=null,PLF='',PLB=null;const BANF=9e15;
-function openAcc(){AM='in';AT='me';$('ov').classList.add('on');drawAcc();if(ACT)refresh().then(drawAcc)}
-function closeAcc(){$('ov').classList.remove('on')}
+function openAcc(){if(LOCK)return;AM='in';AT='me';$('ov').classList.add('on');drawAcc();if(ACT)refresh().then(drawAcc)}
+function closeAcc(){if(LOCK)return;$('ov').classList.remove('on')}
 function drawAcc(){const sh=$('sh');
- if(!ACT){const up=AM==='up';sh.innerHTML='<button class="x" onclick="closeAcc()">×</button><h3>'+(up?'Создать аккаунт':'Вход')+'</h3><label>Логин (латиница, цифры, _ — от 3 до 16)</label><input id="l" maxlength="16" autocomplete="username" autocapitalize="off">'+(up?'<label>Ник в игре</label><input id="n" maxlength="20">':'')+'<label>Пароль (от 6 символов)</label><input id="p" type="password" maxlength="64" autocomplete="'+(up?'new-password':'current-password')+'"><div class="err" id="e"></div><button id="go" onclick="submit()">'+(up?'Создать':'Войти')+'</button><button class="ghost" onclick="AM=\''+(up?'in':'up')+'\';drawAcc()">'+(up?'У меня есть аккаунт':'Создать аккаунт')+'</button>'+(up?'<p class="meta">После создания аккаунт проверяет админ. Пока он не проверен, сборки в игре можно смотреть, но не создавать.</p>':'')+'<p class="meta">Один аккаунт — для Medieval и других игр платформы.</p>';return}
+ if(LOCK==='pend'&&ACT){sh.innerHTML='<div class="lockhead"><div>'+avHtml(ACT,'big')+'</div><h3>'+esc(ACT.nick||ACT.login)+'</h3></div><p style="text-align:center">Аккаунт ждёт проверки администратором. Пока он не проверен, играть нельзя. Эта страница сама обновится, когда вас подтвердят.</p><div class="err" id="e"></div><button onclick="refresh().then(()=>{route();if(LOCK===\'pend\')$(\'e\').textContent=\'Пока не проверен…\'})">Проверить сейчас</button><button class="ghost" onclick="logout()">Выйти</button>';return}
+ if(LOCK==='code'&&ACT){sh.innerHTML='<div class="lockhead"><img src="icon.svg" alt=""><h3>Аккаунт подтверждён</h3><p class="meta">Введите код доступа</p></div><input id="gc" class="codein" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••" onkeydown="if(event.key===\'Enter\')gateGo()"><div class="err" id="ge" style="text-align:center"></div><button onclick="gateGo()">Войти</button><button class="ghost" onclick="logout()">Выйти</button>';return}
+ if(!ACT){const up=AM==='up';sh.innerHTML=(LOCK?'<div class="lockhead"><img src="icon.svg" alt=""><h1 style="font-size:22px">LAT Launcher</h1></div>':'<button class="x" onclick="closeAcc()">×</button>')+'<h3>'+(up?'Создать аккаунт':'Вход')+'</h3><label>Логин (латиница, цифры, _ — от 3 до 16)</label><input id="l" maxlength="16" autocomplete="username" autocapitalize="off">'+(up?'<label>Ник в игре</label><input id="n" maxlength="20">':'')+'<label>Пароль (от 6 символов)</label><input id="p" type="password" maxlength="64" autocomplete="'+(up?'new-password':'current-password')+'"><div class="err" id="e"></div><button id="go" onclick="submit()">'+(up?'Создать':'Войти')+'</button><button class="ghost" onclick="AM=\''+(up?'in':'up')+'\';drawAcc()">'+(up?'У меня есть аккаунт':'Создать аккаунт')+'</button>'+(up?'<p class="meta">После создания аккаунт проверяет админ. Пока он не проверен, сборки в игре можно смотреть, но не создавать.</p>':'')+'<p class="meta">Один аккаунт — для Medieval и других игр платформы.</p>';return}
  let h='<button class="x" onclick="closeAcc()">×</button><div class="top"><div onclick="$(\'file\').click()" style="cursor:pointer">'+avHtml(ACT,'big')+'</div><div><h3>'+esc(ACT.nick||ACT.login)+'</h3><div class="meta">логин: '+esc(ACT.login)+'</div><div class="'+(ACT.verified||ACT.admin?'ok':'wt')+'" style="font-size:13px">'+status(ACT)+'</div></div></div>';
  if(ACT.admin)h+='<div class="tabs"><button class="'+(AT==='me'?'on':'')+'" onclick="AT=\'me\';drawAcc()">Профиль</button><button class="'+(AT==='req'?'on':'')+'" onclick="AT=\'req\';loadPend()">Заявки'+(PEND&&PEND.length?' ('+PEND.length+')':'')+'</button><button class="'+(AT==='plr'?'on':'')+'" onclick="loadPlayers()">Игроки</button></div>';
  if(AT==='plr'&&ACT.admin){h+=playersView()}
@@ -130,7 +133,7 @@ function drawAcc(){const sh=$('sh');
  sh.innerHTML=h}
 async function submit(){const l=($('l').value||'').trim(),p=$('p').value||'',n=$('n')?($('n').value||'').trim().replace(/[<>]/g,'').slice(0,20):'',e=$('e'),b=$('go');
  if(!/^[A-Za-z0-9_]{3,16}$/.test(l)){e.textContent='Логин: 3–16 символов, латиница, цифры и _.';return}if(p.length<6){e.textContent='Пароль не короче 6 символов.';return}
- b.disabled=true;e.textContent='Подождите…';try{if(AM==='up')await register(l,p,n||l);else await login(l,p);paintMe();drawAcc()}catch(x){e.textContent=errText(x);b.disabled=false}}
+ b.disabled=true;e.textContent='Подождите…';try{if(AM==='up')await register(l,p,n||l);else await login(l,p);paintMe();route();if(!LOCK)drawAcc()}catch(x){e.textContent=errText(x);b.disabled=false}}
 async function loadPend(){AT='req';PEND=null;drawAcc();try{const r=await fsReq(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'users'}],where:{fieldFilter:{field:{fieldPath:'verified'},op:'EQUAL',value:{booleanValue:false}}},limit:200}})});PEND=(r||[]).filter(x=>x.document).map(x=>fsDoc(x.document));drawAcc()}catch(x){PEND=[];drawAcc();$('e').textContent=errText(x)}}
 async function loadPlayers(){AT='plr';PLR=null;PLB=null;drawAcc();try{const r=await fsReq('/users?pageSize=300');PLR=(r.documents||[]).map(fsDoc).sort((a,b)=>(b.created||0)-(a.created||0));drawAcc()}catch(x){PLR=[];drawAcc();$('e').textContent=errText(x)}}
 const banText=t=>t>=BANF?'навсегда':'до '+new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
@@ -162,9 +165,9 @@ async function load(){const msg=$('msg');
   list.innerHTML=d.games.map(g=>{const last=s[g.id],isNew=last&&last<g.version,first=!last;
    const b=first?'<span class="badge">Новая для вас</span>':isNew?'<span class="badge new">Обновлено: v'+last+' → v'+g.version+'</span>':'<span class="badge">v'+g.version+' · актуальная</span>';
    return'<div class="card" style="--c:'+esc(g.color)+'">'+(g.icon?'<div class="ban" style="background-image:url('+esc(g.icon)+')"></div>':'')+'<h2>'+esc(g.title)+'</h2><div class="tag">'+esc(g.tagline)+'</div>'+b+(isNew?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'<div class="meta">Автор: '+esc(g.author)+' · обновлено '+esc(g.updated)+'</div><div class="row"><button data-id="'+esc(g.id)+'" data-v="'+g.version+'" data-p="'+esc(g.path)+'">Играть</button></div></div>'}).join('');
-  list.onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;if(ACT&&!ACT.admin&&lbanLeft(ACT)){paintBan();scrollTo(0,0);return}const o=seen();o[b.dataset.id]=+b.dataset.v;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}location.href=b.dataset.p+'?v='+b.dataset.v}}
+  list.onclick=e=>{const b=e.target.closest('button[data-id]');if(!b||LOCK)return;if(ACT&&!ACT.admin&&lbanLeft(ACT)){paintBan();scrollTo(0,0);return}const o=seen();o[b.dataset.id]=+b.dataset.v;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}location.href=b.dataset.p+'?v='+b.dataset.v}}
  catch(e){msg.textContent='Не удалось загрузить список игр. Проверьте интернет.'}}
-paintMe();refresh();load();
+paintMe();route();refresh().then(route);load();
 </script>
 </body>
 </html>

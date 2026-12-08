@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 10
+    "version": 11
   },
   "games": [
     {
@@ -10,11 +10,11 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "alluki",
       "path": "games/medieval/index.html",
-      "version": 313,
+      "version": 314,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Друзья в сети теперь определяются надёжнее: добавлен резервный способ через сервер"
+        "Вход в аккаунт обязателен; код доступа спрашивается только у подтверждённых"
       ],
       "icon": "games/medieval/icon.jpg"
     }
