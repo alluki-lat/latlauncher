@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 17
+    "version": 18
   },
   "games": [
     {
@@ -23,13 +23,12 @@
       "title": "Infinite Pyramid",
       "tagline": "Ты застрял в пирамиде Хеопса. Найди лестницу и поднимись выше.",
       "author": "null_zxc",
-      "version": 1,
+      "version": 2,
       "color": "#d9a441",
       "icon": "games/infinite-pyramid/icon.jpg",
       "path": "games/infinite-pyramid/index.html",
       "notes": [
-        "Первая версия в лаунчере",
-        "Режим для ПК определяется сам: управление WASD/стрелками, E — спуститься, Esc — меню, F — полный экран"
+        "Скорость игры теперь одинаковая на любом экране (на ПК с 120/144 Гц было быстрее)"
       ],
       "updated": "2026-12-08"
     }

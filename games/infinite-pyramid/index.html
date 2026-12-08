@@ -657,12 +657,12 @@ function descend(){
   if(floor===3){trans=1;sfx('tornado')}else if(floor===5&&!vill&&!busy){busy=true;sfx('stairs');fadeTo(()=>{vill=true;gen();setTimeout(()=>busy=false,350)})}else if(floor===5&&vill){if(freed<3)say('Сначала освободи всех запертых духов');else if(!busy){busy=true;sfx('stairs');fadeTo(showEnd)}}else if(!busy){busy=true;sfx('stairs');fadeTo(()=>{floor++;gen();setTimeout(()=>busy=false,350)})}
 }
 function cam(){const e=camT||{dx:dx,dy:dy},k=camT?.05:(camBack>0?.06:.25);if(camBack>0&&!camT)camBack--;cx+=(e.dx-cx)*k;cy+=(e.dy-cy)*k}
-function loop(){
+function step(){
   if(pz!==pause){pz=pause;document.body.classList.toggle('pz',pause)}
   if(pause)dir=null;
   {const on=!!stairs&&px===stairs[0]&&py===stairs[1]&&!busy&&!trans&&!pause&&!dead&&Math.abs(dx-px)<.05&&Math.abs(dy-py)<.05;if(on!==dOn){dOn=on;$('desc').style.display=on?'block':'none'}}
-  if(dead||pause){fr++;cam();draw();requestAnimationFrame(loop);return}
-  if(trans>0){trans++;if(trans===90){floor++;gen()}if(trans>200)trans=0;fr++;draw();tornado();requestAnimationFrame(loop);return}
+  if(dead||pause){fr++;cam();draw();0;return}
+  if(trans>0){trans++;if(trans===90){floor++;gen()}if(trans>200)trans=0;fr++;draw();tornado();0;return}
   const sp=.09;
   const idle=Math.abs(dx-px)<.02&&Math.abs(dy-py)<.02;
   if(idle){
@@ -684,9 +684,12 @@ function loop(){
   dx+=Math.max(-sp,Math.min(sp,px-dx));dy+=Math.max(-sp,Math.min(sp,py-dy));
   cam();
   fr++;if(msg>0)msg--;if(toast>0)toast--;if(pf>0)pf--;if(acd>0)acd--;upd();
-  draw();requestAnimationFrame(loop);
+  draw();0;
 }
 
+let lastT=0,acc=0;
+function loop(ts){requestAnimationFrame(loop);ts=ts||performance.now();if(!lastT)lastT=ts;acc+=Math.min(100,ts-lastT);lastT=ts;
+  let n=0;while(acc>=16.667-.5&&n<4){step();acc-=16.667;n++}if(acc>50)acc=0}
 const realShow=id=>['menu','set','dsel','game'].forEach(k=>$(k).classList.toggle('on',k===id));
 const show=id=>fadeTo(()=>realShow(id));
 $('play').onclick=()=>show('dsel');
