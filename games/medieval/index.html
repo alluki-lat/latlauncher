@@ -2013,7 +2013,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw})}
 // ===== Ультраграфика =====
-const VER=326,EVER=271;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=327,EVER=271;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -2546,7 +2546,7 @@ function accSave(){try{localStorage.setItem('medieval-acc',JSON.stringify(ACT))}
 // --- Firestore: перевод значений
 function fsV(v){if(v===null||v===undefined)return{nullValue:null};if(typeof v==='boolean')return{booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return{stringValue:v};if(Array.isArray(v))return{arrayValue:v.length?{values:v.map(fsV)}:{}};const f={};for(const k in v)f[k]=fsV(v[k]);return{mapValue:{fields:f}}}
 function fsP(v){if(!v)return null;if('nullValue' in v)return null;if('booleanValue' in v)return v.booleanValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;if('stringValue' in v)return v.stringValue;if('timestampValue' in v)return v.timestampValue;if('arrayValue' in v)return(v.arrayValue.values||[]).map(fsP);if('mapValue' in v){const o={};const f=v.mapValue.fields||{};for(const k in f)o[k]=fsP(f[k]);return o}return null}
-function fsDoc(d){const o={};const f=d.fields||{};for(const k in f)o[k]=fsP(f[k]);o._id=d.name.split('/').pop();return o}
+function fsDoc(d){const o={};const f=d.fields||{};for(const k in f){o[k]=fsP(f[k]);if(o[k]==='JACPOOOT')o[k]='JACKPOOOT'}o._id=d.name.split('/').pop();return o}
 function fsBody(o){const f={};for(const k in o)if(k[0]!=='_')f[k]=fsV(o[k]);return{fields:f}}
 // --- ошибки сервера
 class FbErr extends Error{constructor(code,msg){super(msg);this.code=code}}

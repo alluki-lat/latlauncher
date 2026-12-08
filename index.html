@@ -97,7 +97,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function fsV(v){if(v===null||v===undefined)return{nullValue:null};if(typeof v==='boolean')return{booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return{stringValue:v};if(Array.isArray(v))return{arrayValue:v.length?{values:v.map(fsV)}:{}};const f={};for(const k in v)f[k]=fsV(v[k]);return{mapValue:{fields:f}}}
 function fsP(v){if(!v)return null;if('nullValue' in v)return null;if('booleanValue' in v)return v.booleanValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;if('stringValue' in v)return v.stringValue;if('timestampValue' in v)return v.timestampValue;if('arrayValue' in v)return(v.arrayValue.values||[]).map(fsP);if('mapValue' in v){const o={},f=v.mapValue.fields||{};for(const k in f)o[k]=fsP(f[k]);return o}return null}
-function fsDoc(d){const o={},f=d.fields||{};for(const k in f)o[k]=fsP(f[k]);o._id=d.name.split('/').pop();return o}
+function fsDoc(d){const o={},f=d.fields||{};for(const k in f){o[k]=fsP(f[k]);if(o[k]==='JACPOOOT')o[k]='JACKPOOOT'}o._id=d.name.split('/').pop();return o}
 function fsBody(o){const f={};for(const k in o)if(k[0]!=='_')f[k]=fsV(o[k]);return{fields:f}}
 class FbErr extends Error{constructor(c,m){super(m);this.code=c}}
 async function fbFetch(url,opt){let r;try{r=await fetch(url,opt)}catch(e){throw new FbErr('NET','')}let j=null;try{j=await r.json()}catch(e){}if(r.ok)return j||{};const er=j&&j.error||{},st=er.status||'',m=er.message||'';
