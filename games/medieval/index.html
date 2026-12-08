@@ -11,6 +11,7 @@ body{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;overf
 .s{display:none;position:relative;z-index:1;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
 .s.on{display:flex}.dk{color:#fff}
 #ttl{display:flex;flex-direction:column;align-items:center;gap:2px}#ttl .tr{display:flex;align-items:flex-start;gap:8px}#ver{font:700 15px Georgia,serif;color:#e0c890;opacity:.85;margin-top:6px}#enh{display:none;font:italic 700 20px Georgia,serif;letter-spacing:3px;background:linear-gradient(90deg,#9fe0ff,#e8b0ff,#ffd25e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px #8fd0ff88)}body.ug #enh{display:block}
+html.stl #ugl,html.stl #devp,html.stl #pwd,html.stl .dtop .dic:first-child{display:none!important}
 #ugw{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,236,170,.28),rgba(255,180,80,.12) 40%,rgba(20,10,40,0) 75%)}#ugw.on{animation:ugw .6s ease-out}@keyframes ugw{0%{opacity:0;transform:scale(.6)}25%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
 body.ug .s.on{animation:ugIn .5s cubic-bezier(.2,.8,.2,1)}@keyframes ugIn{from{opacity:.4;transform:scale(1.013);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
 body.ug .btn{position:relative;overflow:hidden;box-shadow:0 4px 0 #8a5a10,0 0 22px #ffb84a66,0 8px 18px #0008}body.ug .btn::after{content:'';position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:ugsh 3.4s ease-in-out infinite;pointer-events:none}@keyframes ugsh{0%,60%{left:-70%}100%{left:130%}}
@@ -2011,7 +2012,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw})}
 // ===== Ультраграфика =====
-const VER=316,EVER=268;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=317,EVER=268;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -2020,10 +2021,10 @@ let PWC=[];function pwdClose(){$('pwd').classList.remove('on');const t=performan
 function devOn(){if(stlth())return;ADM=true;try{localStorage.setItem('medieval-adm','1');if(!UG&&localStorage.getItem('medieval-ug')!=='0')setUG(true)}catch(e){}$('pwd').classList.remove('on');admUI();$('devp').classList.add('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function pwdOk(){if(stlth())return;if($('pwi').value.trim()==='321'){ADM=true;try{localStorage.setItem('medieval-adm','1');if(!UG&&localStorage.getItem('medieval-ug')!=='0')setUG(true)}catch(e){}$('pwd').classList.remove('on');admUI();$('devp').classList.add('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}else{$('pwe').textContent='Неверный пароль';$('pwi').value=''}}
 const stlth=()=>!!(ACT&&ACT.stealth&&!ACT.admin);
-function devAuto(){try{if(stlth()){if(ADM)devOff();return}if(ACT&&(ACT.admin||ACT.mod)&&!ADM){ADM=true;localStorage.setItem('medieval-adm','1');if(!UG&&localStorage.getItem('medieval-ug')!=='0')setUG(true);admUI()}}catch(e){}}
+function devAuto(){try{document.documentElement.classList.toggle('stl',stlth());if(stlth()){if(ADM)devOff();if(UG)setUG(false);try{localStorage.setItem('medieval-ug','0')}catch(e){}return}if(ACT&&(ACT.admin||ACT.mod)&&!ADM){ADM=true;localStorage.setItem('medieval-adm','1');if(!UG&&localStorage.getItem('medieval-ug')!=='0')setUG(true);admUI()}}catch(e){}}
 function admUI(){const h=$('admh');if(h)h.textContent=ADM?'доступна и в онлайне':'только офлайн';document.body.classList.toggle('adm',ADM);try{if(NET.role==='h'&&LOB.phase==='seat'&&!ONL.on){LOB.adm=ADM;lobBroadcast()}}catch(e){}}
 function verUI(){document.body.classList.toggle('ug',UG);const v=$('ver');if(v)v.textContent=UG?EVER:VER;const b=$('ugb');if(b)b.checked=UG;const b2=$('ugb2');if(b2)b2.checked=UG}
-function setUG(on){UG=on;verUI();setTimeout(()=>{try{DASH.on=false;document.body.classList.remove('dash');dashRestore();dashUpd()}catch(e){}},0);if(!on)bgU=null;try{localStorage.setItem('medieval-ug',on?'1':'0')}catch(e){}for(const k in ICC)delete ICC[k];VFX.length=0;AMB.length=0;if(hero){try{fillSkills();upd();buffBar()}catch(e){}}}
+function setUG(on){if(stlth())on=false;UG=on;verUI();setTimeout(()=>{try{DASH.on=false;document.body.classList.remove('dash');dashRestore();dashUpd()}catch(e){}},0);if(!on)bgU=null;try{localStorage.setItem('medieval-ug',on?'1':'0')}catch(e){}for(const k in ICC)delete ICC[k];VFX.length=0;AMB.length=0;if(hero){try{fillSkills();upd();buffBar()}catch(e){}}}
 const HC=[];let HCI=0,HCT=-1;
 function heroUltra(k,x,y,r,t,mv,f,C){C=C||cx;const SS=C===cx?sc:1;if(HCT!==T){HCT=T;HCI=0}const idx=HCI++;const w=r*8,h=r*9,ox=x-w/2,oy=y-r*6.6,s=Math.min(2.2,SS),W=Math.ceil(w*s),H=Math.ceil(h*s);
 let e=HC[idx];if(!e){e=HC[idx]={o:document.createElement('canvas'),q:document.createElement('canvas'),k:-1,W:0,H:0,ut:-1,f:0};e.ox=e.o.getContext('2d');e.qx=e.q.getContext('2d')}

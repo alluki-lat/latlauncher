@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 14
+    "version": 15
   },
   "games": [
     {
@@ -10,11 +10,11 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 316,
+      "version": 317,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Скрытный режим для выбранных игроков (выдаёт админ): без режима разработчика"
+        "Скрытный режим: Enhanced и режим разработчика полностью скрыты, графика обычная"
       ],
       "icon": "games/medieval/icon.jpg"
     }
