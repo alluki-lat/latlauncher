@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 9
+    "version": 10
   },
   "games": [
     {
@@ -10,12 +10,11 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "alluki",
       "path": "games/medieval/index.html",
-      "version": 312,
+      "version": 313,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Иконки игроков: у друзей, в пати, в приглашениях и в левой панели меню",
-        "Свою иконку ставишь в лаунчере"
+        "Друзья в сети теперь определяются надёжнее: добавлен резервный способ через сервер"
       ],
       "icon": "games/medieval/icon.jpg"
     }
