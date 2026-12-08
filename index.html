@@ -27,6 +27,7 @@ main{max-width:900px;margin:0 auto;display:grid;gap:18px;grid-template-columns:r
 .card:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--grad)}
 .card:after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#8b6dff44,transparent 70%);pointer-events:none}
 .card h2{font-size:22px}
+.ban{margin:-20px -20px 2px;height:200px;background:#0b0d1f center 80%/cover;position:relative}.ban:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,var(--card2))}
 .tag{color:var(--mu);font-size:14px}
 .meta{font-size:12px;color:var(--mu);opacity:.8}
 .badge{align-self:flex-start;font-size:12px;padding:4px 10px;border-radius:99px;background:#ffffff10;border:1px solid var(--line);color:var(--tx)}
@@ -150,7 +151,7 @@ async function load(){const msg=$('msg');
   const s=seen(),list=$('list');
   list.innerHTML=d.games.map(g=>{const last=s[g.id],isNew=last&&last<g.version,first=!last;
    const b=first?'<span class="badge">Новая для вас</span>':isNew?'<span class="badge new">Обновлено: v'+last+' → v'+g.version+'</span>':'<span class="badge">v'+g.version+' · актуальная</span>';
-   return'<div class="card" style="--c:'+esc(g.color)+'"><h2>'+esc(g.title)+'</h2><div class="tag">'+esc(g.tagline)+'</div>'+b+(isNew?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'<div class="meta">Автор: '+esc(g.author)+' · обновлено '+esc(g.updated)+'</div><div class="row"><button data-id="'+esc(g.id)+'" data-v="'+g.version+'" data-p="'+esc(g.path)+'">Играть</button></div></div>'}).join('');
+   return'<div class="card" style="--c:'+esc(g.color)+'">'+(g.icon?'<div class="ban" style="background-image:url('+esc(g.icon)+')"></div>':'')+'<h2>'+esc(g.title)+'</h2><div class="tag">'+esc(g.tagline)+'</div>'+b+(isNew?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'<div class="meta">Автор: '+esc(g.author)+' · обновлено '+esc(g.updated)+'</div><div class="row"><button data-id="'+esc(g.id)+'" data-v="'+g.version+'" data-p="'+esc(g.path)+'">Играть</button></div></div>'}).join('');
   list.onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;if(ACT&&!ACT.admin&&lbanLeft(ACT)){paintBan();scrollTo(0,0);return}const o=seen();o[b.dataset.id]=+b.dataset.v;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}location.href=b.dataset.p+'?v='+b.dataset.v}}
  catch(e){msg.textContent='Не удалось загрузить список игр. Проверьте интернет.'}}
 paintMe();refresh();load();
