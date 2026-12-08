@@ -188,10 +188,13 @@ async function load(){const msg=$('msg');
   $('list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b||LOCK)return;if(ACT&&!ACT.admin&&lbanLeft(ACT)){paintBan();scrollTo(0,0);return}
    const g=GAMES.find(x=>x.id===b.dataset.id);if(!g||(stl()&&!sgl().includes(g.id)))return;const o=seen();o[g.id]=+g.version;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(x){}
    try{localStorage.setItem('lat.home',location.href.split('?')[0].split('#')[0])}catch(x){}
-   if(g.src!=='fs'){location.href=g.path+'?v='+g.version;return}
+   const desk=matchMedia('(hover:hover) and (pointer:fine)').matches;
+   const W=desk?window.open('about:blank','lat-'+g.id,'popup=yes,width='+Math.min(1400,screen.availWidth)+',height='+Math.min(860,screen.availHeight)):null;
+   const go=u=>{if(W&&!W.closed){W.location.replace(u);try{W.focus()}catch(x){}}else location.href=u};
+   if(g.src!=='fs'){go(new URL(g.path+'?v='+g.version,location.href).href);return}
    b.disabled=true;b.textContent='Загрузка…';
    try{const P=await Promise.all([...Array(g.chunks||1)].map((_,i)=>fsReq('/gamefiles/'+g.id+'_'+i)));const html=P.map(x=>fsDoc(x).d||'').join('');
-    location.href=URL.createObjectURL(new Blob([html],{type:'text/html'}))}catch(x){b.disabled=false;b.textContent='Играть';msg.textContent='Не удалось загрузить игру: '+errText(x)}}}
+    go(URL.createObjectURL(new Blob([html],{type:'text/html'})));b.disabled=false;b.textContent='Играть'}catch(x){if(W)try{W.close()}catch(y){}b.disabled=false;b.textContent='Играть';msg.textContent='Не удалось загрузить игру: '+errText(x)}}}
  catch(e){msg.textContent='Не удалось загрузить список игр. Проверьте интернет.'}}
 /* ===== Студия: выкладка и обновление игр ===== */
 function studioView(){if(STU)return studioForm();
