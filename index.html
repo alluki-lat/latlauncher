@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LAT Launcher</title>
-<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +18,7 @@
 body{background:radial-gradient(900px 500px at 85% -10%,#3a2a8a55,transparent 60%),radial-gradient(800px 500px at 0% 0%,#1b5fa055,transparent 60%),var(--bg);background-attachment:fixed;color:var(--tx);font:16px/1.45 system-ui,-apple-system,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 16px 40px}
 header{max-width:900px;margin:0 auto;padding:22px 0 16px;display:flex;align-items:center;gap:12px}
 #fsb{display:none;margin-left:auto;width:40px;height:40px;padding:0;border-radius:50%;align-items:center;justify-content:center;background:#ffffff0d;border:1px solid var(--line);color:var(--tx);cursor:pointer}#fsb+#dl,#fsb+#inst,#fsb+.me{margin-left:8px}
-#dl{display:none;margin-left:auto;align-items:center;height:40px;padding:0 16px;border-radius:99px;background:#ffffff0d;border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:14px;white-space:nowrap}#dl+#inst{margin-left:8px}
+#dl{display:none;margin-left:auto;align-items:center;height:40px;padding:0 16px;border-radius:99px;background:#ffffff0d;border:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:14px;white-space:nowrap}
 #inst{display:none;margin-left:auto;width:40px;height:40px;padding:0;border-radius:50%;align-items:center;justify-content:center;background:#ffffff0d;border:1px solid var(--line);color:var(--tx);cursor:pointer}#inst+.me{margin-left:0}#dl+.me{margin-left:8px}
 header>img{width:42px;height:42px;filter:drop-shadow(0 0 10px #5ad1ff66)}
 h1{font-size:21px;letter-spacing:.4px;white-space:nowrap;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -74,7 +73,7 @@ input:focus{outline:0;border-color:var(--a1);box-shadow:0 0 0 3px #5ad1ff22}
 </style>
 </head>
 <body>
-<header><img src="icon.svg" alt=""><h1>LAT Launcher</h1><button id="fsb" onclick="appFs()" title="Полный экран (F11)" aria-label="Полный экран"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a id="dl" href="https://github.com/alluki-lat/latlauncher/releases/latest" target="_blank" rel="noopener" title="Скачать программу для Windows">Скачать для ПК</a><button id="inst" onclick="install()" title="Установить как приложение" aria-label="Установить как приложение"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="me out" id="me" onclick="openAcc()">Войти</div></header>
+<header><img src="icon.svg" alt=""><h1>LAT Launcher</h1><button id="fsb" onclick="appFs()" title="Полный экран (F11)" aria-label="Полный экран"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a id="dl" href="https://github.com/alluki-lat/latlauncher/releases/latest" target="_blank" rel="noopener" title="Скачать программу для Windows">Скачать для ПК</a><div class="me out" id="me" onclick="openAcc()">Войти</div></header>
 <div class="msg" id="ban"></div>
 <div class="msg" id="msg">Загрузка списка игр…</div>
 <main id="list"></main>
@@ -190,7 +189,7 @@ async function load(){const msg=$('msg');
   $('list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b||LOCK)return;if(ACT&&!ACT.admin&&lbanLeft(ACT)){paintBan();scrollTo(0,0);return}
    const g=GAMES.find(x=>x.id===b.dataset.id);if(!g||(stl()&&!sgl().includes(g.id)))return;const o=seen();o[g.id]=+g.version;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(x){}
    try{localStorage.setItem('lat.home',location.href.split('?')[0].split('#')[0])}catch(x){}
-   const desk=!IN_APP&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+   const desk=false;
    const W=desk?window.open('about:blank','lat-'+g.id,'popup=yes,width='+Math.min(1400,screen.availWidth)+',height='+Math.min(860,screen.availHeight)):null;
    const go=u=>{if(W&&!W.closed){W.location.replace(u);try{W.focus()}catch(x){}}else location.href=u};
    if(g.src!=='fs'){const u0=new URL(g.path+'?v='+g.version,location.href).href;if(IN_APP){window.open(u0);return}go(u0);return}
@@ -225,13 +224,9 @@ function appFs(){location.href=location.origin+location.pathname+'?togglefs=1'}
 addEventListener('keydown',e=>{if(IN_APP&&e.key==='F11'){e.preventDefault();appFs()}});
 /* ===== Установка как приложение ===== */
 let DEF=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;paintInst()});
-addEventListener('appinstalled',()=>{DEF=null;paintInst()});
-function paintInst(){const b=$('inst');if(!b)return;b.style.display=(standalone()||IN_APP)?'none':'inline-flex';const f=$('fsb');if(f)f.style.display=IN_APP?'inline-flex':'none';const d=$('dl');if(d)d.style.display=(IN_APP||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))?'none':'inline-flex'}
-async function install(){if(DEF){DEF.prompt();try{await DEF.userChoice}catch(e){}DEF=null;paintInst();return}
- const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
- $('msg').textContent=ios?'На iPhone: кнопка «Поделиться» → «На экран Домой».':'В меню браузера (⋮) выберите «Установить приложение» или «Добавить на главный экран».'}
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});
+try{caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}catch(e){}
+function paintInst(){const f=$('fsb');if(f)f.style.display=IN_APP?'inline-flex':'none';const d=$('dl');if(d)d.style.display=(IN_APP||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))?'none':'inline-flex'}
 paintInst();
 paintMe();route();refresh().then(route);load();
 </script>
