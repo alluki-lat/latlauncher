@@ -2013,7 +2013,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw})}
 // ===== Ультраграфика =====
-const VER=325,EVER=271;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=326,EVER=271;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -2436,15 +2436,15 @@ const AVC={};let AVK='',AVT=0;
 function avH(u,nk,sz){const a=ACT&&u===ACT.uid?(ACT.avatar||''):(AVC[u]||'');return'<i class="avc" style="width:'+sz+'px;height:'+sz+'px;'+(a?'background-image:url('+a+');':'font-size:'+Math.round(sz*.46)+'px;')+'">'+(a?'':esc(String(nk||'?').slice(0,1).toUpperCase()))+'</i>'}
 async function avLoad(){if(!ACT||!FR.list)return;const ids=[...new Set(FR.list.map(f=>f.uid).concat(PR.party?PR.party.m.map(x=>x.uid):[]).filter(u=>u&&u!==ACT.uid))].sort();if(!ids.length)return;const k=ids.join(',');if(k===AVK&&Date.now()-AVT<600000)return;AVK=k;AVT=Date.now();
 
-try{for(let i=0;i<ids.length;i+=30){const L=await frQuery('nicks','uid','IN',ids.slice(i,i+30));for(const d of L)AVC[d.uid]=d.avatar||''}if(frVis())frRender();try{if(DASH.on)dashLeft()}catch(e){}}catch(e){AVT=0}}
+try{for(let i=0;i<ids.length;i+=30){const L=await frQuery('nicks','uid','IN',ids.slice(i,i+30));for(const d of L){AVC[d.uid]=d.avatar||'';const f=FR.list.find(x=>x.uid===d.uid);if(f&&d.nick)f.nick=d.nick}}if(frVis())frRender();try{if(DASH.on)dashLeft()}catch(e){}}catch(e){AVT=0}}
 const FSEEN={};let SEENT=null;
 const isOn=u=>!!(PR.on[u]||(FSEEN[u]&&FSEEN[u].at&&Date.now()-FSEEN[u].at<150000));
 async function seenTick(){if(!ACT||document.hidden)return;try{await fsReq('/nicks/'+ACT.login.toLowerCase()+'?updateMask.fieldPaths=seen',{method:'PATCH',body:JSON.stringify(fsBody({seen:Date.now()}))})}catch(e){}
  if(screen==='g'||!FR.list||!FR.list.length)return;const ids=FR.list.map(f=>f.uid).slice(0,30);let ch=false;
- try{const L=await frQuery('nicks','uid','IN',ids);const now=Date.now();for(const d of L){AVC[d.uid]=d.avatar||AVC[d.uid]||'';const v=+d.seen||0,o=FSEEN[d.uid];if(!o){FSEEN[d.uid]={v,at:(v&&Math.abs(now-v)<300000)?now:0};ch=ch||!!FSEEN[d.uid].at}else if(v!==o.v){o.v=v;o.at=now;ch=true}else if(o.at&&now-o.at>=150000)ch=true}}catch(e){return}
+ try{const L=await frQuery('nicks','uid','IN',ids);const now=Date.now();for(const d of L){AVC[d.uid]=d.avatar||AVC[d.uid]||'';{const f=FR.list.find(x=>x.uid===d.uid);if(f&&d.nick&&f.nick!==d.nick){f.nick=d.nick;ch=true}}const v=+d.seen||0,o=FSEEN[d.uid];if(!o){FSEEN[d.uid]={v,at:(v&&Math.abs(now-v)<300000)?now:0};ch=ch||!!FSEEN[d.uid].at}else if(v!==o.v){o.v=v;o.at=now;ch=true}else if(o.at&&now-o.at>=150000)ch=true}}catch(e){return}
  if(ch){if(frVis())frRender();try{if(DASH.on)dashLeft()}catch(e){}}}
 function seenStart(){if(SEENT||!ACT)return;SEENT=setInterval(seenTick,60000);setTimeout(seenTick,4000)}
-async function frNickDoc(){if(!ACT||(ACT.nkOk&&ACT.nkAv===(ACT.avatar||'')))return;try{await fsReq('/nicks/'+ACT.login.toLowerCase(),{method:'PATCH',body:JSON.stringify(fsBody({uid:ACT.uid,nick:myNick(),login:ACT.login,avatar:ACT.avatar||''}))});ACT.nkOk=1;ACT.nkAv=ACT.avatar||'';accSave()}catch(e){}}
+async function frNickDoc(){if(!ACT||(ACT.nkOk&&ACT.nkAv===(ACT.avatar||'')&&ACT.nkN===myNick()))return;try{await fsReq('/nicks/'+ACT.login.toLowerCase(),{method:'PATCH',body:JSON.stringify(fsBody({uid:ACT.uid,nick:myNick(),login:ACT.login,avatar:ACT.avatar||''}))});ACT.nkOk=1;ACT.nkAv=ACT.avatar||'';ACT.nkN=myNick();accSave()}catch(e){}}
 async function frQuery(col,field,op,val){const r=await fsReq(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:col}],where:{fieldFilter:{field:{fieldPath:field},op,value:fsV(val)}},limit:100}})});return(r||[]).filter(x=>x.document).map(x=>fsDoc(x.document))}
 async function frLoad(force){if(!ACT||FR.busy)return;if(!force&&Date.now()-FR.t<25000)return;FR.busy=true;FR.t=Date.now();
 try{await frNickDoc();const [fl,inc,out]=await Promise.all([frQuery('friends','u','ARRAY_CONTAINS',ACT.uid),frQuery('freq','to','EQUAL',ACT.uid),frQuery('freq','from','EQUAL',ACT.uid)]);
