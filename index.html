@@ -192,10 +192,10 @@ async function load(){const msg=$('msg');
    const desk=!IN_APP&&matchMedia('(hover:hover) and (pointer:fine)').matches;
    const W=desk?window.open('about:blank','lat-'+g.id,'popup=yes,width='+Math.min(1400,screen.availWidth)+',height='+Math.min(860,screen.availHeight)):null;
    const go=u=>{if(W&&!W.closed){W.location.replace(u);try{W.focus()}catch(x){}}else location.href=u};
-   if(g.src!=='fs'){go(new URL(g.path+'?v='+g.version,location.href).href);return}
+   if(g.src!=='fs'){const u0=new URL(g.path+'?v='+g.version,location.href).href;if(IN_APP){window.open(u0);return}go(u0);return}
    b.disabled=true;b.textContent='Загрузка…';
    try{const P=await Promise.all([...Array(g.chunks||1)].map((_,i)=>fsReq('/gamefiles/'+g.id+'_'+i)));const html=P.map(x=>fsDoc(x).d||'').join('');
-    go(URL.createObjectURL(new Blob([html],{type:'text/html'})));b.disabled=false;b.textContent='Играть'}catch(x){if(W)try{W.close()}catch(y){}b.disabled=false;b.textContent='Играть';msg.textContent='Не удалось загрузить игру: '+errText(x)}}}
+    {const bu=URL.createObjectURL(new Blob([html],{type:'text/html'}));if(IN_APP)window.open(bu);else go(bu)}b.disabled=false;b.textContent='Играть'}catch(x){if(W)try{W.close()}catch(y){}b.disabled=false;b.textContent='Играть';msg.textContent='Не удалось загрузить игру: '+errText(x)}}}
  catch(e){msg.textContent='Не удалось загрузить список игр. Проверьте интернет.'}}
 /* ===== Студия: выкладка и обновление игр ===== */
 function studioView(){if(STU)return studioForm();
