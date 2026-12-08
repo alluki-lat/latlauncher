@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 32
+    "version": 33
   },
   "games": [
     {
@@ -10,7 +10,7 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 327,
+      "version": 337,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
@@ -36,7 +36,7 @@
       "id": "basiwar",
       "title": "Basiwar",
       "tagline": "Пошаговая стратегия: бот, на устройстве и онлайн",
-      "author": "Друг",
+      "author": "stariy_bog",
       "path": "games/basiwar/index.html",
       "version": 1000,
       "updated": "2026-12-08",
