@@ -2013,7 +2013,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw})}
 // ===== Ультраграфика =====
-const VER=324,EVER=270;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=325,EVER=271;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -2042,10 +2042,10 @@ const AMB=[];
 function ugWorld(){if(!UG)return;grassU();const vh=cv.height/sc,x0=cam.x-VIEW/2,y0=cam.y-vh/2;
 // река
 cx.save();cx.translate(1500,1500);cx.rotate(Math.PI/4);const dx=cam.x-1500,dy=cam.y-1500,lx=(dx+dy)*.7071,ly=(-dx+dy)*.7071,R=Math.max(VIEW,vh);
-if(Math.abs(ly)<R){const a=Math.max(-660,lx-R),b=Math.min(2030,lx+R);cx.beginPath();cx.rect(a-10,-60,b-a+20,120);for(const p of BRG){const bx=(p[0]-1500)*1.414;cx.rect(bx+100,-70,-200,140)}cx.clip('evenodd');cx.globalCompositeOperation='lighter';
+if(Math.abs(ly)<R){const a=Math.max(-660,Math.floor((lx-R)/224)*224),b=Math.min(2030,lx+R);cx.beginPath();cx.rect(a-10,-60,b-a+20,120);for(const p of BRG){const bx=(p[0]-1500)*1.414;cx.rect(bx+100,-70,-200,140)}cx.clip('evenodd');cx.globalCompositeOperation='lighter';
 const wg=cx.createLinearGradient(0,-42,0,42);wg.addColorStop(0,'rgba(170,230,255,.22)');wg.addColorStop(.18,'rgba(60,140,220,.0)');wg.addColorStop(.5,'rgba(40,90,200,.0)');wg.addColorStop(.82,'rgba(60,140,220,.0)');wg.addColorStop(1,'rgba(170,230,255,.22)');cx.fillStyle=wg;cx.fillRect(a,-42,b-a,84);
 cx.lineWidth=1.6;for(let q=0;q<7;q++){const yy=-30+q*10,ph=T*.035*(1+q%3*.3)+q;cx.strokeStyle='rgba(190,235,255,'+(.10+.06*Math.sin(T*.05+q))+')';cx.beginPath();for(let xx=a;xx<=b;xx+=14){const z=yy+Math.sin(xx*.045+ph)*3.5+Math.sin(xx*.013-ph*.7)*2;xx===a?cx.moveTo(xx,z):cx.lineTo(xx,z)}cx.stroke()}
-for(let q=0;q<26;q++){const xx=a+((q*197+T*.9*(1+q%4*.25))%(b-a+1)),yy=((q*53)%70)-35,tw=.5+.5*Math.sin(T*.12+q*1.7);if(BRG.some(p=>Math.abs((p[0]-1500)*1.414-xx)<80))continue;cx.globalAlpha=tw*.8;cx.drawImage(gSpr('#cfefff'),xx-5,yy-5,10,10)}cx.globalAlpha=1;
+for(let q=0;q<26;q++){const xx=-660+((q*197+T*.9*(1+q%4*.25))%2691),yy=((q*53)%70)-35,tw=.5+.5*Math.sin(T*.12+q*1.7);if(xx<a-10||xx>b+10||BRG.some(p=>Math.abs((p[0]-1500)*1.414-xx)<80))continue;cx.globalAlpha=tw*.8;cx.drawImage(gSpr('#cfefff'),xx-5,yy-5,10,10)}cx.globalAlpha=1;
 cx.globalCompositeOperation='source-over';for(const s2 of [-1,1]){cx.strokeStyle='rgba(235,250,255,'+(.16+.06*Math.sin(T*.07))+')';cx.lineWidth=3;cx.setLineDash([18,14]);cx.lineDashOffset=-T*.6*s2;cx.beginPath();cx.moveTo(a,s2*40);cx.lineTo(b,s2*40);cx.stroke()}cx.setLineDash([])}cx.restore();
 // амбиент: светлячки и пыльца
 if(AMB.length<6&&T%18===0){const fx=x0+Math.random()*VIEW,fy=y0+Math.random()*vh;AMB.push({x:fx,y:fy,l:0,m:240+Math.random()*200,ph:Math.random()*6.28,ff:Math.random()<.5})}
@@ -2360,7 +2360,7 @@ function dashLeft(){const el=$('dleft');if(!el)return;DASH.sig=dashLeftSig();let
  if(!ACT){el.innerHTML='<div class="dprof"><div class="dav">?</div><div><b>Гость</b><span>Войди, чтобы были друзья и пати</span></div></div><button class="dbtn" onclick="bldOpen(\'acc\')">Войти / создать аккаунт</button>';return}
  h+='<div class="dprof"><div class="dav'+(ACT.avatar?' hasav':'')+'"'+(ACT.avatar?' style="background:url('+ACT.avatar+') center/cover"':'')+'>'+(ACT.avatar?'':esc(myNick().slice(0,1).toUpperCase()))+'</div><div><b>'+esc(myNick())+'</b><span>'+(PR.party?'В пати · ':'')+'В главном меню</span></div></div>';
  const on=(FR.list||[]).filter(f=>isOn(f.uid)),off=(FR.list||[]).filter(f=>!isOn(f.uid)),P=PR.party,lead=P&&P.lead===ACT.uid;
- h+='<div class="dsec"><span>Друзья</span><button title="Добавить друга / заявки" onclick="frOpen()">+'+((FR.inc||[]).length+PR.inv.length?' <i>'+((FR.inc||[]).length+PR.inv.length)+'</i>':'')+'</button></div>';
+ h+='<div class="dsec"><span>Друзья</span><button title="Друзья и приглашения" onclick="frOpen()">+'+(PR.inv.length?' <i>'+(PR.inv.length)+'</i>':'')+'</button></div>';
  if(PR.inv.length)h+=PR.inv.map(q=>'<div class="dfr inv"><i class="fdot on"></i>'+avH(q.u,q.nick,30)+'<span><b>'+esc(q.nick)+'</b><small>зовёт '+(q.t==='p'?'в пати':'в лобби')+'</small></span><button onclick="'+(q.t==='p'?'prAcceptP':'prAcceptL')+'(\''+q.u+'\')">Да</button><button class="no" onclick="prDecl(\''+q.t+'\',\''+q.u+'\')">✕</button></div>').join('');
  const row=f=>{const inP=P&&P.m.some(x=>x.uid===f.uid),can=isOn(f.uid)&&!inP&&(!P||lead)&&(!P||P.m.length<PMAX);return'<div class="dfr'+(isOn(f.uid)?'':' off')+'"><i class="fdot'+(isOn(f.uid)?' on':'')+'"></i>'+avH(f.uid,f.nick,30)+'<span><b>'+esc(f.nick)+'</b><small>'+(inP?'в твоём пати':isOn(f.uid)?'в сети':'не в сети')+'</small></span>'+(can?'<button onclick="prInvite(\''+f.uid+'\')">В пати</button>':'')+'</div>'};
  h+='<details open><summary>В сети <b>'+on.length+'</b></summary>'+(on.length?on.map(row).join(''):'<p class="dno">Никого в сети</p>')+'</details>';
@@ -2449,7 +2449,7 @@ async function frQuery(col,field,op,val){const r=await fsReq(':runQuery',{method
 async function frLoad(force){if(!ACT||FR.busy)return;if(!force&&Date.now()-FR.t<25000)return;FR.busy=true;FR.t=Date.now();
 try{await frNickDoc();const [fl,inc,out]=await Promise.all([frQuery('friends','u','ARRAY_CONTAINS',ACT.uid),frQuery('freq','to','EQUAL',ACT.uid),frQuery('freq','from','EQUAL',ACT.uid)]);
 FR.list=fl.map(d=>{const o=d.a===ACT.uid?'b':'a';return{uid:d[o],nick:d[o+'n']||'Друг',id:d._id}}).sort((x,y)=>x.nick.localeCompare(y.nick));FR.inc=inc;FR.out=out;FR.err='';avLoad();
-const nw=inc.filter(q=>!FR.seen||!FR.seen[q._id]);FR.seen=Object.fromEntries(inc.map(q=>[q._id,1]));if(nw.length&&screen!=='g')ftoast(nw[0].fromNick+' хочет добавить тебя в друзья',[['Открыть',()=>frOpen()]]);
+const nw=inc.filter(q=>!FR.seen||!FR.seen[q._id]);FR.seen=Object.fromEntries(inc.map(q=>[q._id,1]));
 prPing()}catch(e){FR.err=fbErrText(e)}FR.busy=false;frBadge();if(frVis())frRender()}
 async function frAdd(){FR.msg='';const i=$('fr_in'),l=(i.value||'').trim().toLowerCase(),e=$('fr_e');if(!/^[a-z0-9_]{3,16}$/.test(l)){e.textContent='Введи логин друга (латиница, цифры, _).';return}
 if(l===ACT.login.toLowerCase()){e.textContent='Это твой логин 🙂';return}e.textContent='Ищу…';
@@ -2459,7 +2459,7 @@ const back=FR.inc.find(q=>q.from===d.uid);if(back){await frAccept(back);e.textCo
 await fsReq('/freq/'+ACT.uid+'_'+d.uid,{method:'PATCH',body:JSON.stringify(fsBody({from:ACT.uid,to:d.uid,fromNick:myNick(),toNick:d.nick,ts:Date.now()}))});i.value='';FR.msg='Заявка отправлена: '+d.nick+'. Когда примет — появится в списке.';frLoad(1)}catch(x){e.textContent=fbErrText(x)}}
 async function frAccept(q){try{await fsReq('/friends/'+frKey(q.from,q.to),{method:'PATCH',body:JSON.stringify(fsBody({u:[q.from,q.to].sort(),a:q.from,b:q.to,an:q.fromNick,bn:myNick(),ts:Date.now()}))});await fsReq('/freq/'+q._id,{method:'DELETE'});msgMenu(q.fromNick+' теперь твой друг');frLoad(1)}catch(x){alert(fbErrText(x))}}
 async function frDel(id,txt){if(txt&&!confirm(txt))return;try{await fsReq('/'+id,{method:'DELETE'});frLoad(1)}catch(x){alert(fbErrText(x))}}
-function frBadge(){const b=$('frb');if(!b)return;b.style.display=ACT?'':'none';const n=(FR.inc||[]).length+PR.inv.length;b.dataset.n=n||'';b.classList.toggle('pty',!!PR.party)}
+function frBadge(){const b=$('frb');if(!b)return;b.style.display=ACT?'':'none';const n=PR.inv.length;b.dataset.n=n||'';b.classList.toggle('pty',!!PR.party)}
 function frOpen(){if(!ACT){bldOpen('acc');return}if(dashIn()){dashGo('fr');frLoad(1);prStart();return}go('frd');frRender();frLoad(1);prStart()}
 // ---- живая связь
 async function prStart(){seenStart();if(!ACT||PR.peer||PR.bc||PR.want)return;PR.want=true;
@@ -2520,14 +2520,13 @@ if(PR.inv.length)h+='<div class="bsec"><h3>Приглашения</h3>'+PR.inv.m
 h+='<div class="bsec"><h3>Пати '+(P?P.m.length:1)+' / '+PMAX+'</h3>';
 if(P){h+=P.m.map(x=>'<div class="prow">'+avH(x.uid,x.uid===ACT.uid?myNick():x.nick,30)+'<span>'+(x.uid===P.lead?'👑 ':'')+'<b>'+esc(x.uid===ACT.uid?myNick()+' (ты)':x.nick)+'</b></span>'+(lead&&x.uid!==ACT.uid?'<button class="bbtn" onclick="prKick(\''+x.uid+'\')">Убрать</button>':'')+'</div>').join('')+'<p class="fhint">'+(lead?'Нажми в меню «Создать лобби» — вся пати зайдёт туда сама. Туда же можно позвать других друзей.':'Ждём, пока лидер создаст лобби — ты зайдёшь туда автоматически.')+'</p><div class="bbar"><button class="bbtn red" onclick="prLeave()">'+(lead?'Распустить пати':'Выйти из пати')+'</button>'+(lead?'<button class="bbtn gold" onclick="go(\'menu\');lobCreate()">Создать лобби</button>':'')+'</div>'}
 else h+='<p class="fhint">Ты один. Позови друзей в сети кнопкой «В пати» — играйте в одной команде. В пати до '+PMAX+' человек.</p>';
-h+='</div><div class="bsec"><h3>Добавить друга</h3><div class="fadd"><input id="fr_in" maxlength="16" placeholder="Логин друга" autocomplete="off" onkeydown="if(event.key===\'Enter\')frAdd()"><button class="bbtn gold" onclick="frAdd()">Отправить заявку</button></div><div class="bwarn" id="fr_e" style="color:#9dffb0">'+esc(FR.msg||'')+'</div><p class="fhint">Твой логин: <b>'+esc(ACT.login)+'</b> — скажи его другу, чтобы он добавил тебя.</p></div>';
-if(FR.inc.length)h+='<div class="bsec"><h3>Заявки в друзья</h3>'+FR.inc.map(q=>'<div class="prow"><span><b>'+esc(q.fromNick)+'</b> хочет дружить</span><button class="bbtn gold" onclick=\'frAccept('+JSON.stringify(q).replace(/'/g,'&#39;')+')\'>Принять</button><button class="bbtn" onclick="frDel(\'freq/'+q._id+'\')">Отклонить</button></div>').join('')+'</div>';
+h+='</div><div class="bsec"><p class="fhint">Друзей добавляй и принимай заявки в лаунчере (вкладка «Друзья» в аккаунте). Здесь — список, кто в сети, и приглашения в пати.</p>'+(HOSTED?'<div class="bbar"><button class="bbtn gold" onclick="goLauncher()">Открыть лаунчер</button></div>':'')+'</div>';
 h+='<div class="bsec"><h3>Друзья'+(FR.list?' · '+FR.list.filter(f=>isOn(f.uid)).length+' в сети':'')+'</h3>';
 if(FR.err)h+='<div class="berr">'+esc(FR.err)+'</div>';
-if(FR.list===null)h+='<p>Загрузка…</p>';else if(!FR.list.length)h+='<p class="fhint">Пока никого. Добавь друга по логину.</p>';
+if(FR.list===null)h+='<p>Загрузка…</p>';else if(!FR.list.length)h+='<p class="fhint">Пока никого. Добавь друга в лаунчере.</p>';
 else h+=FR.list.slice().sort((a,b)=>(isOn(b.uid)?1:0)-(isOn(a.uid)?1:0)).map(f=>{const inP=P&&P.m.some(x=>x.uid===f.uid),can=isOn(f.uid)&&!inP&&(!P||lead)&&(!P||P.m.length<PMAX);
  return'<div class="prow">'+dot(f.uid)+avH(f.uid,f.nick,32)+'<span><b>'+esc(f.nick)+'</b><br><small>'+(isOn(f.uid)?'в сети':'не в сети')+(inP?' · в твоём пати':'')+'</small></span>'+(can?'<button class="bbtn gold" onclick="prInvite(\''+f.uid+'\')">В пати</button>':'')+(isOn(f.uid)&&NET.code&&NET.pid>=0&&!ONL.on?'<button class="bbtn" onclick="prLobInv(\''+f.uid+'\')">В лобби</button>':'')+'<button class="bbtn red" onclick="frDel(\'friends/'+f.id+'\',\'Удалить '+esc(f.nick).replace(/'/g,'')+' из друзей?\')">✕</button></div>'}).join('');
-h+='</div>';if(FR.out.length)h+='<div class="bsec"><h3>Ждут ответа</h3>'+FR.out.map(q=>'<div class="prow"><span><b>'+esc(q.toNick)+'</b> — заявка отправлена</span><button class="bbtn" onclick="frDel(\'freq/'+q._id+'\')">Отменить</button></div>').join('')+'</div>';
+h+='</div>';
 el.innerHTML=h}
 
 // ===== СБОРКИ (гайды как в Доте) + АККАУНТЫ (Firebase) =====
