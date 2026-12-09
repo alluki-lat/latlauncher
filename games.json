@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 33
+    "version": 34
   },
   "games": [
     {
@@ -10,11 +10,11 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 337,
+      "version": 328,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Приглашения: игра сама ждёт соединения с другом и объясняет, почему не вышло"
+        "Паладин: новый скилл «Священный щит» (W) — щит союзным героям и солдатам в радиусе 250"
       ],
       "icon": "games/medieval/icon.jpg"
     },
