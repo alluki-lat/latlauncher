@@ -378,7 +378,7 @@ canvas.si{width:100%;height:100%;filter:none;border-radius:10px}
 @media (max-width:640px){#lhost{position:static;align-self:flex-end;margin-top:-6px}.lsides{margin-top:0}}
 #pick{overflow-y:auto;justify-content:flex-start;padding-top:22px}
 #g .sgseg,.sgseg{position:absolute;top:0;bottom:0;background:linear-gradient(#fff3c0,#e0a830);box-shadow:0 0 8px #ffd25e;pointer-events:none;z-index:2}
-#cine{display:none;position:fixed;inset:0;z-index:200;background:#000;color:#fff;touch-action:none}html.cin #cine{display:block}#cine canvas{position:absolute;inset:0}#cine .ctit{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;opacity:0;pointer-events:none;font-family:Georgia,serif;text-shadow:0 0 30px rgba(255,190,80,.8),0 3px 0 #000}#cine .ctit b{display:block;font-size:min(14vw,84px);letter-spacing:.2em;color:#ffe9a8;padding-left:.2em}#cine .ctit small{display:block;font:700 14px system-ui;letter-spacing:.7em;color:#d9b24a;margin-top:6px}#cine .csk{position:absolute;bottom:calc(10vh*.7);left:0;right:0;text-align:center;font:12px system-ui;color:#fff6;letter-spacing:.1em;pointer-events:none}
+#cine{display:none;position:fixed;inset:0;z-index:200;background:#000;color:#fff;touch-action:none}html.cin #cine{display:block}#cine canvas{position:absolute;inset:0}#cine .ctit{position:absolute;left:50%;top:44%;padding:34px 56px 40px;background:linear-gradient(#5a1414,#2c0808);border:3px solid #d9b24a;outline:1px solid #6b4a1a;outline-offset:5px;box-shadow:0 20px 60px #000c,inset 0 0 40px #0008;clip-path:inset(0 0 100% 0);transform:translate(-50%,-50%);text-align:center;opacity:0;pointer-events:none;font-family:Georgia,serif;text-shadow:0 0 30px rgba(255,190,80,.8),0 3px 0 #000}#cine .ctit b{display:block;font-size:min(14vw,84px);letter-spacing:.2em;color:#ffe9a8;padding-left:.2em}#cine .ctit:after{content:'';position:absolute;left:-3px;right:-3px;bottom:-26px;height:26px;background:linear-gradient(135deg,#2c0808 50%,transparent 50%) 0 0/26px 26px repeat-x,linear-gradient(225deg,#2c0808 50%,transparent 50%) 13px 0/26px 26px repeat-x;filter:drop-shadow(0 3px 0 #d9b24a)}#cine .ctit.on b{animation:ctGlow 1.6s ease-in-out infinite alternate}@keyframes ctGlow{to{text-shadow:0 0 40px rgba(255,210,120,1),0 3px 0 #000}}#cine .ctit small{display:block;font:700 14px system-ui;letter-spacing:.7em;color:#d9b24a;margin-top:6px}#cine .csk{position:absolute;bottom:calc(10vh*.7);left:0;right:0;text-align:center;font:12px system-ui;color:#fff6;letter-spacing:.1em;pointer-events:none}
 #cine .cnm{position:absolute;left:7vw;bottom:17vh;opacity:0;pointer-events:none;font-family:Georgia,serif;text-shadow:0 2px 12px #000}#cine .cnm.rt{left:auto;right:7vw;text-align:right}#cine .cnm b{display:block;font-size:min(9vw,52px);letter-spacing:.18em;color:#fff3d6;border-top:2px solid #d9b24a;padding-top:6px}#cine .cnm small{display:block;font:italic 15px Georgia,serif;color:#d9c39a;letter-spacing:.08em;margin-bottom:6px}
 #intro{position:fixed;inset:0;z-index:90;pointer-events:none;display:grid;place-items:center;background:#000;animation:inBg 3s ease forwards}
 #intro .ir{position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent 0 8%,rgba(255,215,120,.18) 10% 12%,transparent 14% 33%,rgba(255,215,120,.15) 35% 37%,transparent 39% 58%,rgba(255,215,120,.18) 60% 62%,transparent 64% 83%,rgba(255,215,120,.15) 85% 87%,transparent 89%);animation:inSpin 3s linear forwards,inRays 3s ease forwards}
@@ -2025,7 +2025,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw})}
 // ===== Ультраграфика =====
-const VER=331,EVER=275;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=332,EVER=276;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -3692,19 +3692,18 @@ function cinePlay(){const root=$('cine');if(!root||!UG){document.documentElement
 root.innerHTML='<canvas></canvas><div class="cnm"><small></small><b></b></div><div class="ctit"><b>MEDIEVAL</b><small>Enhanced</small></div><div class="csk">Нажми, чтобы пропустить</div>';
 const cv2=root.firstChild;cv2.dataset.ug='1';const c=cv2.getContext('2d'),NM=root.querySelector('.cnm'),TL=root.querySelector('.ctit');let W=0,Hh=0,dpr=1;
 const rs=()=>{dpr=Math.min(1.5,devicePixelRatio||1);W=innerWidth;Hh=innerHeight;cv2.width=Math.round(W*dpr);cv2.height=Math.round(Hh*dpr);cv2.style.width=W+'px';cv2.style.height=Hh+'px'};rs();addEventListener('resize',rs);
-const D=11.8,SLOW0=4.6,SLOW1=7.8,TS=.07;let done=false,end=0,au=null;const t0=performance.now();
+const D=10.8,SLOW0=4.6,SLOW1=7.8,TS=.07;let done=false,end=0,au=null;const t0=performance.now();
 const E=(a,b,p)=>a+(b-a)*p,ez=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,cl=v=>Math.max(0,Math.min(1,v));
 // sim time: normal, then slow-mo, then normal again
 const ST=t=>t<SLOW0?t:t<SLOW1?SLOW0+(t-SLOW0)*TS:SLOW0+(SLOW1-SLOW0)*TS+(t-SLOW1);
 const MEET=SLOW0+.32;// sim time when the two clash
 // shots: [start,end,cam from,cam to, name]
 const SH=[[0,1,{x:0,y:-60,z:1.1,r:0},{x:0,y:-60,z:1.1,r:0}],
-[1,2.4,{x:-262,y:-48,z:3.1,r:.03},{x:-255,y:-52,z:3.6,r:.05},'ВОИН','Сталь, что не гнётся'],
-[2.4,3.6,{x:262,y:-20,z:3.0,r:-.07},{x:262,y:-40,z:2.6,r:-.04},'НЕКРОМАНТ','Смерть — лишь начало'],
+[1,2.4,{x:-262,y:-48,z:3.1,r:.03},{x:-255,y:-52,z:3.6,r:.05}],
+[2.4,3.6,{x:262,y:-20,z:3.0,r:-.07},{x:262,y:-40,z:2.6,r:-.04}],
 [3.6,SLOW0,{x:-80,y:-70,z:1.25,r:.02},{x:0,y:-60,z:1.55,r:.06}],
 [SLOW0,SLOW1,{x:0,y:-55,z:1.7,r:-.12},{x:0,y:-62,z:3.3,r:.11}],
-[SLOW1,8.7,{x:30,y:-50,z:2.4,r:0,m:1},{x:30,y:-50,z:2.0,r:0,m:1}],
-[8.7,D+.5,{x:0,y:-60,z:2.2,r:0},{x:0,y:-115,z:1.05,r:0}]];
+[SLOW1,D+.5,{x:30,y:-50,z:2.4,r:0,m:1},{x:30,y:-55,z:1.8,r:.02,m:1}]];
 const cam=t=>{const s=SH.find(q=>t>=q[0]&&t<q[1])||SH[SH.length-1],p=ez(cl((t-s[0])/(s[1]-s[0]))),a=s[2],b=s[3];return{x:E(a.x,b.x,p),y:E(a.y,b.y,p),z:E(a.z,b.z,p),r:E(a.r,b.r,p),m:a.m||0,s,p,i:SH.indexOf(s)}};
 const warX=st=>st<3.6?-260:-260+220*ez(cl((st-3.6)/(MEET-3.6))),necX=st=>st<3.6?260:260-220*ez(cl((st-3.6)/(MEET-3.6)));
 const LINE=[2,0,1,3,10,4,5,6,7,8,9];
@@ -3776,7 +3775,7 @@ const bar=Hh*.11*Math.min(1,t/.8);c.fillStyle='#000';c.fillRect(0,0,W,bar);c.fil
 if(t<1){c.fillStyle='rgba(0,0,0,'+(1-cl((t-.4)/.6))+')';c.fillRect(0,0,W,Hh)}
 // подписи героев на крупных планах
 const nm=CM.s[4];if(nm){const p=cl((t-CM.s[0]-.15)/.35)*cl((CM.s[1]-t)/.2);NM.style.opacity=p;NM.style.transform='translateX('+(1-p)*-30+'px)';if(NM._n!==nm){NM._n=nm;NM.querySelector('b').textContent=nm;NM.querySelector('small').textContent=CM.s[5]}NM.classList.toggle('rt',CM.i===2)}else NM.style.opacity=0;
-const ta=cl((t-9.2)/.9);TL.style.opacity=ta;TL.style.transform='translate(-50%,-50%) scale('+(1.18-.18*ta)+')';TL.style.letterSpacing='';
+const dk=cl((t-8.4)/.6);if(dk>0){c.fillStyle='rgba(6,4,10,'+(dk*.72)+')';c.fillRect(0,0,W,Hh)}const ta=cl((t-8.6)/.7),te=1-Math.pow(1-ta,3);TL.style.opacity=ta>0?1:0;TL.style.clipPath='inset(0 0 '+((1-te)*100)+'% 0)';TL.style.transform='translate(-50%,-50%) translateY('+((1-te)*-40)+'px)';TL.classList.toggle('on',ta>=1);
 if(t>D-.8){c.fillStyle='rgba(0,0,0,'+cl((t-(D-.8))/.8)+')';c.fillRect(0,0,W,Hh)}
 if(t>=D&&!end){end=1;fin()}})(performance.now());
 setTimeout(()=>{document.documentElement.classList.remove('cin')},20000)}
