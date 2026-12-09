@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 39
+    "version": 40
   },
   "games": [
     {
@@ -10,11 +10,11 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 333,
+      "version": 334,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Enhanced: в заставке плавный переход камеры между героями, в конце — логотип Medieval на чёрном экране"
+        "Enhanced: заставка плавнее, в конце — только надпись MEDIEVAL на чёрном"
       ],
       "icon": "games/medieval/icon.jpg"
     },
