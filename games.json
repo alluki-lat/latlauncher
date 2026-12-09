@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 36
+    "version": 37
   },
   "games": [
     {
@@ -10,12 +10,11 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 330,
+      "version": 331,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Enhanced: заставка при запуске (герои сражаются, музыка), затем меню",
-        "Enhanced: иконки героев в сборках теперь новые"
+        "Enhanced: новая заставка — крупные планы героев, замедление времени перед ударом, взрыв и общий план"
       ],
       "icon": "games/medieval/icon.jpg"
     },
