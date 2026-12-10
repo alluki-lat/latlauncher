@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 42
+    "version": 43
   },
   "games": [
     {
@@ -10,11 +10,11 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 336,
+      "version": 337,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Волшебник теней: новые Enhanced-иконки и анимации всех скиллов"
+        "Волшебник теней: невидимость из «Шага в тень» спадает при движении"
       ],
       "icon": "games/medieval/icon.jpg"
     },
