@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 40
+    "version": 41
   },
   "games": [
     {
@@ -10,11 +10,12 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 334,
+      "version": 335,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Enhanced: заставка плавнее, в конце — только надпись MEDIEVAL на чёрном"
+        "Новый герой: Волшебник теней — зеркало, сфера тени, шаг в тень, тысяча теней и подмена",
+        "Обычная и Enhanced версии героя, иконки, демо"
       ],
       "icon": "games/medieval/icon.jpg"
     },
