@@ -462,7 +462,7 @@ let VIEW=520;const W=3000,MH=3000;let cv=$('cv');let cx=cv.getContext('2d');cons
 var DEMO={wh:[],on:false,busy:false,q:[],end:0,cur:null,b:null,w0:null,sv:null};
 function go(id){if(DEMO.busy&&id==='g')return;if(screen!==id&&!DEMO.on)setTimeout(()=>{try{if(typeof stBcast==='function'){stBcast();SEENP=0;seenSoon()}}catch(e){}},50);if(DEMO.on&&id!=='wiki')demoStop();if(id==='wiki'){const v=$('wkv');if(v)v.textContent='Вики · версия '+WVER}if(screen!==id)ugWipe();if(id==='menu'||id==='pick')netClose();if(id==='pick')$('find').textContent=PMODE==='online'?'Далее':'Найти игру';screen=id;document.querySelectorAll('.s').forEach(e=>e.classList.toggle('on',e.id===id));mc.style.display=id==='g'?'none':'block';try{musUpd()}catch(e){}try{dashUpd()}catch(e){}}
 const circ=(c,x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()};
-let HGL=null,HGC=null;function glow(c,x,y,r,col,a){if(HGL&&c===HGC){const m=c.getTransform(),px=m.a*x+m.c*y+m.e,py=m.b*x+m.d*y+m.f;HGL.push([px,py,r*Math.hypot(m.a,m.b),col,a]);return}c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'#000');c.fillStyle=g;circ(c,x,y,r);c.restore()}
+let HGL=null,HGC=null;function glow(c,x,y,r,col,a){if(HGL&&c===HGC){const m=c.getTransform(),px=m.a*x+m.c*y+m.e,py=m.b*x+m.d*y+m.f;HGL.push([px,py,r*Math.hypot(m.a,m.b),col,a]);return}c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;circ(c,x,y,r);c.restore()}
 let AP=0;
 function drawSquire(c,x,y,r,t,mv,f){c.save();c.translate(x,y);c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(0,r*.9,r*.8,r*.32,0,0,7);c.fill();c.scale(f,1);
 const a=AP,ph=t*.45,sw=Math.sin(ph)*(mv?1:0),b=mv?-Math.abs(Math.sin(ph))*r*.14:Math.sin(t*.08)*r*.04;
@@ -2115,7 +2115,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0})}
 // ===== Ультраграфика =====
-const VER=345,EVER=284;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=346,EVER=285;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
