@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 46
+    "version": 47
   },
   "games": [
     {
@@ -10,11 +10,12 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 340,
+      "version": 341,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Статус пати у друзей обновляется сразу"
+        "Скины! Сокровищница I: 6 обычных скинов и бессмертный «Пламя Завоевателя» для Воина",
+        "Бессмертный меняет иконку и анимацию «Рывка щитом»"
       ],
       "icon": "games/medieval/icon.jpg"
     },
