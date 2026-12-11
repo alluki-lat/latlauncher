@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 48
+    "version": 49
   },
   "games": [
     {
@@ -10,12 +10,11 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 342,
+      "version": 343,
       "updated": "2026-12-08",
       "color": "#8b6dff",
       "notes": [
-        "Скины стали предметами: у героев 3 слота — шляпа, голова, тело",
-        "Крутка как в Доте и окно «Снаряжение»"
+        "Снаряжение в стиле Доты: большой предпросмотр, слоты слева, карточки предметов, фильтры"
       ],
       "icon": "games/medieval/icon.jpg"
     },
