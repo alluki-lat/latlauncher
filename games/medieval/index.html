@@ -2136,7 +2136,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0})}
 // ===== Ультраграфика =====
-const VER=358,EVER=297;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=359,EVER=298;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -3547,7 +3547,7 @@ function skOrnS(c,k,P,x,y,r,t,mv,f,U){if(!(P.w==='imm_smag'||P.w==='imm_sarc'||P
 
 // ===== СОКРОВИЩНИЦА 4: случайные герои + бессмертный Веспер =====
 Object.assign(SETS,{
- steam:{k:4,n:'Паровой механик'},pump:{k:7,n:'Тыквенная ведьма'},flame:{k:9,n:'Пламенный дух'},dknight:{k:10,n:'Тёмный рыцарь'},moonw:{k:11,n:'Лунный странник'},jester:{k:12,n:'Королевский шут'},
+ jester:{k:12,n:'Королевский шут'},star:{k:1,n:'Звездочёт'},flame:{k:9,n:'Пламенный дух'},capt:{k:3,n:'Морской капитан'},jarl:{k:0,n:'Северный ярл'},pump:{k:7,n:'Тыквенная ведьма'},
  imm_vsp:{k:9,n:'Саван Полярного Сияния',imm:1,it:1,slot:'b',skn:'Цепи призраков'}});
 Object.assign(SKT,{
  steam:{h:{h:30,s:.6,lm:.9,la:.02},b:{h:28,s:.45,lm:.85,la:0},w:{h:40,s:.7,lm:1,la:.05},g:35},
@@ -3556,8 +3556,11 @@ Object.assign(SKT,{
  dknight:{h:{h:0,s:.15,lm:.45,la:0},b:{h:355,s:.35,lm:.5,la:0},w:{h:0,s:.2,lm:.5,la:0},g:0},
  moonw:{h:{h:215,s:.25,lm:1.3,la:.12},b:{h:225,s:.5,lm:.9,la:.04},w:{h:205,s:.4,lm:1.2,la:.1},g:200},
  jester:{h:{h:225,s:.65,lm:.9,la:0},b:{h:225,s:.55,lm:.9,la:0},w:{h:48,s:.8,lm:1,la:.05},g:50},
+ jarl:{h:{h:210,s:.25,lm:.9,la:.05},b:{h:20,s:.45,lm:.8,la:0},w:{h:200,s:.4,lm:1,la:.1},g:190},
+ star:{h:{h:235,s:.55,lm:.55,la:0},b:{h:240,s:.5,lm:.6,la:0},w:{h:48,s:.7,lm:1,la:.1},g:50},
+ capt:{h:{h:215,s:.55,lm:.6,la:0},b:{h:210,s:.5,lm:.65,la:0},w:{h:40,s:.6,lm:1,la:.05},g:45},
  imm_vsp:{b:{h:285,s:.6,lm:.95,la:.03},g:160}});
-Object.assign(SKP,{steam:['Цилиндр механика','Кожаный жилет с шестернями','Паровой инструмент'],pump:['Тыквенная шляпа','Платье летучих мышей','Тыквенное зелье'],flame:['Огненный капюшон','Пылающий саван','Клинок пламени'],dknight:['Шлем тёмного рыцаря','Броня тёмного рыцаря','Молот тьмы'],moonw:['Лунный капюшон','Мантия ночного неба','Посох полумесяца'],jester:['Колпак с бубенцами','Камзол шута','Карты судьбы'],imm_vsp:['','Саван Полярного Сияния','']});
+Object.assign(SKP,{jarl:['Рогатый шлем ярла','Меховая броня ярла','Рунный меч ярла'],star:['Колпак звездочёта','Мантия созвездий','Посох полярной звезды'],capt:['Треуголка капитана','Мундир капитана','Якорь-булава'],steam:['Цилиндр механика','Кожаный жилет с шестернями','Паровой инструмент'],pump:['Тыквенная шляпа','Платье летучих мышей','Тыквенное зелье'],flame:['Огненный капюшон','Пылающий саван','Клинок пламени'],dknight:['Шлем тёмного рыцаря','Броня тёмного рыцаря','Молот тьмы'],moonw:['Лунный капюшон','Мантия ночного неба','Посох полумесяца'],jester:['Колпак с бубенцами','Камзол шута','Карты судьбы'],imm_vsp:['','Саван Полярного Сияния','']});
 {const add=(k,o)=>{SKPC[k]=SKPC[k]||{};for(const s in o)SKPC[k][s]=[...new Set([...(SKPC[k][s]||[]),...o[s]])]};
  add(4,{h:['#3b4f7a','#5a78b0','#1e2e5a','#f3efe4','#f8f4ea','#c08a3a','rgba(160,220,255,.45)','rgba(150,220,255,.55)'],b:['#6b4a2b','#6f8fa8','#e6e2da','#caa24a','#9aa3ae','#8a6a3f','#4a3420','#8a6a42','#b8b4aa','#e0b23a','#9a7a4f','#4a3a22','#97aec0','#435665'],w:['#7a4a22','#5a3a1f','#a8774a','#4a2e16','#eee']});
  add(7,{h:['#e8553a','#ff7a4a','#a02a14'],b:['#2f4a3a','#1c2c23','#697d71'],w:['#9be26a','rgba(255,255,255,.25)','rgba(230,245,255,.35)']});
@@ -3566,14 +3569,27 @@ Object.assign(SKP,{steam:['Цилиндр механика','Кожаный жи
  add(11,{b:['#1d1433','#2a1d45','#3a2a5a','#8a5cff','#0a0614','#3a2766','#2a1660','#7a4ce0','#140a28','#4a3466','#1a1028','rgba(120,80,200,.35)','#4a2a8a'],w:['#b48cff','#1a0e08','#5a3a26','#d8ccff','rgba(190,150,255,0.5)','#c8a0ff']});
  add(12,{h:['#8a1222','#d8d0c0','#f6f2e6'],b:['#a8202e','#d8a838','#2f4a2a','#6a0e18','#d0303e','#ffe08a','#9a6a18','#3a200e','#d8c08a','#fbf0d0','#a8781a','#8a5a2a','#22401e','#7a5a2a','#1a3018','#c8303e','#7a1420'],w:['#ff6a7a','#e8c060']})}
 IMMS.imm_vsp={k:9,i:2,sl:'b'};
-const TRE4={id:'t4',n:'Сокровищница IV',ru:'Сокровищница 4',sub:'Саван Полярного Сияния',reg:['steam','pump','flame','dknight','moonw','jester'],imm:'imm_vsp',ch:.1,pity:8,pk:'pity4',cls:'t4',top:'MEDIEVAL',logo:'СОКРОВИЩНИЦА IV',title:'Сокровищница IV',topN:'бессмертного',desc:'6 наборов по 3 предмета для случайных героев: Изобретатель, Ведьма, Веспер, Паладин, Волшебник теней и Фокусник. С шансом 10% — бессмертный <b style="color:#7affd0">Саван Полярного Сияния</b> для Веспера: северное сияние вокруг призрака, новая иконка и анимация «Цепей призраков».',note:'Обычный набор — 90%, бессмертный — 10%'};
+const TRE4={id:'t4',n:'Сокровищница IV',ru:'Сокровищница 4',sub:'Саван Полярного Сияния',reg:['jester','star','flame','capt','jarl','pump'],imm:'imm_vsp',ch:.1,pity:8,pk:'pity4',cls:'t4',top:'MEDIEVAL',logo:'СОКРОВИЩНИЦА IV',title:'Сокровищница IV',topN:'бессмертного',desc:'6 наборов по 3 предмета для случайных героев: Фокусник, Маг, Веспер, Кастелян, Воин и Ведьма. С шансом 10% — бессмертный <b style="color:#7affd0">Саван Полярного Сияния</b> для Веспера: северное сияние вокруг призрака, новая иконка и анимация «Цепей призраков».',note:'Обычный набор — 90%, бессмертный — 10%'};
 TRES.t4=TRE4;
-function skOrn4(c,k,P,x,y,r,t,mv,f,U){const ids=['steam','pump','flame','dknight','moonw','jester','imm_vsp'];if(!ids.some(z=>P.h===z||P.b===z||P.w===z))return;
+function skOrn4(c,k,P,x,y,r,t,mv,f,U){const ids=['jester','star','flame','capt','jarl','pump','imm_vsp'];if(!ids.some(z=>P.h===z||P.b===z||P.w===z))return;
  const a=AP,b=U?(mv?-Math.abs(Math.sin(t*.4))*r*.05:Math.sin(t*.08)*r*.015):Math.sin(t*(mv?.4:.08))*(mv?r*.1:r*.05);
  c.save();c.translate(x,y);c.scale(f,1);if(k!==9&&k!==10&&k!==11)c.translate(a*r*.3,b);c.lineJoin='round';const ol=U?'rgba(20,10,20,.5)':null;
+ const W=(dx,dy,rot,fn)=>{c.save();c.translate(r*dx,r*dy);c.rotate(rot);fn();c.restore()},sw=Math.sin(t*.4)*(mv?1:0),swR=(i0,amp,ar)=>a>0?ar(a):i0+sw*amp;
  const st=(x0,y0,s0,col)=>{c.fillStyle=col;c.beginPath();for(let q=0;q<10;q++){const an=q*.628-1.57,rr=q%2?s0*.42:s0;c.lineTo(x0+Math.cos(an)*rr,y0+Math.sin(an)*rr)}c.closePath();c.fill()};
  const gear=(x0,y0,R0,rot,col)=>{c.save();c.translate(x0,y0);c.rotate(rot);c.fillStyle=col;c.beginPath();for(let q=0;q<16;q++){const an=q*Math.PI/8,rr=q%2?R0:R0*1.3;c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}c.closePath();c.fill();c.fillStyle='#3a2410';c.beginPath();c.arc(0,0,R0*.4,0,7);c.fill();c.restore()};
  const fl=(x0,y0,s0,ph)=>skFlame(c,x0,y0,s0,t,ph);
+ // Северный ярл
+ if(k===0&&P.h==='jarl'){for(const s of[-1,1]){c.fillStyle='#fffaf0';c.beginPath();c.moveTo(s*r*.42,-r*1.0);c.quadraticCurveTo(s*r*.78,-r*1.2,s*r*.7,-r*1.5);c.quadraticCurveTo(s*r*.56,-r*1.22,s*r*.3,-r*1.12);c.closePath();c.fill();if(ol){c.strokeStyle=ol;c.lineWidth=1;c.stroke()}c.strokeStyle='rgba(160,140,100,.6)';c.lineWidth=r*.015;for(let q=1;q<4;q++){c.beginPath();c.moveTo(s*r*(.4+q*.08),-r*(1.06+q*.08));c.lineTo(s*r*(.36+q*.06),-r*(1.12+q*.07));c.stroke()}}}
+ if(k===0&&P.b==='jarl'){for(const s of[-1,1]){c.fillStyle='#8a6a48';for(let q=0;q<5;q++){c.beginPath();c.arc(s*r*(.36+q*.08),-r*(.34-Math.sin(q)*.04),r*.11,0,7);c.fill()}c.fillStyle='#b89068';for(let q=0;q<4;q++){c.beginPath();c.arc(s*r*(.4+q*.08),-r*.4,r*.05,0,7);c.fill()}}c.fillStyle='#c8c8d0';c.beginPath();c.arc(0,r*.05,r*.1,0,7);c.fill();c.strokeStyle='#5a6474';c.lineWidth=r*.02;c.stroke()}
+ if(k===0&&P.w==='jarl'){W(.8,.2,swR(-.4,.5,a=>-2+(1-a)*3.2),()=>{c.fillStyle='#9fe8ff';for(let q=0;q<4;q++){c.fillRect(-r*.025,-r*(.3+q*.2),r*.05,r*.08)}if(U)glow(c,0,-r*.6,r*.4,'#6fd0ff',.35)})}
+ // Звездочёт
+ if(k===1&&P.h==='star'){st(-r*.15,-r*1.3,r*.09,'#ffe9a0');st(r*.12,-r*1.55,r*.06,'#fff3c0');st(r*.25,-r*1.05,r*.05,'#ffe9a0');c.fillStyle='#ffe9a0';c.beginPath();c.arc(0,-r*1.92,r*.1,.6,5.6);c.arc(r*.04,-r*1.92,r*.08,5.6,.6,true);c.fill()}
+ if(k===1&&P.b==='star'){c.strokeStyle='rgba(255,240,180,.7)';c.lineWidth=r*.015;const pts=[[-.4,.1],[-.25,.35],[-.45,.6],[.3,.15],[.45,.4],[.25,.65]];c.beginPath();c.moveTo(r*pts[0][0],r*pts[0][1]);c.lineTo(r*pts[1][0],r*pts[1][1]);c.lineTo(r*pts[2][0],r*pts[2][1]);c.moveTo(r*pts[3][0],r*pts[3][1]);c.lineTo(r*pts[4][0],r*pts[4][1]);c.lineTo(r*pts[5][0],r*pts[5][1]);c.stroke();for(const[px,py]of pts)st(r*px,r*py,r*.05,'#fff3c0')}
+ if(k===1&&P.w==='star'){st(r*.9,-r*1.2,r*.22,'#fff3c0');if(U)glow(c,r*.9,-r*1.2,r*.5,'#ffe08a',.5);skSpark(c,r*.9,-r*1.2,r*.4,4,t,'#fffbe0',r*.05)}
+ // Морской капитан
+ if(k===3&&P.h==='capt'){c.fillStyle='#1a2a4a';c.beginPath();c.moveTo(-r*.7,-r*1.05);c.quadraticCurveTo(0,-r*1.65,r*.7,-r*1.05);c.quadraticCurveTo(0,-r*1.2,-r*.7,-r*1.05);c.fill();c.strokeStyle='#e8c14a';c.lineWidth=r*.04;c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(0,-r*1.3,r*.08,0,7);c.fill();c.fillStyle='#1a1a1a';c.fillRect(-r*.04,-r*1.34,r*.08,r*.03)}
+ if(k===3&&P.b==='capt'){c.fillStyle='#e8c14a';for(let q=0;q<3;q++)for(const s of[-1,1]){c.beginPath();c.arc(s*r*.16,-r*.15+q*r*.2,r*.04,0,7);c.fill()}for(const s of[-1,1]){c.fillStyle='#e8c14a';c.fillRect(s>0?r*.42:-r*.62,-r*.36,r*.2,r*.06);for(let q=0;q<3;q++)c.fillRect(s>0?r*(.44+q*.06):-r*(.6-q*.06),-r*.3,r*.02,r*.1)}}
+ if(k===3&&P.w==='capt'){W(.8,.2,swR(-.4,.5,a=>-2+(1-a)*3.2),()=>{c.strokeStyle='#c8d0da';c.lineWidth=r*.06;c.beginPath();c.arc(0,-r*.95,r*.22,.2,Math.PI-.2);c.stroke();c.beginPath();c.moveTo(-r*.12,-r*1.25);c.lineTo(r*.12,-r*1.25);c.stroke()})}
  // Паровой механик
  if(k===4&&P.h==='steam'){gear(-r*.3,-r*1.0,r*.1,t*.03,'#d8a040');gear(r*.05,-r*.96,r*.07,-t*.04,'#e8c060');if(U){c.save();c.globalAlpha=.35;for(let q=0;q<3;q++){const p=(t*.01+q/3)%1;c.fillStyle='#fff';c.beginPath();c.arc(r*.35+Math.sin(q+t*.05)*r*.05,-r*1.3-p*r*.5,r*(.05+p*.08),0,7);c.fill()}c.restore()}}
  if(k===4&&P.b==='steam'){gear(-r*.22,-r*.1,r*.09,t*.02,'#d8a040');gear(r*.18,r*.12,r*.07,-t*.03,'#e8c060');c.strokeStyle='#8a5a20';c.lineWidth=r*.03;c.beginPath();c.moveTo(-r*.4,r*.35);c.lineTo(r*.4,r*.35);c.stroke()}
