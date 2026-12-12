@@ -2163,7 +2163,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0,fe:fxFor(k,i,mySkin(k),true,o.nw)||0})}
 // ===== Ультраграфика =====
-const VER=372,EVER=311;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=373,EVER=312;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -2472,7 +2472,7 @@ let tm=INTRO+4*BAR;for(const [m,bl] of MEL){add(horn(m,bl*BEAT*.98),tm,0,.42,1);
 let mx=1e-6;for(let i=0;i<N;i++)mx=Math.max(mx,Math.abs(L[i]),Math.abs(R[i]));const th=Math.tanh(1.2);for(let i=0;i<N;i++){L[i]=Math.tanh(L[i]/mx*.89*1.2)/th*.97;R[i]=Math.tanh(R[i]/mx*.89*1.2)/th*.97}
 return {L,R,N,INTRO,END:INTRO+BODY}}
 function musWant(){return MUS.on&&screen!=='g'}
-function musRender2(SR,TR){const BPM=TR===1?116:76,BEAT=60/BPM,BAR=4*BEAT,INTRO=TR===1?2.2:3.5,BODY=16*BAR,N=Math.ceil((INTRO+BODY)*SR),L=new Float32Array(N),R=new Float32Array(N),BN=Math.round(BODY*SR),I0=Math.round(INTRO*SR);
+function musRender2(SR,TR){const BPM=[0,116,76,132,96][TR],BEAT=60/BPM,BAR=4*BEAT,INTRO=[0,2.2,3.5,2.6,2.4][TR],BODY=16*BAR,N=Math.ceil((INTRO+BODY)*SR),L=new Float32Array(N),R=new Float32Array(N),BN=Math.round(BODY*SR),I0=Math.round(INTRO*SR);
 let seed=TR*31+5;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff*2-1};
 const add=(sig,t,pan,g,loop)=>{const pl=Math.sqrt(.5*(1-(pan||0))),pr=Math.sqrt(.5*(1+(pan||0)));g=g==null?1:g;let i0=Math.round(t*SR);for(let n=0;n<sig.length;n++){let i=i0+n;if(loop){i=I0+((i-I0)%BN+BN)%BN}else if(i>=N)break;const v=sig[n]*g;L[i]+=v*pl;R[i]+=v*pr}};
 const lp=(x,a)=>{let acc=0;for(let n=0;n<x.length;n++){acc+=a*(x[n]-acc);x[n]=acc}return x};
@@ -2484,7 +2484,30 @@ const bell=(m,dur)=>{const n=Math.round(SR*dur),s=new Float32Array(n),f=NOTE(m);
 const bass=(m,dur)=>{const n=Math.round(SR*dur),s=new Float32Array(n),f=NOTE(m);for(let i=0;i<n;i++){const t=i/SR;s[i]=(Math.sin(2*Math.PI*f*t)+.25*Math.sin(4*Math.PI*f*t))*Math.min(1,t/.02)*Math.exp(-t*1.6)*.55}return s};
 const drum=(g,f0)=>{const n=Math.round(SR*.6),s=new Float32Array(n);let ph=0;for(let i=0;i<n;i++){const t=i/SR,f=f0*1.6*Math.exp(-t*9)+f0;ph+=2*Math.PI*f/SR;s[i]=(Math.sin(ph)*Math.exp(-t*7)+.2*rnd()*Math.exp(-t*40))*g}return s};
 const tamb=g=>{const n=Math.round(SR*.14),s=new Float32Array(n);let a=0;for(let i=0;i<n;i++){const t=i/SR,x=rnd();a+=.6*(x-a);s[i]=(x-a)*Math.exp(-t*30)*g*(1+.5*Math.sin(2*Math.PI*2400*t))}return s};
-if(TR===1){// Таверна: соль мажор, лютня, флейта, бубен
+const horn=(m,dur)=>{const n=Math.round(SR*dur),s=new Float32Array(n);let ph=0;for(let i=0;i<n;i++){const t=i/SR,f=NOTE(m)*(1+.006*Math.sin(2*Math.PI*5.2*t)*Math.min(1,t/.3));ph+=2*Math.PI*f/SR;s[i]=(2*((ph/(2*Math.PI))%1)-1)+.5*Math.sin(ph)}lp(s,.06);for(let i=0;i<n;i++){const t=i/SR;s[i]*=.5*Math.min(1,t/.06)*Math.min(1,(dur-t)/.12)}return s};
+const stac=(m,dur)=>{const n=Math.round(SR*dur),s=new Float32Array(n);for(const d of[-.004,.004]){const f=NOTE(m)*(1+d);for(let i=0;i<n;i++)s[i]+=2*((i/SR*f)%1)-1}lp(s,.08);for(let i=0;i<n;i++){const t=i/SR;s[i]*=.35*Math.min(1,t/.01)*Math.exp(-t*7)}return s};
+const snr=()=>{const n=Math.round(SR*.3),s=new Float32Array(n);let a=0;for(let i=0;i<n;i++){const t=i/SR,x=rnd()*Math.exp(-t*16);a+=.06*(x-a);s[i]=.4*(x-a)+.25*Math.sin(2*Math.PI*200*t)*Math.exp(-t*22)}return s};
+const bird=()=>{const n=Math.round(SR*.5),s=new Float32Array(n);let ph=0;const k=2+(Math.abs(rnd())*3|0);for(let i=0;i<n;i++){const t=i/SR,q=Math.floor(t/.11);if(q>=k)break;const u=t-q*.11,f=3200+1600*(u/.07);ph+=2*Math.PI*f/SR;s[i]=Math.sin(ph)*Math.sin(Math.PI*Math.min(1,u/.07))*.25*(u<.07?1:0)}return s};
+if(TR===3){// Осада: ре минор, барабаны войны, струнное остинато, медь
+ const CH=[[50,53,57],[46,50,53],[48,52,55],[45,49,52]],BS=[38,34,36,33];
+ for(let q=0;q<6;q++)add(drum(.5+q*.1,55),.2+q*BEAT*.5,0,1);add(pad([38,45,50],INTRO+.6,.02),0,0,.6);
+ const D1=drum(1,52),D2=drum(.7,75),SN=snr(),ST={};const st=m=>ST[m]||(ST[m]=stac(m,BEAT/2));
+ for(let c8=0;c8<8;c8++){const c=c8%4,t0=INTRO+c8*2*BAR;add(pad(CH[c].map(x=>x-12),2*BAR+.3,.02),t0,0,.45,1);
+  for(let b=0;b<8;b++){const tb=t0+b*BEAT;add(D1,tb,0,b%2?.7:1,1);if(b%4===1||b%4===3)add(SN,tb,.1,1,1);if(b%8===7)for(let r=1;r<4;r++)add(SN,tb+r*BEAT/4,-.1,.4+r*.15,1);add(D2,tb+BEAT/2,.2,.5,1);
+   for(let q=0;q<4;q++){const m=[CH[c][0],CH[c][0]+12,CH[c][2],CH[c][0]+12][q];add(st(m),tb+q*BEAT/4,q%2?-.35:.35,.55,1)}add(bass(BS[c],BEAT*.45),tb,0,.9,1);add(bass(BS[c],BEAT*.45),tb+BEAT/2,0,.6,1)}}
+ const MEL=[[62,1.5],[64,.5],[65,1],[67,1],[69,2],[65,2],[70,1.5],[69,.5],[67,1],[65,1],[64,4],[62,1.5],[64,.5],[65,1],[69,1],[74,2],[72,2],[70,1],[69,1],[67,1],[64,1],[62,4]];
+ for(const st0 of[4,12]){let tm=INTRO+st0*BAR;for(const [m,bl] of MEL){add(horn(m,bl*BEAT*.97),tm,-.1,.4,1);add(horn(m-12,bl*BEAT*.97),tm,.1,.28,1);tm+=bl*BEAT}}
+}else if(TR===4){// Утро в деревне: фа мажор, арфа, свирель, птицы
+ const CH=[[53,57,60],[48,52,55],[50,53,57],[46,50,53]],BS=[41,36,38,34];
+ add(pad([41,48,53,57],INTRO+.8,.02),0,0,.6);for(let q=0;q<3;q++)add(bird(),.3+q*.6,q%2?.5:-.5,.5);
+ const PL={};const hp=m=>PL[m]||(PL[m]=pluck(NOTE(m),1,.997)),TB=tamb(.35),DR=drum(.45,90);
+ for(let c8=0;c8<8;c8++){const c=c8%4,t0=INTRO+c8*2*BAR;add(pad(CH[c].map(x=>x+12),2*BAR+.4,.02),t0,0,.25,1);
+  for(let b=0;b<8;b++){const tb=t0+b*BEAT;if(b%2===0)add(bass(BS[c],BEAT*1.8),tb,0,.7,1);if(b%4===0)add(DR,tb,0,1,1);if(b%2===1)add(TB,tb,.3,1,1);
+   const ar=[0,1,2,1];for(let q=0;q<2;q++)add(hp(CH[c][ar[(b*2+q)%4]]+12),tb+q*BEAT/2,q?-.4:.4,.45,1)}
+  if(c8%2===0)add(bird(),t0+BAR*(1+Math.abs(rnd())),rnd()*.8,.35,1)}
+ const MEL=[[72,1],[77,1],[76,.5],[74,.5],[72,1],[74,1],[70,1],[69,2],[72,1],[74,.5],[76,.5],[77,1],[79,1],[81,2],[79,1],[77,1],[76,1],[74,1],[72,2],[70,1],[69,1],[67,1],[69,1],[65,2],[67,1],[69,1],[65,4]];
+ for(const st0 of[0,8]){let tm=INTRO+st0*BAR;for(const [m,bl] of MEL){add(flute(m+12,bl*BEAT*.93),tm,st0?.2:-.15,.3,1);tm+=bl*BEAT}}
+}else if(TR===1){// Таверна: соль мажор, лютня, флейта, бубен
  const CH=[[55,59,62],[50,54,57],[52,55,59],[48,52,55]],BS=[43,38,40,36];
  add(pad([43,50,55,59],INTRO+.8,.02),0,0,.6);for(let q=0;q<4;q++)add(pluck(NOTE([67,71,74,79][q]),1.2,.997),.25+q*BEAT/2,q%2?-.4:.4,.5);
  const DR=drum(.9,70),DR2=drum(.55,95),TB=tamb(.5),TB2=tamb(.3),PL={};const pk=m=>PL[m]||(PL[m]=pluck(NOTE(m),.55,.995));
@@ -2507,8 +2530,8 @@ if(TR===1){// Таверна: соль мажор, лютня, флейта, б�
 let mx=1e-6;for(let i=0;i<N;i++)mx=Math.max(mx,Math.abs(L[i]),Math.abs(R[i]));const th=Math.tanh(1.2);for(let i=0;i<N;i++){L[i]=Math.tanh(L[i]/mx*.89*1.2)/th*.97;R[i]=Math.tanh(R[i]/mx*.89*1.2)/th*.97}
 return {L,R,N,INTRO,END:INTRO+BODY}}
 
-const MUSN=['Марш','Таверна','Ночь у костра'];MUS.bufs={};MUS.pend={};MUS.tr=-1;MUS.tm=0;
-function musPick(){const L=[0,1,2].filter(x=>x!==MUS.tr);return L[Math.random()*L.length|0]}
+const MUSN=['Марш','Таверна','Ночь у костра','Осада','Утро в деревне'];MUS.bufs={};MUS.pend={};MUS.tr=-1;MUS.tm=0;
+function musPick(){const L=[0,1,2,3,4].filter(x=>x!==MUS.tr);return L[Math.random()*L.length|0]}
 function musMake(tr,cb){const c=MUS.ctx,SR=22050;if(MUS.bufs[tr]){cb&&cb();return}if(MUS.pend[tr]){if(cb)MUS.pend[tr].push(cb);return}MUS.pend[tr]=cb?[cb]:[];
  const done=r=>{try{const b=c.createBuffer(2,r.N,SR);b.getChannelData(0).set(r.L);b.getChannelData(1).set(r.R);MUS.bufs[tr]={b,lp:[r.INTRO,r.END]}}catch(e){console.warn('music',e)}const q=MUS.pend[tr]||[];delete MUS.pend[tr];q.forEach(f=>f())};
  try{if(!MUS.wk){const src='const musRender='+musRender.toString()+';const musRender2='+musRender2.toString()+';onmessage=e=>{const tr=e.data.tr,r=tr?musRender2(e.data.sr,tr):musRender(e.data.sr);postMessage({tr,r},[r.L.buffer,r.R.buffer])}';MUS.wk=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));MUS.wcb={};MUS.wk.onmessage=e=>{const f=MUS.wcb[e.data.tr];delete MUS.wcb[e.data.tr];f&&f(e.data.r)};MUS.wk.onerror=()=>{MUS.wk=0}}
@@ -2520,7 +2543,7 @@ function musPlay(tr){const c=MUS.ctx,B=MUS.bufs[tr];if(!B||!musWant())return;con
  MUS.src=s;MUS.g1=g;MUS.tr=tr;const gg=MUS.gain.gain;gg.cancelScheduledValues(n);gg.setValueAtTime(gg.value,n);gg.linearRampToValueAtTime(.32,n+1.5);
  clearTimeout(MUS.tm);const len=(B.lp[0]+2*(B.lp[1]-B.lp[0])-3)*1000;const nx=musPick();MUS.nx=nx;setTimeout(()=>musMake(nx),4000);MUS.tm=setTimeout(()=>{if(MUS.src===s)musMake(nx,()=>{if(MUS.src===s)musPlay(nx)})},len)}
 function musStart(){if(!musWant()||MUS.src||MUS.busy)return;try{if(!MUS.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;MUS.ctx=new AC();MUS.gain=MUS.ctx.createGain();MUS.gain.gain.value=0;MUS.gain.connect(MUS.ctx.destination)}
- const c=MUS.ctx;if(c.state==='suspended')c.resume();const tr=MUS.nx!=null?MUS.nx:(MUS.tr<0?Math.random()*3|0:MUS.tr);MUS.busy=true;musMake(tr,()=>{MUS.busy=false;if(!MUS.src)musPlay(tr)})}catch(e){MUS.busy=false;console.warn('music',e)}}
+ const c=MUS.ctx;if(c.state==='suspended')c.resume();const tr=MUS.nx!=null?MUS.nx:(MUS.tr<0?Math.random()*5|0:MUS.tr);MUS.busy=true;musMake(tr,()=>{MUS.busy=false;if(!MUS.src)musPlay(tr)})}catch(e){MUS.busy=false;console.warn('music',e)}}
 function musStop(){const s=MUS.src;clearTimeout(MUS.tm);if(!s)return;MUS.src=null;try{const c=MUS.ctx,g=MUS.gain.gain,n=c.currentTime;g.cancelScheduledValues(n);g.setValueAtTime(g.value,n);g.linearRampToValueAtTime(0,n+.8);s.stop(n+.85)}catch(e){}}
 function musUpd(){if(musWant())musStart();else musStop();const b=$('mub');if(b)b.classList.toggle('off',!MUS.on)}
 function musTog(){MUS.on=!MUS.on;try{localStorage.setItem('medieval-mus',MUS.on?'1':'0')}catch(e){}musUpd()}
