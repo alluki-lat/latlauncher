@@ -194,7 +194,7 @@ button.lnk{margin-left:8px;padding:2px 8px;border-radius:8px;border:1px solid #f
 @keyframes phr{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 #phtb{position:absolute;top:16px;left:184px;width:48px;height:48px;border-radius:12px;border:2px solid #5a6a8a;background:linear-gradient(#1e2a3a,#0e1420);color:#9fc8ff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3}html.phl #phtb{border-color:#6ad06a;color:#bfffbf;box-shadow:0 0 14px #6ad06a66}
 html.phv #mdash nav button{padding:0 13px;letter-spacing:.1em;font-size:13px;white-space:nowrap}html.phv #mdash .dlogo{padding:0 10px;font-size:19px}html.phv #mdash .dtop{padding:0 6px}
-html.phv .tpg{min-height:0}html.phv .tpi canvas{max-width:132px}html.phv .tpi.imm canvas,html.phv .tpi.amb canvas{max-width:160px}html.phv .tpline{bottom:2px}html.phv .tpc p{font-size:13px;margin-top:6px}html.phv .tpl p{font-size:12px}
+html.phv #mdash .dhtx{zoom:.78}html.phv #mdash .dright{zoom:.8}html.phv .tpg{min-height:0}html.phv .tpi canvas{max-width:132px}html.phv .tpi.imm canvas,html.phv .tpi.amb canvas{max-width:160px}html.phv .tpline{bottom:2px}html.phv .tpc p{font-size:13px;margin-top:6px}html.phv .tpl p{font-size:12px}
 html.phv .eqpg #eqcv{max-height:calc(var(--vh,1vh)*68);width:auto;max-width:100%;margin:0 auto}html.phv .eqpg{padding:8px 12px}html.phv .eqpg .eqgr{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 #trb{position:absolute;top:16px;left:128px;width:48px;height:48px;border-radius:12px;border:2px solid #b07a20;background:linear-gradient(#3a2a10,#1a1208);color:#ffcf6a;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 0 14px #ffb04055}
 #wkb{position:absolute;top:16px;left:16px;width:48px;height:48px;border-radius:12px;border:2px solid #7a6440;background:linear-gradient(#2a241c,#15120e);color:#ffd25e;display:flex;align-items:center;justify-content:center;cursor:pointer}body.ug #wkb{box-shadow:0 0 14px #ffd25e66}
@@ -2128,7 +2128,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0})}
 // ===== Ультраграфика =====
-const VER=355,EVER=294;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=356,EVER=295;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
