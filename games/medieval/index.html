@@ -2163,7 +2163,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0,fe:fxFor(k,i,mySkin(k),true,o.nw)||0})}
 // ===== Ультраграфика =====
-const VER=373,EVER=312;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=374,EVER=313;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -3434,7 +3434,7 @@ function mySkin(k){if(SKOV&&SKOV.k===k)return SKOV.s;const e=SKN.eq&&SKN.eq[k];i
 function skImm(s){const P=skParse(s);return !!(P&&P.w==='imm_w')}
 
 const SKOLD={m_ice:'ice',a_aut:'aut',c_obs:'obs',d_spr:'spr',r_gld:'gld',n_bld:'bld',w_imm:'imm_w',ice_hat:'ice',aut_body:'aut',obs_head:'obs',spr_hat:'spr',gld_body:'gld',bld_head:'bld'};
-const TRE1={id:'t1',n:'Сокровищница I',sub:'Пламя Завоевателя',reg:['ice','aut','obs','spr','gld','bld'],imm:'imm_w',ch:.1,pity:8};
+const TRE1={id:'t1',n:'Treasure of Wonders I',sub:'Пламя Завоевателя',reg:['ice','aut','obs','spr','gld','bld'],imm:'imm_w',ch:.1,pity:8};
 // ===== СОКРОВИЩНИЦА II: Treasure of the Blighted Hill =====
 Object.assign(SETS,{
  imm_wit:{k:7,n:'Шляпа Гнилого Холма',imm:1,it:1,slot:'h',skn:'Токсичное зелье'},
@@ -3547,7 +3547,7 @@ Object.assign(SKP,{imm_smag:['','','Посох Рассвета'],imm_sarc:['','
 Object.assign(IMMS,{imm_smag:{k:1,i:0,sl:'w'},imm_sarc:{k:2,i:3,sl:'w'},imm_scas:{k:3,i:3,sl:'h'},imm_sdru:{k:5,i:0,sl:'b'}});
 const TRE3={id:'t3',n:'Treasure of the Sacred Hill',ru:'Сокровищница 3',sub:'Небесный Жнец',reg:['imm_smag','imm_sarc','imm_scas','imm_sdru'],imm:'amb_nec',ch:.05,pity:20,pk:'pity3'};
 TRES.t3=TRE3;TRE1.ru='Сокровищница 1';TRE2.ru='Сокровищница 2';
-Object.assign(TRE1,{cls:'',top:'MEDIEVAL',logo:'СОКРОВИЩНИЦА I',title:'Сокровищница I',topN:'бессмертного',desc:'7 наборов по 3 предмета — голова, тело и оружие. Каждая сокровищница содержит 1 из этих наборов.',note:'Каждая сокровищница содержит 1 из этих наборов'});
+Object.assign(TRE1,{cls:'',top:'TREASURE OF',logo:'WONDERS I',title:'Wonders I',topN:'бессмертного',desc:'7 наборов по 3 предмета — голова, тело и оружие. Каждая сокровищница содержит 1 из этих наборов.',note:'Каждая сокровищница содержит 1 из этих наборов'});
 Object.assign(TRE2,{cls:'t2',top:'TREASURE OF THE',logo:'BLIGHTED HILL',title:'Blighted Hill',topN:'скина Ambra',desc:'4 бессмертных предмета: у каждого своя модель, иконка и анимация способности. С шансом 5% выпадает скин редкости <b class="ambt">Ambra</b> — Аметистовый Колосс для Изобретателя: новая модель, все способности и анимации.',note:'Бессмертный предмет — 95%, Ambra — 5%'});
 Object.assign(TRE3,{cls:'t3',top:'TREASURE OF THE',logo:'SACRED HILL',title:'Sacred Hill',topN:'скина Ambra',desc:'4 священных бессмертных предмета: своя модель, иконка и анимация способности. С шансом 5% — скин <b class="ambt">Ambra</b> Небесный Жнец для Некроманта: святой облик, крылья и нимб, ангелы вместо зомби и скелетов, все способности и анимации.',note:'Бессмертный предмет — 95%, Ambra — 5%'});
 function skNec(s){return typeof s==='string'&&s.includes('amb_nec')}
@@ -3669,7 +3669,7 @@ Object.assign(SKP,{jarl:['Рогатый шлем ярла','Меховая бр
  add(11,{b:['#1d1433','#2a1d45','#3a2a5a','#8a5cff','#0a0614','#3a2766','#2a1660','#7a4ce0','#140a28','#4a3466','#1a1028','rgba(120,80,200,.35)','#4a2a8a'],w:['#b48cff','#1a0e08','#5a3a26','#d8ccff','rgba(190,150,255,0.5)','#c8a0ff']});
  add(12,{h:['#8a1222','#d8d0c0','#f6f2e6'],b:['#a8202e','#d8a838','#2f4a2a','#6a0e18','#d0303e','#ffe08a','#9a6a18','#3a200e','#d8c08a','#fbf0d0','#a8781a','#8a5a2a','#22401e','#7a5a2a','#1a3018','#c8303e','#7a1420'],w:['#ff6a7a','#e8c060']})}
 IMMS.imm_vsp={k:9,i:2,sl:'b'};
-const TRE4={id:'t4',n:'Сокровищница IV',ru:'Сокровищница 4',sub:'Полярное Сияние',reg:['jester','star','flame','capt','jarl','pump'],imm:'imm_vsp',ch:.1,pity:8,pk:'pity4',cls:'t4',top:'MEDIEVAL',logo:'СОКРОВИЩНИЦА IV',title:'Сокровищница IV',topN:'бессмертного',desc:'6 наборов по 3 предмета для случайных героев: Фокусник, Маг, Веспер, Кастелян, Воин и Ведьма. С шансом 10% — бессмертный набор <b style="color:#7affd0">Полярное Сияние</b> для Веспера (голова, тело, оружие). Тело — Саван Полярного Сияния — меняет иконку и анимацию «Цепей призраков».',note:'Обычный набор — 90%, бессмертный — 10%'};
+const TRE4={id:'t4',n:'Treasure of Wonders II',ru:'Сокровищница 4',sub:'Полярное Сияние',reg:['jester','star','flame','capt','jarl','pump'],imm:'imm_vsp',ch:.1,pity:8,pk:'pity4',cls:'t4',top:'TREASURE OF',logo:'WONDERS II',title:'Wonders II',topN:'бессмертного',desc:'6 наборов по 3 предмета для случайных героев: Фокусник, Маг, Веспер, Кастелян, Воин и Ведьма. С шансом 10% — бессмертный набор <b style="color:#7affd0">Полярное Сияние</b> для Веспера (голова, тело, оружие). Тело — Саван Полярного Сияния — меняет иконку и анимацию «Цепей призраков».',note:'Обычный набор — 90%, бессмертный — 10%'};
 TRES.t4=TRE4;
 function skOrn4(c,k,P,x,y,r,t,mv,f,U){const ids=['jester','star','flame','capt','jarl','pump','imm_vsp'];if(!ids.some(z=>P.h===z||P.b===z||P.w===z))return;
  const a=AP,b=U?(mv?-Math.abs(Math.sin(t*.4))*r*.05:Math.sin(t*.08)*r*.015):Math.sin(t*(mv?.4:.08))*(mv?r*.1:r*.05);
