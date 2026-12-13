@@ -2163,7 +2163,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0,fe:fxFor(k,i,mySkin(k),true,o.nw)||0})}
 // ===== Ультраграфика =====
-const VER=375,EVER=314;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=376,EVER=315;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -3429,7 +3429,7 @@ function skOrn(c,k,P,x,y,r,t,mv,f,U){const a=AP,sw=Math.sin(t*.4)*(mv?1:0),b=U?(
  if(P.w==='imm_w'&&k===0){W(.8,.2,swR(-.4,.5,a=>-2+(1-a)*3.2),()=>{for(let q=0;q<4;q++)skFlame(c,r*.05,-r*(.25+q*.22),r*.12,t,q);skRise(c,0,-r*.9,r*.1,r*.5,4,t,'#ffb040',r*.03)})}
  c.restore()}
 // ---- данные игрока ----
-function skFix(){SKN.own=[...new Set((SKN.own||[]).map(x=>SKOLD[x]||x).filter(x=>SETS[x]))];const e=SKN.eq||{},n={};for(const k in e){let v=e[k];if(typeof v==='string'){v=SKOLD[v]||v;v={h:v,b:v,w:v}}if(!v||typeof v!=='object')continue;const o={};for(const[sl]of SKSL){let p=v[sl];p=SKOLD[p]||p;if(p&&SETS[p]&&SETS[p].k==k&&SKN.own.includes(p))o[sl]=p}if(o.h||o.b||o.w)n[k]=o}SKN.eq=n}
+function skFix(){try{const e1=SKN.eq&&SKN.eq[1];if(e1&&typeof e1==='object'&&e1.w==='imm_smag'){e1.w='';if(!e1.h)e1.h='imm_smag'}}catch(e){}SKN.own=[...new Set((SKN.own||[]).map(x=>SKOLD[x]||x).filter(x=>SETS[x]))];const e=SKN.eq||{},n={};for(const k in e){let v=e[k];if(typeof v==='string'){v=SKOLD[v]||v;v={h:v,b:v,w:v}}if(!v||typeof v!=='object')continue;const o={};for(const[sl]of SKSL){let p=v[sl];p=SKOLD[p]||p;if(p&&SETS[p]&&SETS[p].k==k&&SKN.own.includes(p))o[sl]=p}if(o.h||o.b||o.w)n[k]=o}SKN.eq=n}
 function mySkin(k){if(SKOV&&SKOV.k===k)return SKOV.s;const e=SKN.eq&&SKN.eq[k];if(!e)return 0;const g=sl=>{const p=e[sl];return p&&SETS[p]&&SETS[p].k===k&&SKN.own.includes(p)?p:''};const s=[g('h'),g('b'),g('w')];return s.some(Boolean)?s.join(','):0}
 function skImm(s){const P=skParse(s);return !!(P&&P.w==='imm_w')}
 
@@ -3537,14 +3537,14 @@ function ambMine(){return sel===4&&skAmb(mySkin(4))}
 
 // ===== СОКРОВИЩНИЦА 3: Treasure of the Sacred Hill =====
 Object.assign(SETS,{
- imm_smag:{k:1,n:'Посох Рассвета',imm:1,it:1,slot:'w',skn:'Зловещий сон'},
+ imm_smag:{k:1,n:'Шляпа Рассвета',imm:1,it:1,slot:'h',skn:'Зловещий сон'},
  imm_sarc:{k:2,n:'Лук Небесного Света',imm:1,it:1,slot:'w',skn:'Смертельная стрела'},
  imm_scas:{k:3,n:'Шлем Святого Стража',imm:1,it:1,slot:'h',skn:'Осадная цитадель'},
  imm_sdru:{k:5,n:'Облачение Священной Рощи',imm:1,it:1,slot:'b',skn:'Опутывающие корни'},
  amb_nec:{k:8,n:'Небесный Жнец',amb:1,skn:'все способности, ангелы вместо зомби'}});
-Object.assign(SKT,{imm_smag:{w:{h:46,s:.75,lm:1.05,la:.12},g:48},imm_sarc:{w:{h:44,s:.7,lm:1.05,la:.12},g:50},imm_scas:{h:{h:45,s:.55,lm:1.1,la:.2},g:50},imm_sdru:{b:{h:48,s:.45,lm:1.05,la:.22},g:50}});
-Object.assign(SKP,{imm_smag:['','','Посох Рассвета'],imm_sarc:['','','Лук Небесного Света'],imm_scas:['Шлем Святого Стража','',''],imm_sdru:['','Облачение Священной Рощи','']});
-Object.assign(IMMS,{imm_smag:{k:1,i:0,sl:'w'},imm_sarc:{k:2,i:3,sl:'w'},imm_scas:{k:3,i:3,sl:'h'},imm_sdru:{k:5,i:0,sl:'b'}});
+Object.assign(SKT,{imm_smag:{h:{h:46,s:.55,lm:1.2,la:.16},g:48},imm_sarc:{w:{h:44,s:.7,lm:1.05,la:.12},g:50},imm_scas:{h:{h:45,s:.55,lm:1.1,la:.2},g:50},imm_sdru:{b:{h:48,s:.45,lm:1.05,la:.22},g:50}});
+Object.assign(SKP,{imm_smag:['Шляпа Рассвета','',''],imm_sarc:['','','Лук Небесного Света'],imm_scas:['Шлем Святого Стража','',''],imm_sdru:['','Облачение Священной Рощи','']});
+Object.assign(IMMS,{imm_smag:{k:1,i:0,sl:'h'},imm_sarc:{k:2,i:3,sl:'w'},imm_scas:{k:3,i:3,sl:'h'},imm_sdru:{k:5,i:0,sl:'b'}});
 const TRE3={id:'t3',n:'Treasure of the Sacred Hill',ru:'Сокровищница 3',sub:'Небесный Жнец',reg:['imm_smag','imm_sarc','imm_scas','imm_sdru'],imm:'amb_nec',ch:.05,pity:20,pk:'pity3'};
 TRES.t3=TRE3;TRE1.ru='Сокровищница 1';TRE2.ru='Сокровищница 2';
 Object.assign(TRE1,{cls:'',top:'TREASURE OF',logo:'WONDERS I',title:'Wonders I',topN:'бессмертного',desc:'7 наборов по 3 предмета — голова, тело и оружие. Каждая сокровищница содержит 1 из этих наборов.',note:'Каждая сокровищница содержит 1 из этих наборов'});
@@ -3635,11 +3635,11 @@ function holyImmVfx(id,x,y,tx,ty,own){const Gd='#ffd25e',W='#fff3c0';
  if(id==='imm_sarc'){vfx({k:'beam',x0:x,y0:y-20,x1:tx,y1:ty-24,c:W,T:24,own});vfx({k:'beam',x0:x,y0:y-20,x1:tx,y1:ty-24,c:Gd,T:18,own});vfx({k:'pillar',x:tx,y:ty+10,h:220,w:40,c:'#fff0b0',T:50,own});vfx({k:'ring',x:tx,y:ty,r0:8,r1:110,c:Gd,T:30,own,w:6});rise(tx,ty,'#fffbe8',22,40);return}
  if(id==='imm_scas'){vfx({k:'dome',x:tx,y:ty,r:110,c:'#ffe9a0',T:60,own});vfx({k:'pillar',x:tx,y:ty,h:240,w:50,c:W,T:55,own});vfx({k:'ring',x:tx,y:ty,r0:10,r1:130,c:Gd,T:34,own,w:5});rise(tx,ty,'#fffbe8',24,90);return}
  if(id==='imm_sdru'){vfx({k:'rune',x:tx,y:ty+6,r:56,c:Gd,T:60,own});vfx({k:'ring',x:tx,y:ty,r0:70,r1:10,c:W,T:30,own,w:5});vfx({k:'pillar',x:tx,y:ty+8,h:150,w:30,c:'#ffe9a0',T:44,own});rise(tx,ty,'#fffbe8',20,40);return}}
-function skOrnS(c,k,P,x,y,r,t,mv,f,U){if(!(P.w==='imm_smag'||P.w==='imm_sarc'||P.h==='imm_scas'||P.b==='imm_sdru'))return;const a=AP,sw=Math.sin(t*.4)*(mv?1:0),b=U?(mv?-Math.abs(Math.sin(t*.4))*r*.05:Math.sin(t*.08)*r*.015):Math.sin(t*(mv?.4:.08))*(mv?r*.1:r*.05);
+function skOrnS(c,k,P,x,y,r,t,mv,f,U){if(!(P.h==='imm_smag'||P.w==='imm_sarc'||P.h==='imm_scas'||P.b==='imm_sdru'))return;const a=AP,sw=Math.sin(t*.4)*(mv?1:0),b=U?(mv?-Math.abs(Math.sin(t*.4))*r*.05:Math.sin(t*.08)*r*.015):Math.sin(t*(mv?.4:.08))*(mv?r*.1:r*.05);
  c.save();c.translate(x,y);c.scale(f,1);c.translate(a*r*.3,b);const W='#fff3c0';
  const wing=(x0,y0,s,d,rot)=>{c.save();c.translate(x0,y0);c.rotate(rot||0);c.scale(d*s,s);for(let q=0;q<3;q++){c.fillStyle=q%2?'#fffaf0':'#ffffff';c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(r*(.5+q*.1),-r*(.55-q*.1),r*(.7-q*.06),-r*(.15-q*.15));c.quadraticCurveTo(r*.3,r*(.05+q*.06),0,r*.15);c.closePath();c.fill();if(U){c.strokeStyle='rgba(200,150,50,.6)';c.lineWidth=r*.015;c.stroke()}}c.restore()};
  const halo=(x0,y0,rx)=>{if(U)glow(c,x0,y0,rx*1.6,'#fff0a0',.5);c.strokeStyle='#ffd25e';c.lineWidth=r*.05;c.beginPath();c.ellipse(x0,y0,rx,rx*.32,0,0,7);c.stroke()};
- if(k===1&&P.w==='imm_smag'){c.save();c.translate(r*.9,-r*1.2);if(U)glow(c,0,0,r*.6,'#fff0a0',.5);c.fillStyle='#ffd25e';for(let q=0;q<10;q++){c.save();c.rotate(q*.628+t*.01);c.beginPath();c.moveTo(-r*.04,-r*.2);c.lineTo(0,-r*.38);c.lineTo(r*.04,-r*.2);c.fill();c.restore()}wing(-r*.05,r*.15,.45,-1,.3);wing(r*.05,r*.15,.45,1,-.3);c.restore();skSpark(c,r*.9,-r*1.2,r*.5,4,t,W,r*.06)}
+ if(k===1&&P.h==='imm_smag'){wing(-r*.5,-r*1.02,.5,-1,.25);wing(r*.5,-r*1.02,.5,1,-.25);c.fillStyle='#ffd25e';c.fillRect(-r*.5,-r*1.02,r*1,r*.07);c.save();c.translate(0,-r*1.95+Math.sin(t*.06)*r*.03);if(U)glow(c,0,0,r*.55,'#fff0a0',.55);c.fillStyle='#ffd25e';for(let q=0;q<10;q++){c.save();c.rotate(q*.628+t*.01);c.beginPath();c.moveTo(-r*.035,-r*.14);c.lineTo(0,-r*.28);c.lineTo(r*.035,-r*.14);c.fill();c.restore()}c.fillStyle='#fff3c0';c.beginPath();c.arc(0,0,r*.13,0,7);c.fill();c.restore();halo(0,-r*2.28+Math.sin(t*.06)*r*.03,r*.2);skSpark(c,0,-r*1.95,r*.45,4,t,W,r*.05)}
  if(k===2&&P.w==='imm_sarc'){wing(r*1.1,-r*.8,.45,1,-.4);wing(r*1.1,r*.8,.45,1,.9);halo(r*1.62,-r*.05,r*.16);skRise(c,r*1.3,r*.5,r*.3,r*1.2,6,t,W,r*.035)}
  if(k===3&&P.h==='imm_scas'){halo(0,-r*1.55+Math.sin(t*.06)*r*.03,r*.32);wing(-r*.45,-r*.95,.5,-1,.2);wing(r*.45,-r*.95,.5,1,-.2);c.fillStyle='#ffd25e';c.beginPath();c.moveTo(0,-r*1.38);c.lineTo(r*.08,-r*1.18);c.lineTo(0,-r*1.08);c.lineTo(-r*.08,-r*1.18);c.closePath();c.fill()}
  if(k===5&&P.b==='imm_sdru'){for(const s of[-1,1]){skFlower(c,s*r*.5,-r*.32,r*.13,'#ffffff','#ffd25e',s);skFlower(c,s*r*.3,-r*.2,r*.09,'#fff3c0','#e8a020')}c.save();c.translate(0,r*.1);if(U)glow(c,0,0,r*.35,'#fff0a0',.5);c.strokeStyle='#ffd25e';c.lineWidth=r*.03;c.beginPath();c.arc(0,0,r*.14,0,7);c.stroke();hStar(c,0,0,r*.1);c.restore();skRise(c,0,r*.7,r*.5,r*1.2,6,t,W,r*.03)}
@@ -3674,7 +3674,7 @@ TRES.t4=TRE4;
 
 // ===== СОКРОВИЩНИЦА 5 (Treasure of Wonders III): случайные герои + бессмертный Маг =====
 Object.assign(SETS,{
- rbog:{k:7,n:'Болотная знахарка'},rsand:{k:6,n:'Песчаный скорпион'},rfrost:{k:5,n:'Зимний друид'},steam:{k:4,n:'Паровой механик'},moonw:{k:11,n:'Лунный странник'},rguard:{k:3,n:'Королевский страж'},
+ rbog:{k:7,n:'Болотная знахарка'},rsand:{k:6,n:'Песчаный скорпион'},rfrost:{k:5,n:'Зимний друид'},steam:{k:4,n:'Паровой механик'},moonw:{k:11,n:'Лунный странник'},rguard:{k:3,n:'Королевский страж'},dknight:{k:10,n:'Тёмный рыцарь'},
  imm_mst:{k:1,n:'Повелитель Бурь',imm:1,skn:'Магический заряд'}});
 Object.assign(SKT,{
  rbog:{h:{h:95,s:.45,lm:.75,la:0},b:{h:110,s:.4,lm:.7,la:0},w:{h:150,s:.6,lm:1,la:.04},g:100},
@@ -3684,7 +3684,7 @@ Object.assign(SKT,{
  imm_mst:{h:{h:230,s:.55,lm:.55,la:0},b:{h:240,s:.6,lm:.5,la:0},w:{h:200,s:.7,lm:1.1,la:.1},g:200}});
 Object.assign(SKP,{rbog:['Шляпа с мухоморами','Плащ из мха','Зелье из кувшинок'],rsand:['Тюрбан пустыни','Плащ песков','Арбалет скорпиона'],rfrost:['Ледяные рога','Плащ инея','Посох снежинки'],rguard:['Золотой шлем стража','Кираса с гербом','Булава короны'],imm_mst:['Корона Грозы','Мантия Бури','Посох Молний']});
 IMMS.imm_mst={k:1,i:1,sl:'w'};
-const TRE5={id:'t5',n:'Treasure of Wonders III',ru:'Сокровищница 5',sub:'Повелитель Бурь',reg:['rbog','rsand','rfrost','steam','moonw','rguard'],imm:'imm_mst',ch:.1,pity:8,pk:'pity5',cls:'t5',top:'TREASURE OF',logo:'WONDERS III',title:'Wonders III',topN:'бессмертного',desc:'6 наборов по 3 предмета для случайных героев: Ведьма, Плут, Друид, Изобретатель, Волшебник теней и Кастелян. С шансом 10% — бессмертный набор <b style="color:#8ad8ff">Повелитель Бурь</b> для Мага (голова, тело, оружие). Посох Молний превращает «Магический заряд» в шаровую молнию: новая иконка, зарядка и удар.',note:'Обычный набор — 90%, бессмертный — 10%'};
+const TRE5={id:'t5',n:'Treasure of Wonders III',ru:'Сокровищница 5',sub:'Повелитель Бурь',reg:['rbog','rsand','rfrost','steam','moonw','dknight'],imm:'imm_mst',ch:.1,pity:8,pk:'pity5',cls:'t5',top:'TREASURE OF',logo:'WONDERS III',title:'Wonders III',topN:'бессмертного',desc:'6 наборов по 3 предмета для случайных героев: Ведьма, Плут, Друид, Изобретатель, Волшебник теней и Паладин. С шансом 10% — бессмертный набор <b style="color:#8ad8ff">Повелитель Бурь</b> для Мага (голова, тело, оружие). Посох Молний превращает «Магический заряд» в шаровую молнию: новая иконка, зарядка и удар.',note:'Обычный набор — 90%, бессмертный — 10%'};
 TRES.t5=TRE5;
 function zz(c,x0,y0,x1,y1,n,amp,seed){c.beginPath();c.moveTo(x0,y0);for(let q=1;q<n;q++){const p=q/n,s=Math.sin(seed*12.9+q*78.2)*43758.5;const o=(s-Math.floor(s)-.5)*2*amp;const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1;c.lineTo(x0+dx*p-dy/L*o,y0+dy*p+dx/L*o)}c.lineTo(x1,y1);c.stroke()}
 function zzGlow(c,x0,y0,x1,y1,n,amp,seed,w,col){c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle=col||'rgba(120,200,255,.55)';c.lineWidth=w*2.6;zz(c,x0,y0,x1,y1,n,amp,seed);c.strokeStyle='#e8f8ff';c.lineWidth=w;zz(c,x0,y0,x1,y1,n,amp,seed);c.restore()}
@@ -3723,7 +3723,7 @@ function mstIcon(c){c.clearRect(0,0,96,96);const g=c.createLinearGradient(0,0,0,
 function mstVfx(x,y,tx,ty,own){vfx({k:'flash',x,y:y-36,r:64,c:'#8ad8ff',T:22,own});for(let q=0;q<4;q++)vfx({k:'bolt',x0:x,y0:y-40,x1:x+(Math.random()-.5)*110,y1:y-40+(Math.random()-.5)*80,c:'#bfe8ff',T:18,own});vfx({k:'ring',x,y,r0:10,r1:70,c:'#5ab8ff',T:24,own,w:4})}
 function mstOn(){try{return fxFor(1,1,mySkin(1),true)==='imm_mst'}catch(e){return false}}
 
-function skOrn4(c,k,P,x,y,r,t,mv,f,U){const ids=['jester','star','flame','capt','jarl','pump','imm_vsp','steam','moonw'];if(!ids.some(z=>P.h===z||P.b===z||P.w===z))return;
+function skOrn4(c,k,P,x,y,r,t,mv,f,U){const ids=['jester','star','flame','capt','jarl','pump','imm_vsp','steam','moonw','dknight'];if(!ids.some(z=>P.h===z||P.b===z||P.w===z))return;
  const a=AP,b=U?(mv?-Math.abs(Math.sin(t*.4))*r*.05:Math.sin(t*.08)*r*.015):Math.sin(t*(mv?.4:.08))*(mv?r*.1:r*.05);
  c.save();c.translate(x,y);c.scale(f,1);if(k!==9&&k!==10&&k!==11)c.translate(a*r*.3,b);c.lineJoin='round';const ol=U?'rgba(20,10,20,.5)':null;
  const W=(dx,dy,rot,fn)=>{c.save();c.translate(r*dx,r*dy);c.rotate(rot);fn();c.restore()},sw=Math.sin(t*.4)*(mv?1:0),swR=(i0,amp,ar)=>a>0?ar(a):i0+sw*amp;
