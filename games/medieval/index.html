@@ -2201,7 +2201,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0,fe:fxFor(k,i,mySkin(k),true,o.nw)||0})}
 // ===== Ультраграфика =====
-const VER=392,EVER=331;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=393,EVER=332;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -2670,7 +2670,7 @@ function pmRender(){const o=$('pmenu');if(!o)return;const P=PR&&PR.party,lead=!P
  const lobB='<p>Своя комната: отправь код друзьям или зайди по коду.'+(P&&!lead?' Лобби создаёт лидер пати.':'')+'</p><div class="pm2"><button onclick="pmClose();mmCancel(1);lobCreate()">Создать</button><button onclick="pmClose();mmCancel(1);if(banBlock())return;PMODE=\'online\';fsAuto();netClose();nst(\'\');go(\'online\')">По коду</button></div>';
  const botB='<div class="pmcols"><div><h4>Ботов-врагов</h4>'+[1,2,3].map(n=>rad(MM.vsb===n,n+(n===1?' бот':' бота'),'MM.vsb='+n+';mmSave();pmRender()')).join('')+'</div><div><h4>Режим</h4>'+rad(1,'Соло','')+'</div></div>';
  const tryB='<p>Свободная игра одному без соперников — попробуй героев, способности и скины.</p>';
- const pvB='<p>Кооперативный режим против монстров: 2 ступени по 3 уровня, на 3-м уровне каждой ступени — босс. Играешь '+(sz===1?'соло':sz===2?'в дуо':'в трио')+(P?' (вся пати)':'')+'. 3 жизни'+(sz>1?' + по одной на игрока':'')+'.</p><h4>Сложность</h4>'+PVD.map((D,i)=>rad((MM.pvd|0)===i,'<span style="color:'+D.c+'">'+D.n+'</span>','MM.pvd='+i+';mmSave();pmRender()')).join('')+'<small>Награда: '+PVD[MM.pvd|0].rw+(MM.pvd===2?' (другие враги и боссы)':'')+'</small>'+(P&&!lead?'<p class="pmw">Испытание запускает лидер пати.</p>':'');
+ const pvB='<p>Кооперативный режим против монстров: 2 ступени по 3 уровня, на 3-м уровне каждой ступени — босс. Играешь '+(sz===1?'соло':sz===2?'в дуо':'в трио')+(P?' (вся пати)':'')+'. '+((MM.pvd|0)>0?4:3)+' жизни'+(sz>1?' + по одной на игрока':'')+'.</p><h4>Сложность</h4>'+PVD.map((D,i)=>rad((MM.pvd|0)===i,'<span style="color:'+D.c+'">'+D.n+'</span>','MM.pvd='+i+';mmSave();pmRender()')).join('')+'<small>Награда: '+PVD[MM.pvd|0].rw+(MM.pvd===2?' (другие враги и боссы)':'')+'</small>'+(P&&!lead?'<p class="pmw">Испытание запускает лидер пати.</p>':'');
  const mmB='<p>Подбор живых игроков онлайн. Пати всегда в одной команде.'+(P?' В пати: '+sz+'.':'')+'</p><div class="pmcols"><div><h4>Режимы</h4>'+[2,3].map(n=>'<button class="pmck'+(MM.modes.includes(n)?' on':'')+(sz>n?' off':'')+'" onclick="pmMode('+n+')"><i></i>'+n+' на '+n+'</button>').join('')+'</div><div><h4>Пустые места</h4><button class="pmck'+(MM.bots?' on':'')+'" onclick="MM.bots=!MM.bots;mmSave();pmRender()"><i></i>Дополнить ботами</button><small>через ~20 с, от 2 игроков</small></div></div>'+(P&&!lead?'<p class="pmw">Игру ищет лидер пати — ты попадёшь в его команду.</p>':'');
  const k=typeof DASH!=='undefined'&&DASH.k!=null?DASH.k:(typeof sel==='number'?sel:1);
  const act={mm:MM.on?'ОТМЕНИТЬ ПОИСК':lead?'НАЙТИ ИГРУ':'',bots:'ИГРАТЬ С БОТАМИ',try:'ПРОБА ГЕРОЯ',lob:'СОЗДАТЬ ЛОББИ'}[PMT];
@@ -2695,7 +2695,7 @@ function pmBots(){pmClose();mmCancel(1);PVEQ=null;VSB=MM.vsb||1;PMODE='solo';fsA
 function playBtn(){const o=$('pmenu');if(o&&o.classList.contains('on'))pmAct();else pmOpen()}
 
 // ===== ИСПЫТАНИЕ (PvE): отдельная карта-подземелье, 6 комнат (2 ступени × 3 уровня) =====
-const PVD=[{n:'Лёгкая',hp:1,dm:1,c:'#6ad06a',rw:'Случайная Treasure of Wonders (I, II или III)'},{n:'Средняя',hp:1.7,dm:1.4,c:'#ffc84a',rw:'2 случайные Treasure of Wonders'},{n:'Сложная',hp:2.4,dm:1.8,c:'#ff5a4a',rw:'Treasure of the Blighted Hill или Sacred Hill'}];
+const PVD=[{n:'Лёгкая',hp:1,dm:1,c:'#6ad06a',rw:'Случайная Treasure of Wonders (I, II или III)'},{n:'Средняя',hp:1.3,dm:1.15,c:'#ffc84a',rw:'2 случайные Treasure of Wonders'},{n:'Сложная',hp:1.7,dm:1.35,c:'#ff5a4a',rw:'Treasure of the Blighted Hill или Sacred Hill'}];
 Object.assign(MON,{
  rat:{n:'Подвальная крыса',hp:70,dmg:5,ty:'p',rg:36,cd:.8,xp:22,sp:125,pv:1},bat:{n:'Летучая мышь',hp:50,dmg:4,ty:'p',rg:40,cd:.7,xp:20,sp:150,pv:1},slm:{n:'Слизень',hp:140,dmg:7,ty:'p',rg:40,cd:1.2,xp:30,sp:70,pv:1},
  zmb:{n:'Упырь',hp:120,dmg:8,ty:'p',rg:42,cd:1.1,xp:30,sp:82,pv:1},skA:{n:'Скелет-лучник',hp:80,dmg:7,ty:'m',rg:200,cd:1.4,xp:30,sp:90,pv:1,pc:'#efe6cc'},
@@ -2712,11 +2712,11 @@ let PVE={on:0},PVEQ=null,PVBG=null;const PVZN=[];
 function pveHost(){return !ONL.on||NET.pid===0}
 function pvWalk(){const L=[];for(let i=0;i<=Math.min(5,PVE.open|0);i++)L.push(PVR[i]);for(let i=0;i<(PVE.open|0);i++){const r=PVC[i],hor=r[2]-r[0]>r[3]-r[1];L.push(hor?[r[0]-50,r[1],r[2]+50,r[3]]:[r[0],r[1]-50,r[2],r[3]+50])}return L}
 function pvClamp(u,pad){pad=pad||14;u.wet=0;const L=pvWalk();let best=null,bd=1e9;for(const r of L){const x=Math.max(r[0]+pad,Math.min(r[2]-pad,u.x)),y=Math.max(r[1]+pad,Math.min(r[3]-pad,u.y)),d=(x-u.x)**2+(y-u.y)**2;if(d<bd){bd=d;best=[x,y]}if(d===0)return}if(best){u.x=best[0];u.y=best[1]}}
-function pveInit(d,np){PVE={on:1,map:1,d,np:Math.max(1,np||1),room:0,open:0,s:1,l:1,ph:'pre',t:3,lives:3+(np>1?np:0),wd:0,boss:null,res:0};PVZN.length=0;
+function pveInit(d,np){PVE={on:1,map:1,d,np:Math.max(1,np||1),room:0,open:0,s:1,l:1,ph:'pre',t:3,lives:3+(d>0?1:0)+(np>1?np:0),wd:0,boss:null,res:0};PVZN.length=0;
  TOWERS.forEach(w=>{w.dead=true;w.hp=0});GATES.forEach(g=>{g.dead=true;g.hp=0});creeps.length=0;pvBuildBG();
  const c=rC(PVR[0]);hero.x=hero.tx=c.x-60+Math.random()*120;hero.y=hero.ty=c.y+150;cam.x=hero.x;cam.y=hero.y;try{clampCam()}catch(e){}
  msg('Испытание · '+PVD[d].n+' · '+(PVE.np===1?'соло':PVE.np===2?'дуо':'трио'));pveHud()}
-function pveScale(){const D=PVD[PVE.d],np=PVE.np;return{hp:D.hp*(1+.35*(PVE.s-1)+.12*(PVE.l-1))*(1+.6*(np-1)),dm:D.dm*(1+.25*(PVE.s-1))}}
+function pveScale(){const D=PVD[PVE.d],np=PVE.np;return{hp:D.hp*(1+.25*(PVE.s-1)+.1*(PVE.l-1))*(1+.3*(np-1)),dm:D.dm*(1+.15*(PVE.s-1))}}
 function pveMob(t,x,y,sc,boss){const m=MON[t]||MON.gb;const id=(ONL.on?NET.role:'c')+'v'+(++NID),hp=Math.round(boss?boss.hp*Math.pow(PVD[PVE.d].hp,.8)*(1+.6*(PVE.np-1)):m.hp*sc.hp);const c={id,t:boss?boss.bt:t,team:3,pv:1,x,y,hx:x,hy:y,hp,max:hp,lhp:hp,cd:1,at:0,sleep:0,stun:0,wait:0,pa:[[x,y]],wp:0,f:-1,tg:null,ret:0,xp:Math.round((boss?600:m.xp)*(1+.3*(PVE.s-1))),dm:sc.dm};if(boss)Object.assign(c,{boss:1,bn:boss.n,bsc:boss.sc,bcol:boss.c,bdmg:boss.dmg,bsum:boss.sum,brage:boss.rage,bcrown:boss.crown,scd:4,smc:9});creeps.push(c);return c}
 function pveSpawn(){PVE.s=Math.floor(PVE.room/3)+1;PVE.l=PVE.room%3+1;const key=PVE.d===2?'h':'n',W=PVW[key][PVE.s-1][PVE.l-1],sc=pveScale(),R=PVR[PVE.room],ent=PVE.room?(()=>{const q=PVC[PVE.room-1];return{x:(q[0]+q[2])/2,y:(q[1]+q[3])/2}})():{x:rC(R).x,y:R[3]};
  const spot=()=>{let b=null,bd=-1;for(let k=0;k<6;k++){const x=R[0]+70+Math.random()*(R[2]-R[0]-140),y=R[1]+70+Math.random()*(R[3]-R[1]-140),d=Math.hypot(x-ent.x,y-ent.y);if(d>bd){bd=d;b=[x,y]}}return b};
@@ -2748,7 +2748,7 @@ function pveEnd(win){if(PVE.res)return;PVE.res=win?1:2;PVE.ph='end';pveSync();pv
 function pveResult(win){if(PVE.done)return;PVE.done=1;const d=PVE.d;let rw=[];if(win){SKN.tc=SKN.tc||{};const add=id=>{SKN.tc[id]=(SKN.tc[id]|0)+1;rw.push(TRES[id].n)};if(d===0)add(WTR[Math.random()*3|0]);else if(d===1){add(WTR[Math.random()*3|0]);add(WTR[Math.random()*3|0])}else add(ITR[Math.random()*2|0]);try{skSave()}catch(e){}}
  OVER=win?'Испытание пройдено! ('+PVD[d].n+')':'Испытание провалено';OVR2=win?'Награда: '+rw.join(' + '):'Закончились жизни — попробуй ещё раз';pveHud()}
 function pveBoss(c,dt){c.scd-=dt;c.smc-=dt;if(c.brage&&c.hp<c.max*.5&&!c.rg){c.rg=1;fts.push({x:c.x,y:c.y-120,t:'ЯРОСТЬ!',l:90,c:'#ff4a4a'});burst(c.x,c.y,'#ff4a4a',40)}
- if(c.scd<=0){c.scd=c.rg?4.5:7;const t=c.tg&&(c.tg===hero||creeps.includes(c.tg))?c.tg:null,x=t?t.x:c.x,y=t?t.y:c.y,z={x,y,r:150,t:1.3,T:1.3,d:Math.round(110*PVE.s*pveScale().dm)};PVZN.push(z);if(ONL.on)netSend({e:'pvz',z});c.at=26}
+ if(c.scd<=0){c.scd=c.rg?4.5:7;const t=c.tg&&(c.tg===hero||creeps.includes(c.tg))?c.tg:null,x=t?t.x:c.x,y=t?t.y:c.y,z={x,y,r:150,t:1.3,T:1.3,d:Math.round(80*(PVE.s>1?1.4:1)*pveScale().dm)};PVZN.push(z);if(ONL.on)netSend({e:'pvz',z});c.at=26}
  if(c.bsum&&c.smc<=0){c.smc=c.rg?8:12;const sc=pveScale();for(let q=0;q<(PVE.s>1?4:3);q++){const a=Math.random()*6.283;pveMob(c.bsum,c.x+Math.cos(a)*70,c.y+Math.sin(a)*70,sc)}fts.push({x:c.x,y:c.y-110,t:'Призыв!',l:60,c:c.bcol});burst(c.x,c.y,c.bcol,24)}}
 function pvAI(c,dt){const m=MON[c.t]||MON.gb;c.cd-=dt;if(c.at>0)c.at--;c.mv=0;let t=c.tg;const F=monFoes();if(!t||!F.includes(t)||(T+c.x|0)%40===0){let bd=1e9;t=null;for(const o of F){const d=Math.hypot(o.x-c.x,o.y-c.y);if(d<bd){bd=d;t=o}}c.tg=t}if(!t)return;
  const rg=m.rg*(c.boss?1.4:1),d=Math.hypot(t.x-c.x,t.y-c.y);if(d>rg){monMove(c,t.x,t.y,dt,m.sp*(c.boss?.9:1)*(c.rg?1.3:1));return}
