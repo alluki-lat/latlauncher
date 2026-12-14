@@ -2201,7 +2201,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0,fe:fxFor(k,i,mySkin(k),true,o.nw)||0})}
 // ===== Ультраграфика =====
-const VER=391,EVER=330;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=392,EVER=331;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -2710,7 +2710,7 @@ const PVC=[[460,1950,640,2250],[950,1560,1250,1740],[1610,950,1790,1250],[2150,5
 const rIn=(r,x,y,m)=>x>r[0]+(m||0)&&x<r[2]-(m||0)&&y>r[1]+(m||0)&&y<r[3]-(m||0);const rC=r=>({x:(r[0]+r[2])/2,y:(r[1]+r[3])/2});
 let PVE={on:0},PVEQ=null,PVBG=null;const PVZN=[];
 function pveHost(){return !ONL.on||NET.pid===0}
-function pvWalk(){const L=[];for(let i=0;i<=Math.min(5,PVE.open|0);i++)L.push(PVR[i]);for(let i=0;i<(PVE.open|0);i++)L.push(PVC[i]);return L}
+function pvWalk(){const L=[];for(let i=0;i<=Math.min(5,PVE.open|0);i++)L.push(PVR[i]);for(let i=0;i<(PVE.open|0);i++){const r=PVC[i],hor=r[2]-r[0]>r[3]-r[1];L.push(hor?[r[0]-50,r[1],r[2]+50,r[3]]:[r[0],r[1]-50,r[2],r[3]+50])}return L}
 function pvClamp(u,pad){pad=pad||14;u.wet=0;const L=pvWalk();let best=null,bd=1e9;for(const r of L){const x=Math.max(r[0]+pad,Math.min(r[2]-pad,u.x)),y=Math.max(r[1]+pad,Math.min(r[3]-pad,u.y)),d=(x-u.x)**2+(y-u.y)**2;if(d<bd){bd=d;best=[x,y]}if(d===0)return}if(best){u.x=best[0];u.y=best[1]}}
 function pveInit(d,np){PVE={on:1,map:1,d,np:Math.max(1,np||1),room:0,open:0,s:1,l:1,ph:'pre',t:3,lives:3+(np>1?np:0),wd:0,boss:null,res:0};PVZN.length=0;
  TOWERS.forEach(w=>{w.dead=true;w.hp=0});GATES.forEach(g=>{g.dead=true;g.hp=0});creeps.length=0;pvBuildBG();
@@ -2730,11 +2730,16 @@ function pveTick(dt){if(!PVE.on||!hero)return;
  if(hero.dead>0&&!PVE.wd){PVE.wd=1;hero.dead=Math.min(hero.dead,6);if(pveHost())pveLife();else netSend({e:'pvd'})}
  if(!(hero.dead>0)&&PVE.wd){PVE.wd=0;const c=rC(PVR[PVE.room|0]);hero.x=hero.tx=c.x+(Math.random()-.5)*80;hero.y=hero.ty=c.y+60;cam.x=hero.x;cam.y=hero.y}
  for(let i=PVZN.length-1;i>=0;i--){const z=PVZN[i];z.t-=dt;if(z.t<=0){PVZN.splice(i,1);burst(z.x,z.y,'#ff6a3a',30);if(!hero.dead&&Math.hypot(hero.x-z.x,hero.y-z.y)<z.r){hurt(z.d,'m');fts.push({x:hero.x,y:hero.y-80,t:'Удар босса!',l:60,c:'#ff8a5a'})}}}
+ pvStuck(dt);
  if(PVE.res)return;
  if(!pveHost()){if(PVE.bm&&PVE.boss){const b=creeps.find(c=>c.id===PVE.boss);if(b&&!b.boss)Object.assign(b,{boss:1},PVE.bm);else if(b)b.rg=PVE.bm.rg}pveHud();return}
  if(PVE.ph==='pre'){PVE.t-=dt;if(PVE.t<=0){PVE.ph='fight';pveSpawn()}pveHud();return}
  if(PVE.ph==='walk'){const R=PVR[PVE.room+1];if(pvHeroes().some(u=>rIn(R,u.x,u.y,70))){PVE.room++;PVE.ph='pre';PVE.t=1.5;if(PVE.room===3){pveHeal();msg('Вторая ступень!');if(ONL.on)netSend({e:'pvu',heal:1,nolv:1})}pveSync()}pveHud();PVE.sy=(PVE.sy||0)-dt;if(PVE.sy<=0){PVE.sy=1;pveSync()}return}
  if(PVE.ph==='fight'){for(const c of creeps)if(c.pv&&c.boss&&c.hp>0)pveBoss(c,dt);if(!pveAlive().length)pveClear();PVE.sy=(PVE.sy||0)-dt;if(PVE.sy<=0){PVE.sy=1;pveSync()}pveHud()}}
+function pvStuck(dt){if(hero.dead>0)return;const P=PVE.pv||(PVE.pv={x:hero.x,y:hero.y,t:0});const far=Math.hypot(hero.tx-hero.x,hero.ty-hero.y)>30,mv=Math.hypot(hero.x-P.x,hero.y-P.y);P.x=hero.x;P.y=hero.y;
+ if(PVE.wp&&Math.hypot(hero.x-PVE.wp.x,hero.y-PVE.wp.y)<26){hero.tx=PVE.ft.x;hero.ty=PVE.ft.y;PVE.wp=null;P.t=0;return}if(PVE.wp&&(hero.tx!==PVE.wp.x||hero.ty!==PVE.wp.y)){PVE.wp=null}
+ if(far&&mv<.4)P.t+=dt;else P.t=0;if(P.t<.25||PVE.wp)return;P.t=0;let best=null,bd=1e9;for(let i=0;i<(PVE.open|0);i++){const q=PVC[i],c={x:(q[0]+q[2])/2,y:(q[1]+q[3])/2},d=Math.hypot(c.x-hero.x,c.y-hero.y)+Math.hypot(c.x-hero.tx,c.y-hero.ty);if(d<bd){bd=d;best=c}}
+ if(best&&Math.hypot(best.x-hero.x,best.y-hero.y)>26){PVE.ft={x:hero.tx,y:hero.ty};PVE.wp=best;hero.tx=best.x;hero.ty=best.y}}
 function pveLife(){PVE.lives--;if(PVE.lives<=0){pveEnd(0);return}msg('Потеряна жизнь · осталось '+PVE.lives);pveSync()}
 function pveClear(){if(PVE.room>=5){pveEnd(1);return}PVE.open=PVE.room+1;PVE.ph='walk';PVE.boss=null;msg(PVE.room===2?'Первая ступень пройдена! Проход дальше открыт':'Комната зачищена — проход открыт');pveLvUp();pveSync();if(ONL.on)netSend({e:'pvu'})}
 function pveHeal(){if(hero&&!hero.dead){hero.hp=S.hp;hero.mp=S.mp;burst(hero.x,hero.y,'#6aff8a',30)}}
