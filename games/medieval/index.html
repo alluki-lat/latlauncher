@@ -2205,7 +2205,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0,fe:fxFor(k,i,mySkin(k),true,o.nw)||0})}
 // ===== Ультраграфика =====
-const VER=400,EVER=339;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=401,EVER=340;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -3272,7 +3272,7 @@ async function accLoadProfile(){const d=await fsReq('/users/'+ACT.uid);const p=f
 async function accRegister(login,pass,nick){const a=await accAuth('signUp',login,pass);ACT={uid:a.uid,login,nick,it:a.it,rt:a.rt,exp:a.exp,verified:false,admin:false};accSave();
 await fsReq('/users/'+a.uid,{method:'PATCH',body:JSON.stringify(fsBody({login,nick,verified:false,admin:false,created:Date.now(),stats:{games:0,wins:0,losses:0}}))})}
 async function accLogin(login,pass){const a=await accAuth('signInWithPassword',login,pass);ACT={uid:a.uid,login,it:a.it,rt:a.rt,exp:a.exp};accSave();try{await accLoadProfile()}catch(e){if(e.code==='NOT_FOUND'||/NOT_FOUND/.test(e.message||'')){ACT.nick=login;ACT.verified=false;ACT.admin=false;ACT.rejected=1;accSave()}else throw e}}
-function accLogout(){if(UG&&!ADM)try{setUG(false)}catch(e){}try{prStop()}catch(e){}FR.list=null;FR.inc=[];FR.out=[];if(ACT)banMark();ACT=null;PEND=null;accSave();accBadge();bldRender()}
+function accLogout(){try{SKN={own:[],eq:{},pity:0,cnt:0,open:0};localStorage.setItem('medieval-skins',JSON.stringify(SKN))}catch(e){}if(UG&&!ADM)try{setUG(false)}catch(e){}try{prStop()}catch(e){}FR.list=null;FR.inc=[];FR.out=[];if(ACT)banMark();ACT=null;PEND=null;accSave();accBadge();bldRender()}
 async function accPending(){const r=await fsReq(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'users'}],where:{fieldFilter:{field:{fieldPath:'verified'},op:'EQUAL',value:{booleanValue:false}}},limit:200}})});PEND=(r||[]).filter(x=>x.document).map(x=>fsDoc(x.document));accBadge();return PEND}
 async function accVerify(uid,ok){try{if(ok)await fsReq('/users/'+uid+'?updateMask.fieldPaths=verified',{method:'PATCH',body:JSON.stringify(fsBody({verified:true}))});else await fsReq('/users/'+uid,{method:'DELETE'});PEND=(PEND||[]).filter(p=>p._id!==uid);if(PLR){if(ok){const q=PLR.find(x=>x._id===uid);if(q)q.verified=true}else PLR=PLR.filter(x=>x._id!==uid)}accBadge();bldRender()}catch(e){alert(fbErrText(e))}}
 const BANF=9e15;
@@ -4569,7 +4569,7 @@ function fxDraw(el,k){el.querySelectorAll('canvas[data-fxit]').forEach(c=>{const
 let SKN={own:[],eq:{},pity:0,pity2:0,pity3:0,pity4:0,pity5:0,cnt:0,open:0,n:{}};
 try{const v=JSON.parse(localStorage.getItem('medieval-skins')||'null');if(v)SKN=Object.assign(SKN,v);skFix()}catch(e){}
 function skSave(){try{localStorage.setItem('medieval-skins',JSON.stringify(SKN))}catch(e){}if(ACT&&ACT.uid)fsReq('/users/'+ACT.uid+'?updateMask.fieldPaths=skd',{method:'PATCH',body:JSON.stringify(fsBody({skd:JSON.stringify(SKN)}))}).catch(()=>{})}
-function skLoad(p){try{if(p&&p.skd){const v=JSON.parse(p.skd);SKN=Object.assign({own:[],eq:{},pity:0,cnt:0,open:0},v);skFix();localStorage.setItem('medieval-skins',JSON.stringify(SKN))}}catch(e){}}
+function skLoad(p){try{const uid=ACT&&ACT.uid||'';if(p&&p.skd){const v=JSON.parse(p.skd);SKN=Object.assign({own:[],eq:{},pity:0,cnt:0,open:0},v)}else if(SKN._uid!==uid){SKN={own:[],eq:{},pity:0,cnt:0,open:0}}SKN._uid=uid;skFix();localStorage.setItem('medieval-skins',JSON.stringify(SKN));try{if(typeof treRender==='function'&&TREV&&TREV.open)treRender()}catch(e){}}catch(e){}}
 function treInf(){return !!(ACT&&ACT.admin)}
 function treCnt(TR){if(treInf())return Infinity;const tc=SKN.tc||{};if(TR)return(SKN.cnt|0)+(tc[TR.id]|0);let n=SKN.cnt|0;for(const k in tc)n+=tc[k]|0;return n}
 function skPrev(c,k,id,r,t,yk){if(UG)c.dataset.ug='1';const g=c.getContext('2d'),W=c.width,Hh=c.height;g.clearRect(0,0,W,Hh);HSK=id||0;try{drawHero(g,k,W/2,Hh*(yk||.8),r,t,false,1)}catch(e){}HSK=0}
