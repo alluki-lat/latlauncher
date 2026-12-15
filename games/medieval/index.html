@@ -2205,7 +2205,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0,fe:fxFor(k,i,mySkin(k),true,o.nw)||0})}
 // ===== Ультраграфика =====
-const VER=397,EVER=336;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=398,EVER=337;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -3927,7 +3927,7 @@ function skParse(id){if(!id||typeof id!=='string')return null;const p=id.include
 function skMap(k,P){const key=k+'|'+P.h+','+P.b+','+P.w;if(SKMC[key])return SKMC[key];const m={},C=SKPC[k];const rg={};if(C)for(const sl of['h','b','w']){const id=P[sl];if(!id)continue;const T=SKT[id];if(!T[sl])continue;for(const c of (C[sl]||[])){m[c]=skTint(c,T[sl],T.g);const v=skRGB(c);if(v){const t2=skRGB(skTint('rgb('+v[0]+','+v[1]+','+v[2]+')',T[sl],T.g));if(t2)rg[v[0]+','+v[1]+','+v[2]]=t2}}}Object.defineProperty(m,'_rg',{value:rg});return SKMC[key]=m}
 function skProxy(c,m){const fn={},rc={},mp=v=>{if(typeof v!=='string')return v;const lv=v.trim().toLowerCase();if(m[lv])return m[lv];if(m._rg&&lv.startsWith('rgba(')){if(rc[lv]!==undefined)return rc[lv]||v;const q=skRGB(lv);const t=q&&m._rg[q[0]+','+q[1]+','+q[2]];rc[lv]=t?'rgba('+t[0]+','+t[1]+','+t[2]+','+q[3]+')':'';return rc[lv]||v}return v};return new Proxy(c,{get(o,k){if(k==='__raw')return o;if(k==='createLinearGradient'||k==='createRadialGradient'){return(...a)=>{const g=o[k](...a);g.addColorStop=(of,col)=>CanvasGradient.prototype.addColorStop.call(g,of,mp(col));return g}}const v=o[k];if(typeof v==='function')return fn[k]||(fn[k]=v.bind(o));return v},set(o,k,v){if(k==='fillStyle'||k==='strokeStyle'||k==='shadowColor')v=mp(v);o[k]=v;return true}})}
 function skUltraOuter(c){return UG&&!HDR_IN&&(c===cx||c===mx||(c.canvas&&c.canvas.dataset&&c.canvas.dataset.ug))}
-function drawHero(c,k,x,y,r,t,mv,f){const id=HSK;if(k===8&&skNec(id)){if(skUltraOuter(c)){drawHero0(c,k,x,y,r,t,mv,f);return}HSK=0;try{holyNec(c,x,y,r,t,mv,f,UG&&HDR_IN)}catch(e){}finally{HSK=id}return}if(k===4&&skAmb(id)){if(skUltraOuter(c)){drawHero0(c,k,x,y,r,t,mv,f);return}HSK=0;try{ambDraw(c,x,y,r,t,mv,f,UG&&HDR_IN)}catch(e){}finally{HSK=id}return}if(k===6&&skStar(id)){HSK=0;try{starDraw(c,x,y,r,t,mv,f,UG)}catch(e){}finally{HSK=id}return}if(k===3&&skDeep(id)){HSK=0;try{deepDraw(c,x,y,r,t,mv,f,UG)}catch(e){}finally{HSK=id}return}const P=(k===5&&DRB)||k>12?null:skParse(id);if(!P||!SKPC[k]||(!P.h&&!P.b&&!P.w)){drawHero0(c,k,x,y,r,t,mv,f);return}
+function drawHero(c,k,x,y,r,t,mv,f){const id=HSK;if(k===8&&skNec(id)){if(skUltraOuter(c)){drawHero0(c,k,x,y,r,t,mv,f);return}HSK=0;try{holyNec(c,x,y,r,t,mv,f,UG&&HDR_IN)}catch(e){}finally{HSK=id}return}if(k===4&&skAmb(id)){if(skUltraOuter(c)){drawHero0(c,k,x,y,r,t,mv,f);return}HSK=0;try{ambDraw(c,x,y,r,t,mv,f,UG&&HDR_IN)}catch(e){}finally{HSK=id}return}if(k===3&&skDeep(id)){HSK=0;try{deepDraw(c,x,y,r,t,mv,f,UG)}catch(e){}finally{HSK=id}return}const P=(k===5&&DRB)||k>12?null:skParse(id);if(!P||!SKPC[k]||(!P.h&&!P.b&&!P.w)){drawHero0(c,k,x,y,r,t,mv,f);return}
  if(skUltraOuter(c)){drawHero0(c,k,x,y,r,t,mv,f);return}
  const m=skMap(k,P),og=glow,U=UG&&HDR_IN;glow=(g,a1,a2,a3,col,a4)=>og(g&&g.__raw||g,a1,a2,a3,(typeof col==='string'&&m[col.toLowerCase()])||col,a4);HSK=0;
  try{drawHero0(skProxy(c,m),k,x,y,r,t,mv,f)}finally{glow=og;HSK=id}
@@ -3967,7 +3967,7 @@ function skOrn(c,k,P,x,y,r,t,mv,f,U){const a=AP,sw=Math.sin(t*.4)*(mv?1:0),b=U?(
  if(P.w==='imm_w'&&k===0){W(.8,.2,swR(-.4,.5,a=>-2+(1-a)*3.2),()=>{for(let q=0;q<4;q++)skFlame(c,r*.05,-r*(.25+q*.22),r*.12,t,q);skRise(c,0,-r*.9,r*.1,r*.5,4,t,'#ffb040',r*.03)})}
  c.restore()}
 // ---- данные игрока ----
-function skFix(){try{const e1=SKN.eq&&SKN.eq[1];if(e1&&typeof e1==='object'&&e1.w==='imm_smag'){e1.w='';if(!e1.h)e1.h='imm_smag'}}catch(e){}SKN.own=[...new Set((SKN.own||[]).map(x=>SKOLD[x]||x).filter(x=>SETS[x]))];const e=SKN.eq||{},n={};for(const k in e){let v=e[k];if(typeof v==='string'){v=SKOLD[v]||v;v={h:v,b:v,w:v}}if(!v||typeof v!=='object')continue;const o={};for(const[sl]of SKSL){let p=v[sl];p=SKOLD[p]||p;if(p&&SETS[p]&&SETS[p].k==k&&SKN.own.includes(p))o[sl]=p}if(o.h||o.b||o.w)n[k]=o}SKN.eq=n}
+function skFix(){qrClean();try{const e1=SKN.eq&&SKN.eq[1];if(e1&&typeof e1==='object'&&e1.w==='imm_smag'){e1.w='';if(!e1.h)e1.h='imm_smag'}}catch(e){}SKN.own=[...new Set((SKN.own||[]).map(x=>SKOLD[x]||x).filter(x=>SETS[x]))];const e=SKN.eq||{},n={};for(const k in e){let v=e[k];if(typeof v==='string'){v=SKOLD[v]||v;v={h:v,b:v,w:v}}if(!v||typeof v!=='object')continue;const o={};for(const[sl]of SKSL){let p=v[sl];p=SKOLD[p]||p;if(p&&SETS[p]&&SETS[p].k==k&&SKN.own.includes(p))o[sl]=p}if(o.h||o.b||o.w)n[k]=o}SKN.eq=n}
 function mySkin(k){if(SKOV&&SKOV.k===k)return SKOV.s;const e=SKN.eq&&SKN.eq[k];if(!e)return 0;const g=sl=>{const p=e[sl];return p&&SETS[p]&&SETS[p].k===k&&SKN.own.includes(p)?p:''};const s=[g('h'),g('b'),g('w')];return s.some(Boolean)?s.join(','):0}
 function skImm(s){const P=skParse(s);return !!(P&&P.w==='imm_w')}
 
@@ -4334,22 +4334,26 @@ function deepVfx(i,x,y,tx,ty,own){const M='#ff6a1a',M2='#ffb347',C='#8affff';
  if(i===4){vfx({k:'flash',x:tx,y:ty-20,r:80,c:M2,T:20,own});vfx({k:'ring',x:tx,y:ty,r0:10,r1:130,c:M,T:26,own,w:7});vfx({k:'shards',x:tx,y:ty-20,n:22,c:'#5a4050',T:36,own});vfx({k:'smoke',x:tx,y:ty,r:90,n:14,c:'70,30,15',T:50,own});spray(tx,ty-10,M2,24,5,1.8,3);return}
  if(i===5){vfx({k:'smoke',x:tx,y:ty,r:200,n:26,c:'45,25,20',T:80,own});vfx({k:'ring',x:tx,y:ty,r0:30,r1:230,c:M,T:46,own,w:8});vfx({k:'rune',x:tx,y:ty+6,r:160,c:M2,T:80,own,dir:-1});for(let q=0;q<8;q++){const a=q*.785;vfx({k:'pillar',x:tx+Math.cos(a)*150,y:ty+Math.sin(a)*92,h:140,w:22,c:M,T:50,own})}vfx({k:'flash',x:tx,y:ty-60,r:110,c:M2,T:26,own});return}}
 // ===== Treasure of the Quantum Remnants: галактические наборы =====
-Object.assign(SETS,{qr_wit:{k:7,n:'Ведьма Сверхновой'},qr_mag:{k:1,n:'Астральный Мудрец'},qr_nec:{k:8,n:'Жнец Чёрной Дыры'},
- imm_qcas:{k:3,n:'Венец Горизонта Событий',imm:1,it:1,slot:'h',skn:'Круг защиты'},
+Object.assign(SETS,{qr_wit:{k:7,n:'Ведьма Сверхновой'},qr_pal:{k:10,n:'Паладин Пульсара'},qr_nec:{k:8,n:'Жнец Чёрной Дыры'},
+ imm_qcas:{k:3,n:'Молот Горизонта Событий',imm:1,it:1,slot:'w',skn:'Круг защиты'},
  amb_rog:{k:6,n:'Похититель Звёзд',amb:1,skn:'все способности'}});
 SETS.dv_ves.n='Хранитель Туманности';
 Object.assign(SKT,{dv_ves:{h:{h:230,s:.55,lm:.9,la:.04},b:{h:260,s:.5,lm:.6,la:0},w:{h:190,s:.75,lm:1.15,la:.1},g:250},
  qr_wit:{h:{h:285,s:.6,lm:.7,la:0},b:{h:250,s:.55,lm:.55,la:0},w:{h:195,s:.8,lm:1.1,la:.08},g:290},
- qr_mag:{h:{h:220,s:.6,lm:.75,la:0},b:{h:240,s:.55,lm:.65,la:0},w:{h:185,s:.8,lm:1.15,la:.1},g:210},
+ qr_pal:{h:{h:225,s:.55,lm:.85,la:.04},b:{h:245,s:.5,lm:.6,la:0},w:{h:190,s:.85,lm:1.2,la:.12},g:220},
+ amb_rog:{h:{h:255,s:.6,lm:.5,la:0},b:{h:240,s:.6,lm:.42,la:0},w:{h:190,s:.9,lm:1.25,la:.14},g:265},
  qr_nec:{h:{h:265,s:.4,lm:.45,la:0},b:{h:255,s:.45,lm:.4,la:0},w:{h:275,s:.7,lm:1,la:.06},g:270},
- imm_qcas:{h:{h:265,s:.55,lm:.6,la:0},g:270}});
-Object.assign(SKP,{dv_ves:['Венец туманности','Звёздные латы','Клинок кометы'],qr_wit:['Шляпа сверхновой','Мантия созвездий','Метла кометы'],qr_mag:['Астральный нимб','Риза галактики','Посох спирали'],qr_nec:['Капюшон пустоты','Саван горизонта','Коса аккреции'],imm_qcas:['Венец Горизонта Событий','','']});
-IMMS.imm_qcas={k:3,i:2,sl:'h'};
-Object.assign(TRE6,{n:'Treasure of the Quantum Remnants',ru:'Сокровищница Квантовых Осколков',sub:'Похититель Звёзд',reg:['dv_ves','qr_wit','qr_mag','qr_nec'],mid:['imm_dsw','imm_qcas'],imm:'amb_rog',old:['dv_nec','dv_sw','dv_fok','imm_darc','amb_cas'],logo:'QUANTUM REMNANTS',title:'Quantum Remnants',
- desc:'Осколки погибшей галактики. 4 набора: Хранитель Туманности (Веспер), Ведьма Сверхновой, Астральный Мудрец (Маг) и Жнец Чёрной Дыры (Некромант). 2 бессмертных предмета — <b style="color:#c8a0ff">Око Бездны</b> (Волшебник теней, «Сфера тени») и <b style="color:#8ad8ff">Венец Горизонта Событий</b> (Кастелян, «Круг защиты»). С шансом 3% — скин <b class="ambt">Ambra</b> Похититель Звёзд для Плута: новая модель, все способности и анимации.'});
+ imm_qcas:{w:{h:265,s:.6,lm:.55,la:0},g:270}});
+Object.assign(SKP,{dv_ves:['Венец туманности','Звёздные латы','Клинок кометы'],qr_wit:['Шляпа сверхновой','Мантия созвездий','Метла кометы'],qr_pal:['Шлем пульсара','Латы созвездий','Меч сверхновой'],qr_nec:['Капюшон пустоты','Саван горизонта','Коса аккреции'],imm_qcas:['','','Молот Горизонта Событий']});
+IMMS.imm_qcas={k:3,i:2,sl:'w'};
+Object.assign(TRE6,{n:'Treasure of the Quantum Remnants',ru:'Сокровищница Квантовых Осколков',sub:'Похититель Звёзд',reg:['dv_ves','qr_wit','qr_pal','qr_nec'],mid:['imm_dsw','imm_qcas'],imm:'amb_rog',old:[],logo:'QUANTUM REMNANTS',title:'Quantum Remnants',
+ desc:'Осколки погибшей галактики. 4 набора: Хранитель Туманности (Веспер), Ведьма Сверхновой, Паладин Пульсара и Жнец Чёрной Дыры (Некромант). 2 бессмертных предмета — <b style="color:#c8a0ff">Око Бездны</b> (Волшебник теней, «Сфера тени») и <b style="color:#8ad8ff">Молот Горизонта Событий</b> (Кастелян, «Круг защиты»). С шансом 3% — скин <b class="ambt">Ambra</b> Похититель Звёзд для Плута: новая модель, все способности и анимации.'});
+for(const id of ['dv_nec','dv_sw','dv_fok','imm_darc','amb_cas','qr_mag']){delete SETS[id];delete SKT[id];delete IMMS[id]}
+function qrClean(){try{if(typeof SKN==='undefined'||!SKN)return;SKN.own=(SKN.own||[]).filter(x=>SETS[x]);if(SKN.n)for(const x in SKN.n)if(!SETS[x])delete SKN.n[x];const e=SKN.eq||{};for(const k in e){const v=e[k];if(!v||typeof v!=='object')continue;for(const sl of['h','b','w']){const p=v[sl];if(p&&(!SETS[p]||(SETS[p].it&&SETS[p].slot!==sl)))v[sl]=''}}}catch(e){}}
+qrClean();setTimeout(qrClean,0);
 const QC={v:'#9a5aff',b:'#4a6aff',c:'#5ae8ff',p:'#ff6ad8',w:'#f0f4ff'};
 function qStar(c,x,y,s,col,a){c.save();c.globalAlpha*=a==null?1:a;c.fillStyle=col||'#fff';c.beginPath();c.moveTo(x,y-s);c.quadraticCurveTo(x,y,x+s,y);c.quadraticCurveTo(x,y,x,y+s);c.quadraticCurveTo(x,y,x-s,y);c.quadraticCurveTo(x,y,x,y-s);c.fill();c.restore()}
-function skOrn7(c,k,P,x,y,r,t,mv,f,U){const ids=['dv_ves','qr_wit','qr_mag','qr_nec','imm_qcas'];if(!ids.some(z=>P.h===z||P.b===z||P.w===z))return;
+function skOrn7(c,k,P,x,y,r,t,mv,f,U){const ids=['dv_ves','qr_wit','qr_pal','qr_nec','imm_qcas','amb_rog'];if(!ids.some(z=>P.h===z||P.b===z||P.w===z))return;
  const a=AP,b=U?(mv?-Math.abs(Math.sin(t*.4))*r*.05:Math.sin(t*.08)*r*.015):Math.sin(t*(mv?.4:.08))*(mv?r*.1:r*.05);
  c.save();c.translate(x,y);c.scale(f,1);c.translate(a*r*.3,b);
  const tw=(x0,y0,s,ph,col)=>qStar(c,x0,y0,s*(.6+.4*Math.abs(Math.sin(t*.07+ph))),col,.6+.4*Math.sin(t*.11+ph*2));
@@ -4363,20 +4367,24 @@ function skOrn7(c,k,P,x,y,r,t,mv,f,U){const ids=['dv_ves','qr_wit','qr_mag','qr_
  if(k===7&&P.h==='qr_wit'){const an=t*.05;ring(0,-r*1.2,r*.55,r*.14,-.15,'rgba(140,220,255,.7)',r*.025);orb(Math.cos(an)*r*.55,-r*1.2+Math.sin(an)*r*.14-r*.02,r*.07,QC.p);for(const [dx,dy,ph] of [[-.15,-1.35,0],[.1,-1.5,1.5],[.2,-1.25,3]])tw(r*dx,r*dy,r*.06,ph,'#fff')}
  if(k===7&&P.b==='qr_wit'){c.strokeStyle='rgba(160,220,255,.6)';c.lineWidth=r*.015;const pts=[[-.25,-.15],[-.05,.05],[.18,-.05],[.1,.3],[-.15,.35]];c.beginPath();pts.forEach(([px,py],q)=>q?c.lineTo(r*px,r*py):c.moveTo(r*px,r*py));c.stroke();pts.forEach(([px,py],q)=>tw(r*px,r*py,r*.045,q,'#fff'))}
  if(k===7&&P.w==='qr_wit'){if(U)glow(c,r*.7,r*.4,r*.4,QC.c,.5);for(let q=0;q<5;q++)tw(r*(.75+q*.08),r*(.45+q*.06),r*(.05-q*.008),q,q%2?QC.c:QC.p)}
- // Астральный Мудрец (Маг)
- if(k===1&&P.h==='qr_mag'){ring(0,-r*1.25,r*.38,r*.1,0,'rgba(255,230,160,.75)',r*.03);for(let q=0;q<6;q++){const an=t*.03+q*1.047;tw(Math.cos(an)*r*.38,-r*1.25+Math.sin(an)*r*.1,r*.06,q,'#fff')}if(U)glow(c,0,-r*1.25,r*.5,QC.b,.35)}
- if(k===1&&P.b==='qr_mag'){c.save();c.translate(0,-r*.05);c.rotate(t*.02);for(let q=0;q<2;q++){c.strokeStyle=q?'rgba(255,120,220,.7)':'rgba(120,220,255,.8)';c.lineWidth=r*.03;c.beginPath();for(let s=0;s<30;s++){const an=s*.25+q*3.14,rr=s*r*.006;s?c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr):c.moveTo(0,0)}c.stroke()}c.restore();if(U)glow(c,0,-r*.05,r*.25,QC.c,.5)}
- if(k===1&&P.w==='qr_mag'){const ox=r*.78,oy=-r*1.0;c.save();c.translate(ox,oy);c.rotate(t*.05);if(U)glow(c,0,0,r*.4,QC.v,.6);for(let q=0;q<3;q++){c.strokeStyle=['#5ae8ff','#9a5aff','#ff6ad8'][q];c.lineWidth=r*.025;c.beginPath();for(let s=0;s<16;s++){const an=s*.3+q*2.09,rr=s*r*.012;s?c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr):c.moveTo(0,0)}c.stroke()}c.restore();qStar(c,ox,oy,r*.07,'#fff')}
+ // Паладин Пульсара
+ if(k===10&&P.h==='qr_pal'){const hy=-r*1.1;if(U)glow(c,0,hy,r*.45,QC.c,.45);c.save();c.globalCompositeOperation='lighter';for(const sg of[-1,1]){const g=c.createLinearGradient(0,hy,sg*r*.9,hy-r*.5);g.addColorStop(0,'rgba(140,230,255,.8)');g.addColorStop(1,'rgba(140,230,255,0)');c.fillStyle=g;c.beginPath();c.moveTo(0,hy-r*.03);c.lineTo(sg*r*.9,hy-r*.55);c.lineTo(sg*r*.9,hy-r*.4);c.lineTo(0,hy+r*.03);c.fill()}c.restore();qStar(c,0,hy,r*.12*(.8+.2*Math.sin(t*.3)),'#fff')}
+ if(k===10&&P.b==='qr_pal'){c.strokeStyle='rgba(140,220,255,.7)';c.lineWidth=r*.02;c.beginPath();c.moveTo(0,-r*.35);c.lineTo(0,r*.2);c.moveTo(-r*.18,-r*.12);c.lineTo(r*.18,-r*.12);c.stroke();[[0,-.35],[0,.2],[-.18,-.12],[.18,-.12],[0,-.12]].forEach(([px,py],q)=>tw(r*px,r*py,r*.05,q,q===4?QC.c:'#fff'));if(U)glow(c,0,-r*.12,r*.3,QC.b,.4)}
+ if(k===10&&P.w==='qr_pal'){if(U)glow(c,r*.7,-r*.6,r*.5,QC.c,.5);for(let q=0;q<4;q++)tw(r*(.6+q*.08),-r*(.3+q*.22),r*.05,q,q%2?QC.c:'#fff')}
  // Жнец Чёрной Дыры (Некромант)
  if(k===8&&P.h==='qr_nec'){c.save();c.translate(0,-r*1.32);if(U)glow(c,0,0,r*.45,QC.v,.5);ring(0,0,r*.36,r*.09,-.2,'rgba(255,170,90,.8)',r*.04);ring(0,0,r*.3,r*.07,-.2,'rgba(160,120,255,.8)',r*.02);c.fillStyle='#000';c.beginPath();c.arc(0,0,r*.12,0,7);c.fill();c.strokeStyle='rgba(200,180,255,.8)';c.lineWidth=r*.015;c.stroke();c.restore()}
  if(k===8&&P.b==='qr_nec'){if(U)glow(c,0,-r*.1,r*.3,QC.v,.5);c.fillStyle='#05030c';c.beginPath();c.arc(0,-r*.1,r*.09,0,7);c.fill();ring(0,-r*.1,r*.16,r*.05,.3,'rgba(150,110,255,.8)',r*.02);for(let q=0;q<4;q++){const an=t*.06+q*1.57;tw(Math.cos(an)*r*.3,-r*.1+Math.sin(an)*r*.25,r*.04,q,QC.c)}}
  if(k===8&&P.w==='qr_nec'){if(U)glow(c,r*.75,-r*.85,r*.4,QC.v,.5);tw(r*.6,-r*1.0,r*.08,0,'#fff');tw(r*.9,-r*.8,r*.06,2,QC.c)}
- // Венец Горизонта Событий (Кастелян, голова)
- if(k===3&&P.h==='imm_qcas'){const hy=-r*1.38+Math.sin(t*.06)*r*.03;c.save();c.translate(0,hy);if(U)glow(c,0,0,r*.6,QC.v,.6);c.save();c.rotate(-.25);c.strokeStyle='rgba(255,180,110,.9)';c.lineWidth=r*.05;c.beginPath();c.ellipse(0,0,r*.42,r*.1,0,3.14,6.28);c.stroke();c.restore();
-  c.fillStyle='#000';c.beginPath();c.arc(0,0,r*.16,0,7);c.fill();c.strokeStyle='rgba(190,160,255,.95)';c.lineWidth=r*.025;c.stroke();
-  c.save();c.rotate(-.25);c.strokeStyle='rgba(120,220,255,.95)';c.lineWidth=r*.05;c.beginPath();c.ellipse(0,0,r*.42,r*.1,0,0,3.14);c.stroke();c.restore();
-  for(let q=0;q<5;q++){const an=t*.05+q*1.257;tw(Math.cos(an)*r*.5,Math.sin(an)*r*.14,r*.045,q,q%2?QC.c:'#fff')}c.restore();
-  c.fillStyle='#c8b8ff';for(const dx of[-.22,0,.22]){c.beginPath();c.moveTo(r*dx-r*.05,-r*1.06);c.lineTo(r*dx,-r*1.2);c.lineTo(r*dx+r*.05,-r*1.06);c.fill()}}
+ // Молот Горизонта Событий (Кастелян, оружие)
+ if(k===3&&P.w==='imm_qcas'){const hx=r*.62,hy=-r*.82+Math.sin(t*.06)*r*.02;c.save();c.translate(hx,hy);if(U)glow(c,0,0,r*.55,QC.v,.65);c.save();c.rotate(-.35);c.strokeStyle='rgba(255,180,110,.9)';c.lineWidth=r*.05;c.beginPath();c.ellipse(0,0,r*.36,r*.09,0,3.14,6.28);c.stroke();c.restore();
+  c.fillStyle='#000';c.beginPath();c.arc(0,0,r*.14,0,7);c.fill();c.strokeStyle='rgba(190,160,255,.95)';c.lineWidth=r*.025;c.stroke();
+  c.save();c.rotate(-.35);c.strokeStyle='rgba(120,220,255,.95)';c.lineWidth=r*.05;c.beginPath();c.ellipse(0,0,r*.36,r*.09,0,0,3.14);c.stroke();c.restore();
+  for(let q=0;q<5;q++){const an=t*.06+q*1.257;tw(Math.cos(an)*r*.42,Math.sin(an)*r*.13,r*.04,q,q%2?QC.c:'#fff')}c.restore()}
+ // Похититель Звёзд (Плут, Ambra) поверх обычной модели
+ if(k===6&&P.b==='amb_rog'){if(U&&mv){c.save();c.globalAlpha*=.22;c.fillStyle=QC.c;c.beginPath();c.ellipse(-r*.4,0,r*.4,r*.8,0,0,7);c.fill();c.restore()}
+  for(let q=0;q<9;q++){const px=-r*.7+((q*37)%10)/10*r*.9,py=-r*.2+((q*53)%11)/11*r*1.0;tw(px,py,r*.035,q,q%3?'#fff':QC.c)}
+  c.save();if(U){c.shadowColor=QC.c;c.shadowBlur=r*.25}c.fillStyle='rgba(90,232,255,.95)';c.beginPath();c.ellipse(-r*.1,-r*.82,r*.06,r*.025,0,0,7);c.ellipse(r*.12,-r*.82,r*.06,r*.025,0,0,7);c.fill();c.restore();if(U)glow(c,0,-r*.82,r*.3,QC.c,.35)}
+ if(k===6&&P.w==='amb_rog'){if(U){glow(c,r*.55,-r*.1,r*.4,QC.c,.55);glow(c,-r*.45,r*.05,r*.3,QC.p,.4)}tw(r*.6,-r*.35,r*.07,0,'#fff')}
  c.restore()}
 function qrImmIcon(c){const g=c.createRadialGradient(48,48,4,48,48,66);g.addColorStop(0,'#2a1a6a');g.addColorStop(1,'#04020c');c.fillStyle=g;c.fillRect(0,0,96,96);for(let q=0;q<14;q++)qStar(c,(q*37)%96,(q*53)%96,1.5+q%3,'#fff',.6);
  c.save();c.translate(48,52);c.strokeStyle='rgba(120,200,255,.7)';c.lineWidth=3;c.beginPath();c.arc(0,4,34,3.3,6.1);c.stroke();glow(c,0,0,36,'#9a5aff',.5);c.rotate(-.3);c.strokeStyle='#ffb070';c.lineWidth=6;c.beginPath();c.ellipse(0,0,34,9,0,3.14,6.28);c.stroke();c.fillStyle='#000';c.beginPath();c.arc(0,0,14,0,7);c.fill();c.strokeStyle='#d0c0ff';c.lineWidth=2;c.stroke();c.strokeStyle='#7adcff';c.lineWidth=6;c.beginPath();c.ellipse(0,0,34,9,0,0,3.14);c.stroke();c.restore()}
