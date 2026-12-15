@@ -2205,7 +2205,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0,fe:fxFor(k,i,mySkin(k),true,o.nw)||0})}
 // ===== Ультраграфика =====
-const VER=399,EVER=338;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=400,EVER=339;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -2699,7 +2699,7 @@ function pmBots(){pmClose();mmCancel(1);PVEQ=null;VSB=MM.vsb||1;PMODE='solo';fsA
 function playBtn(){const o=$('pmenu');if(o&&o.classList.contains('on'))pmAct();else pmOpen()}
 
 // ===== ИСПЫТАНИЕ (PvE): отдельная карта-подземелье, 6 комнат (2 ступени × 3 уровня) =====
-const PVD=[{n:'Лёгкая',hp:.95,dm:.85,c:'#6ad06a',rw:'Случайная Treasure of Wonders (I, II или III)'},{n:'Средняя',hp:1.2,dm:1,c:'#ffc84a',rw:'2 случайные Treasure of Wonders'},{n:'Сложная',hp:1.3,dm:.95,c:'#ff5a4a',rw:'Treasure of the Blighted Hill или Sacred Hill'}];
+const PVD=[{n:'Лёгкая',hp:.95,dm:.85,c:'#6ad06a',rw:'Случайная Treasure of Wonders (I, II или III)'},{n:'Средняя',hp:1.2,dm:1,c:'#ffc84a',rw:'Treasure of the Quantum Remnants'},{n:'Сложная',hp:1.3,dm:.95,c:'#ff5a4a',rw:'Treasure of the Blighted Hill или Sacred Hill'}];
 Object.assign(MON,{
  rat:{n:'Подвальная крыса',hp:70,dmg:5,ty:'p',rg:36,cd:.8,xp:22,sp:125,pv:1},bat:{n:'Летучая мышь',hp:50,dmg:4,ty:'p',rg:40,cd:.7,xp:20,sp:150,pv:1},slm:{n:'Слизень',hp:140,dmg:7,ty:'p',rg:40,cd:1.2,xp:30,sp:70,pv:1},
  zmb:{n:'Упырь',hp:120,dmg:8,ty:'p',rg:42,cd:1.1,xp:30,sp:82,pv:1},skA:{n:'Скелет-лучник',hp:80,dmg:7,ty:'m',rg:200,cd:1.4,xp:30,sp:90,pv:1,pc:'#efe6cc'},
