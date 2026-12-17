@@ -12,6 +12,11 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#cfe3f5;color:var(--ink);font:14px/1.4 Rubik,system-ui,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;touch-action:none}
+*{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+html,body{touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+button{touch-action:manipulation}
+#panel,.row{touch-action:pan-x pan-y}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -78,6 +83,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div id="labels"></div>
 <div id="toast"></div>
 <div id="panel"></div>
+<input type="file" id="wfile" accept=".json,application/json" hidden>
 <div id="pad"><div class="pl"><button id="kL" aria-label="Влево">◀</button><button id="kR" aria-label="Вправо">▶</button></div><div class="pr"><button id="kP" aria-label="Толкаться">⏫<small>толкаться</small></button><button id="kT" aria-label="Разгон">⏬<small>разгон</small></button><button id="kB" aria-label="Тормоз">✋<small>тормоз</small></button></div></div>
 <div id="camb"><button id="cSki" aria-label="Кататься самому">⛷</button><button id="cIn" aria-label="Приблизить">＋</button><button id="cOut" aria-label="Отдалить">－</button><button id="cHome" aria-label="К базе">⌂</button><button id="cAll" aria-label="Вся гора">⛰</button></div>
 <div id="toolbar">
@@ -298,7 +304,7 @@ function buildVillage(cx,cz,big,rnd,P,Wn,roads){
   const px=-az,pz=ax,ctrl=[];
   for(let t=-260;t<=260;t+=130){const o=(rnd()-.5)*70;ctrl.push(new V3(cx+ax*t+px*o,0,cz+az*t+pz*o))}
   const curve=new THREE.CatmullRomCurve3(ctrl),road=curve.getSpacedPoints(90).filter(p=>Math.max(Math.abs(p.x),Math.abs(p.z))<1880);
-  road.forEach(p=>p.y=hAt(p.x,p.z));gradeTrail(road,12);roads.push({s:road,w:7});
+  road.forEach(p=>p.y=hAt(p.x,p.z));gradeTrail(road,12);roads.push({s:road,w:7,ctrl:ctrl.filter(p=>Math.max(Math.abs(p.x),Math.abs(p.z))<1880).map(p=>[p.x,p.z])});
   flattenPad(cx,cz,Math.atan2(ax,az),40,40,hAt(cx,cz),14);
   const plots=[{x:cx+px*30,z:cz+pz*30,w:13,d:28,rot:Math.atan2(-px,-pz),church:1,rad:19}];
   const roadDist=(x,z)=>{let b=1e9;for(const q of road){const d=Math.hypot(q.x-x,q.z-z);if(d<b)b=d}return b};
@@ -306,7 +312,7 @@ function buildVillage(cx,cz,big,rnd,P,Wn,roads){
   for(let tries=0;plots.length<n+1&&tries<400;tries++){
     const ang=rnd()*Math.PI*2,dist=30+Math.pow(rnd(),.8)*190,x=cx+Math.cos(ang)*dist,z=cz+Math.sin(ang)*dist*.8;
     const hotel=plots.length<3&&rnd()<.6,w=hotel?22+rnd()*8:10+rnd()*5,d=hotel?13+rnd()*3:9+rnd()*3,rad=Math.hypot(w,d)/2;
-    if(slopeAt(x,z)>.35||roadDist(x,z)<rad+5||plots.some(p=>Math.hypot(p.x-x,p.z-z)<p.rad+rad+6))continue;
+    if(slopeAt(x,z)>.42||roadDist(x,z)<rad+5||plots.some(p=>Math.hypot(p.x-x,p.z-z)<p.rad+rad+6))continue;
     let bq=road[0],bd=1e9;for(const q of road){const d2=Math.hypot(q.x-x,q.z-z);if(d2<bd){bd=d2;bq=q}}
     const rot=Math.atan2(bq.x-x,bq.z-z)+(rnd()-.5)*.5;
     plots.push({x,z,w,d,rot,hotel,floors:hotel?4:2+Math.floor(rnd()*2),rad});
@@ -334,7 +340,7 @@ function redrawMask(){
   const stroke=(pts,w,col)=>{if(!pts||pts.length<2)return;mctx.strokeStyle=col;mctx.lineWidth=Math.max(1,w*k);mctx.beginPath();pts.forEach((p,i)=>{const x=px(p.x),y=px(p.z);i?mctx.lineTo(x,y):mctx.moveTo(x,y)});mctx.stroke()};
   zones.forEach(z=>{mctx.fillStyle='rgb(0,0,255)';mctx.beginPath();z.poly.forEach((p,i)=>{const x=px(p[0]),y=px(p[1]);i?mctx.lineTo(x,y):mctx.moveTo(x,y)});mctx.closePath();mctx.fill()});
   trails.forEach(t=>{stroke(t.s,t.w+5,'rgb(90,0,0)');stroke(t.s,t.w,'rgb(200,0,0)')});
-  const rds=[...roads.map(r=>r.s),...(baseVil&&baseVil.roads||[]),...villages.flatMap(v=>v.roads||[])];
+  const rds=roads.map(r=>r.s);
   rds.forEach(s=>{stroke(s,ROAD_W+4,'rgb(0,80,0)');stroke(s,ROAD_W,'rgb(0,200,0)')});
   maskTex.needsUpdate=true;maskDirty=false;
 }
@@ -400,7 +406,8 @@ function makeTerrainMat(){
 
 // ---------- world generation ----------
 function disposeAll(o){o.traverse(x=>{x.geometry&&x.geometry!==mkGeo&&x.geometry.dispose();if(x.material)(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>{if(!m.userData.keep)m.dispose()})})}
-function genWorld(seed,biomeIdx,relief){
+function genWorld(seed,biomeIdx,relief,opts){
+  opts=opts||{};
   allLabels.forEach(l=>l.remove());follow=null;control=false;
   if(G){scene.remove(G);disposeAll(G)}
   $('labels').innerHTML='';
@@ -429,13 +436,17 @@ function genWorld(seed,biomeIdx,relief){
     const cr=crest(wx,wz);
     return 40+R*basin*(P.amp*Math.pow(m,1.15)*(.5+.5*rg)+200*rg*m+115*m*m*cr+60*m*u01(n1(x/500,z/500)))+40*u01(n1(x/1400+9,z/1400))};
   const H0=new Float32Array(N*N);
+  if(opts.hm){H.set(opts.hm);base.set(opts.bx,0,opts.bz);base.y=hAt(opts.bx,opts.bz)}else{
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=-HALF+j*STEP,z=-HALF+i*STEP;H[i*N+j]=H0[i*N+j]=terrainFn(x,z)}
   {const T=new Float32Array(H);for(let i=1;i<N-1;i++)for(let j=1;j<N-1;j++){const k=i*N+j;H[k]=T[k]*.5+(T[k-1]+T[k+1]+T[k-N]+T[k+N])*.125}}
   erode(cfg.quality==='high'?220000:80000,seed^0x5bd1e995);
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=-HALF+j*STEP,z=-HALF+i*STEP,k=i*N+j,e=smooth(1750,1990,Math.max(Math.abs(x),Math.abs(z)));if(e>0)H[k]=H[k]*(1-e)+H0[k]*e;H[k]=Math.max(6,H[k])}
   let best=1e9;maxH=0;
-  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=-HALF+j*STEP,z=-HALF+i*STEP,dd=Math.hypot(x-bp.x,z-bp.z);if(dd>380)continue;const s=H[i*N+j]+dd*.08;if(s<best){best=s;base.set(x,H[i*N+j],z)}}
+  if(!opts.hm)for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=-HALF+j*STEP,z=-HALF+i*STEP,dd=Math.hypot(x-bp.x,z-bp.z);if(dd>380)continue;const s=H[i*N+j]+dd*.08;if(s<best){best=s;base.set(x,H[i*N+j],z)}}
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=-HALF+j*STEP,z=-HALF+i*STEP,d=Math.hypot(x-base.x,z-base.z);const t=smooth(baseFlat[0],baseFlat[1],d)*.85;if(t>0)H[i*N+j]=H[i*N+j]*(1-t)+base.y*t}
+  }
+  world.hm=H.slice();world.bx=base.x;world.bz=base.z;
+  if(opts.hm)maxH=0;
   for(let k=0;k<N*N;k++)maxH=Math.max(maxH,H[k]);
   treeLine=base.y+Math.min(650,(maxH-base.y)*.45);
   const forestAt=(x,z)=>nF(x/S*.018,z/S*.018)+.12;
@@ -525,6 +536,7 @@ function genWorld(seed,biomeIdx,relief){
   skMeshB=new THREE.InstancedMesh(rest,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7}),400);
   for(const m of[skMeshA,skMeshB]){m.count=0;m.frustumCulled=false;m.castShadow=true;G.add(m)}
 
+  if(!opts.noStreets){createStreets(baseVil,true);roads.forEach(buildRoadVisuals);maskDirty=true}
   cam.target.set(base.x,base.y+200,base.z-1300);cam.dist=3300;cam.yaw=0;cam.pitch=.4;
   G.scale.y=flatS;mapDepthState=null;applyMode();applyQuality();updateWorldLabel();
 }
@@ -782,10 +794,10 @@ function addLift(pts,type,letter,id,name){
   lifts.push(L);roads.forEach(buildRoadVisuals);rebuildNetwork();mapDepthState=null;applyMode();return L;
 }
 function nextLetter(){const used=new Set(lifts.map(l=>l.letter));for(const c of LIFT_LETTERS)if(!used.has(c))return c;return '#'+lifts.length}
-function objCost(o){return o.kind==='road'?roadCost(o.len):o.kind==='village'?(o===baseVil?0:VIL_COST):o.kind==='trail'?trailCost(o):o.kind==='lift'?liftCost(o.type,o.pts):o.kind==='town'?o.bld.reduce((a,b)=>a+BT[b.type].cost,0):o.kind==='bld'?BT[o.b.type].cost:zoneCost(o.poly)}
+function objCost(o){return o.kind==='road'?(o.nobus?0:roadCost(o.len)):o.kind==='village'?(o===baseVil?0:VIL_COST):o.kind==='trail'?trailCost(o):o.kind==='lift'?liftCost(o.type,o.pts):o.kind==='town'?o.bld.reduce((a,b)=>a+BT[b.type].cost,0):o.kind==='bld'?BT[o.b.type].cost:zoneCost(o.poly)}
 const zoneCost=p=>Math.round(1500+polyArea(p)*.6);
 
-function removeObj(o){
+function removeObj(o,quiet){
   G.remove(o.game);mapGroup.remove(o.map);disposeAll(o.game);disposeAll(o.map);
   o.label.remove();if(o.bld)o.bld.forEach(b=>b.label&&b.label.remove());
   trails=trails.filter(t=>t!==o);lifts=lifts.filter(l=>l!==o);zones=zones.filter(z=>z!==o);towns=towns.filter(t=>t!==o);roads=roads.filter(r=>r!==o);
@@ -793,7 +805,8 @@ function removeObj(o){
   lifts.forEach(l=>l.stations.forEach(st=>{st.q=st.q.filter(s=>s.ref!==o);if(st.dq)st.dq=st.dq.filter(s=>s.ref!==o)}));
   if(o.kind==='zone')applyTints();
   if(o.kind==='lift'||o.kind==='town')roads.forEach(buildRoadVisuals);
-  rebuildJunctions();rebuildNetwork();maskDirty=true;
+  maskDirty=true;if(quiet)return;
+  rebuildJunctions();rebuildNetwork();
   skiers.forEach(s=>{if(s.ref===o||(s.pend&&(s.pend.t===o||s.pend.l===o||s.pend.rd===o))){s.pend=null;s.pos.y=hAt(s.pos.x,s.pos.z);s.state='idle';decide(s)}});
   if(selected===o)selected=null;
 }
@@ -827,7 +840,7 @@ function updateLabels(){
   // zones, cafes, hotels, rentals and their little settlements: no names on the map (the zone area itself is still drawn)
   const hide=el=>{if(el&&el.sprite)el.sprite.visible=false};
   zones.forEach(z=>hide(z.label));towns.forEach(t=>{hide(t.label);t.bld.forEach(b=>hide(b.label))});
-  roads.forEach(r=>{const m=r.s[Math.floor(r.s.length/2)];place(r.label,m.x,m.y+8,m.z)});
+  roads.forEach(r=>{if(r.nobus){hide(r.label);return}const m=r.s[Math.floor(r.s.length/2)];place(r.label,m.x,m.y+8,m.z)});
   villages.forEach(v=>place(v.label,v.p.x,v.p.y+45,v.p.z));
   if(baseVil&&baseVil.label)place(baseVil.label,base.x,base.y+45,base.z);
 }
@@ -890,39 +903,55 @@ function buildVil(v,cx,cz,big){
   const r=buildVillage(cx,cz,big,vr,P,W,R);v.r=r.r;
   if(P.length){const vm=new THREE.Mesh(merge(P),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}));vm.castShadow=vm.receiveShadow=true;g.add(vm);
     if(W.length)g.add(new THREE.Mesh(merge(W),new THREE.MeshStandardMaterial({color:0x3a2a18,emissive:0xffb347,emissiveIntensity:.55,roughness:.3})))}
-  v.roads=R.map(q=>q.s);maskDirty=true;
+  v.roads=[];v.streetCtrl=R.map(q=>q.ctrl).filter(c=>c.length>=2);maskDirty=true;
   G.add(g);v.group=g;g.visible=!mapMode;
+}
+// the village streets are ordinary (bus-free) roads, so you can edit or delete them
+function createStreets(v,silent){
+  roads.filter(r=>r.vil===v).forEach(r=>removeObj(r,true));
+  (v.streetCtrl||[]).forEach(c=>addRoad(c,'Улица · '+v.name,null,{vil:v,nobus:true},true));
+  if(!silent){terrainChanged();applyMode()}
 }
 function buildBaseVillage(cx,cz){buildVil(baseVil,cx,cz,true)}
 function flattenSpot(x,z,R0,R1){const y=hAt(x,z);applyWeights((px,pz,h)=>{const d=Math.hypot(px-x,pz-z),t=smooth(R0,R1,d)*.85;return t>0?h*(1-t)+y*t:null},x-R0,x+R0,z-R0,z+R0);return y}
 function moveBaseVillage(x,z,silent){
-  const y=flattenSpot(x,z,baseFlat[0],baseFlat[1]);base.set(x,y,z);
+  const y=hAt(x,z);base.set(x,y,z);// the village sits on the slope as it is
   buildBaseVillage(x,z);baseVil.moved=1;
   if(baseSprite)baseSprite.position.set(x,y+20,z);
-  if(!silent){terrainChanged();roads.forEach(buildRoadVisuals);rebuildNetwork()}
+  if(!silent){createStreets(baseVil,true);terrainChanged();roads.forEach(buildRoadVisuals);rebuildNetwork()}
 }
 const VIL_COST=300000;
-function addVillage(x,z,name,seed,silent){
+function addVillage(x,z,name,seed,silent,noStreets){
   const used=new Set([baseVil.name,...villages.map(v=>v.name)]),free=VIL_NAMES.filter(n=>!used.has(n));
   const v={kind:'village',seed:seed??((Math.random()*1e9)|0),name:name||(free.length?free[Math.floor(Math.random()*free.length)]:'Деревня '+(villages.length+2)),p:new V3(),r:150,beds:150,group:null};
-  const y=flattenSpot(x,z,170,70);v.p.set(x,y,z);buildVil(v,x,z,false);
+  const y=hAt(x,z);v.p.set(x,y,z);buildVil(v,x,z,false);
   v.sprite=sprite('#fff','#14202e',.04,'⌂');v.sprite.position.set(x,y+20,z);mapGroup.add(v.sprite);v.label=mkLabel(v.name,'town');
-  villages.push(v);
+  villages.push(v);if(!noStreets)createStreets(v,true);
   if(!silent){terrainChanged();roads.forEach(buildRoadVisuals);rebuildNetwork();applyMode()}
   return v;
 }
+// moving rebuilds the world from the saved original mountain: the old spot gets its natural shape back, nothing is flattened
+function rebuildWorld(mut){
+  if(!hmStr)return false;
+  const d=stateObj();mut(d);const c={t:cam.target.clone(),dist:cam.dist,yaw:cam.yaw,pitch:cam.pitch};
+  applyState(d,hmStr);cam.target.copy(c.t);cam.dist=c.dist;cam.yaw=c.yaw;cam.pitch=c.pitch;return true;
+}
 function moveVillage(v,x,z){
+  const key=v===baseVil?'base':v.seed,vi=villages.indexOf(v);
+  if(rebuildWorld(d=>{if(v===baseVil){d.vil.x=x;d.vil.z=z;d.vil.m=1}else{d.pvil[vi].x=x;d.pvil[vi].z=z}d.roads=d.roads.filter(r=>r.v!==key);d.newStreets=[key]}))return;
   if(v===baseVil)return moveBaseVillage(x,z);
-  const y=flattenSpot(x,z,170,70);v.p.set(x,y,z);buildVil(v,x,z,false);v.sprite.position.set(x,y+20,z);
+  const y=hAt(x,z);v.p.set(x,y,z);buildVil(v,x,z,false);v.sprite.position.set(x,y+20,z);createStreets(v,true);
   terrainChanged();roads.forEach(buildRoadVisuals);rebuildNetwork();
 }
 function removeVillage(v){
-  if(v===baseVil)return;G.remove(v.group);disposeAll(v.group);v.label.remove();mapGroup.remove(v.sprite);
+  if(v===baseVil)return;roads.filter(r=>r.vil===v).forEach(r=>removeObj(r,true));G.remove(v.group);disposeAll(v.group);v.label.remove();mapGroup.remove(v.sprite);
   villages=villages.filter(q=>q!==v);roads.forEach(buildRoadVisuals);rebuildNetwork();maskDirty=true;
   skiers.forEach(s=>{if(s.state==='walk'&&s.leave)s.state='idle'});
 }
 function moveTown(t,x,z){
-  const dx=x-t.center.x,dz=z-t.center.z,list=t.bld.map(b=>[b.type,b.x+dx,b.z+dz,b.rot,b.name]);
+  const dx=x-t.center.x,dz=z-t.center.z,ti=towns.indexOf(t);
+  if(rebuildWorld(d=>{d.towns[ti].b=d.towns[ti].b.map(b=>[b[0],b[1]+dx,b[2]+dz,b[3],b[4]])}))return;
+  const list=t.bld.map(b=>[b.type,b.x+dx,b.z+dz,b.rot,b.name]);
   t.bld.forEach(b=>{if(b.label)b.label.remove();t.game.remove(b.mesh);disposeAll(b.mesh)});t.bld=[];
   list.forEach(b=>addBuilding(b[0],b[1],b[2],b[3],t,true,b[4]));
   terrainChanged();roads.forEach(buildRoadVisuals);rebuildNetwork();applyMode();
@@ -934,12 +963,13 @@ let roads=[];
 const roadMat=keep(new THREE.MeshStandardMaterial({color:0x4a4d53,roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));
 const shoulderMat=keep(new THREE.MeshStandardMaterial({color:0xb4bcc6,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
 const busMat=keep(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.1}));
-const roadCost=len=>Math.round(5000+len*30);
+const roadCost=len=>Math.round(5000+len*30),roadPrice=L=>editing&&editing.nobus?Math.max(0,Math.round((L-(editing.len||0))*30)):roadCost(L);
 let busGeom=null;
 function busGeo(){const Y=0xf2b600,D=0x23303d,W=0xf4f6f8,K=0x1b1b1b;
   return merge([[at(new THREE.BoxGeometry(2.5,2.6,12),0,1.85,0),Y],[at(new THREE.BoxGeometry(2.54,1,10.4),0,2.3,-.4),D],[at(new THREE.BoxGeometry(2.3,1.1,.08),0,2.3,6.01),D],[at(new THREE.BoxGeometry(2.4,.25,11.6),0,3.25,0),W],
     ...[[-1,-4],[1,-4],[-1,4],[1,4]].map(([sx,z])=>[at(new THREE.CylinderGeometry(.5,.5,.4,12).rotateZ(Math.PI/2),sx*1.12,.5,z),K])])}
 function roadStopsFor(rd){
+  if(rd.nobus)return[];
   const s=rd.s,cum=rd.cum,cand=[0,s.length-1];
   const near=(p,r)=>{let bi=-1,bd=r;for(let i=0;i<s.length;i++){const d=dxz(s[i],p);if(d<bd){bd=d;bi=i}}return bi};
   lifts.forEach(l=>l.stations.forEach(st=>{const i=near(st.g,90);if(i>=0)cand.push(i)}));
@@ -960,22 +990,22 @@ function buildRoadVisuals(rd){
     bx(4,.15,1.8,blue,0,2.5,0);bx(4,2.3,.08,glass,0,1.25,-.85);bx(.08,2.3,1.6,glass,-1.95,1.25,0);bx(.12,3.2,.12,blue,2.4,1.6,.8);bx(.9,.9,.08,blue,2.4,3.2,.8);
     sg.position.copy(st.wait);sg.rotation.y=Math.atan2(tx,tz);rd.game.add(sg);
     const sp=sprite('#fff','#1d6fe0',.022,'B');sp.position.set(st.g.x,st.g.y+10,st.g.z);rd.map.add(sp)});
-  rd.map.add(ribbon(rd.s,14,5.5,mapMat(0x8b929c,.5)));
+  rd.map.add(ribbon(rd.s,rd.nobus?9:14,5.5,mapMat(0x8b929c,.5)));
   old.forEach(st=>st.q.forEach(s=>{s.state='idle';s.ref=null;s.pend=null}));
   const tl=rd.stops.map(s=>s.t),nearT=t=>tl.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a,tl[0]);
-  const n=Math.max(1,Math.min(4,Math.round(rd.len/900)));
+  const n=rd.nobus?0:Math.max(1,Math.min(4,Math.round(rd.len/900)));
   while(rd.buses.length<n){const m=new THREE.Mesh(busGeom||(busGeom=busGeo()),busMat);m.castShadow=true;rd.busG.add(m);rd.buses.push({t:rd.buses.length*rd.len/n,dir:rd.buses.length%2?-1:1,dwell:0,riders:[],m})}
   while(rd.buses.length>n){const b=rd.buses.pop();rd.busG.remove(b.m);b.riders.forEach(s=>{s.state='idle';s.ref=null})}
   rd.buses.forEach(b=>{b.t=Math.min(b.t,rd.len);b.at=null;b.dwell=0;b.riders.forEach(s=>{s.destT=nearT(s.destT)})});
   rd.label.textContent=rd.name;
 }
-function addRoad(ctrl,name,id){
-  ctrl=ctrl.map(p=>[p[0],p[1]]);
-  const rd={kind:'road',id:id??nextId(),ctrl,name:name||('Дорога '+(roads.length+1)),game:new THREE.Group(),map:new THREE.Group(),busG:new THREE.Group(),buses:[],stops:[]};
+function addRoad(ctrl,name,id,opts,silent){
+  ctrl=ctrl.map(p=>[p[0],p[1]]);opts=opts||{};
+  const rd={kind:'road',id:id??nextId(),ctrl,name:name||('Дорога '+(roads.filter(r=>!r.nobus).length+1)),game:new THREE.Group(),map:new THREE.Group(),busG:new THREE.Group(),buses:[],stops:[],vil:opts.vil||null,nobus:!!opts.nobus};
   rd.busG.userData.game=true;rd.label=mkLabel(rd.name,'zone');
   const s0=trailSamples(ctrl);gradeTrail(s0,ROAD_W+10);clearTrees(nearPts(s0,ROAD_W/2+5));
   G.add(rd.game,rd.busG);mapGroup.add(rd.map);roads.push(rd);
-  terrainChanged();applyMode();return rd;
+  if(!silent){terrainChanged();applyMode()}return rd;
 }
 function updateBuses(dt){
   for(const rd of roads){if(!rd.stops.length)continue;
@@ -1242,8 +1272,17 @@ const ptr=new Map();let gesture=null,tapStart=null,drag=null,prevDirty=false,pan
 const el=renderer.domElement;
 el.addEventListener('contextmenu',e=>e.preventDefault());
 const building=()=>tool==='trail'||tool==='lift'||tool==='zone'||tool==='road';
+const toScr=(x,z)=>{proj.set(x,(hAt(x,z)+2)*flatS,z).project(camera);return proj.z>1?null:[(proj.x*.5+.5)*innerWidth,(-proj.y*.5+.5)*innerHeight]};
+// nearest segment of the draft polyline on screen (for inserting a point in the middle)
+function segHit(x,y){
+  const n=draft.length;if(n<2)return-1;const S=draft.map(p=>toScr(p[0],p[1]));let best=-1,bd=34;
+  const segs=tool==='zone'&&n>=3?n:n-1;
+  for(let i=0;i<segs;i++){const a=S[i],b=S[(i+1)%n];if(!a||!b)continue;const vx=b[0]-a[0],vy=b[1]-a[1],L2=vx*vx+vy*vy||1;let t=((x-a[0])*vx+(y-a[1])*vy)/L2;
+    if(t<=0||t>=1)continue;const d=Math.hypot(a[0]+vx*t-x,a[1]+vy*t-y);if(d<bd){bd=d;best=i}}
+  return best;
+}
 function markerHit(x,y){
-  let best=-1,bd=30;
+  let best=-1,bd=24;
   draft.forEach((p,i)=>{proj.set(p[0],(hAt(p[0],p[1])+2)*flatS,p[1]).project(camera);if(proj.z>1)return;const sx=(proj.x*.5+.5)*innerWidth,sy=(-proj.y*.5+.5)*innerHeight,d=Math.hypot(sx-x,sy-y);if(d<bd){bd=d;best=i}});
   return best;
 }
@@ -1251,16 +1290,18 @@ function nearEndFirst(p){if((tool==='trail'||tool==='road')&&draft.length>=2&&Ma
 el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);panel.classList.add('dim');ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button});gesture=null;
   if(ptr.size===1){
     tapStart={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};drag=null;
-    if(building()){const i=markerHit(e.clientX,e.clientY);if(i>=0){snapDraft();drag={k:'mk',i};return}}
-    if((tool==='trail'||tool==='zone'||tool==='road')&&drawMode&&e.button===0){const p=pick(e.clientX,e.clientY);if(p){snapDraft();nearEndFirst(p);drag={k:'draw',start:draft.length};draft.push(draft.length||tool==='zone'?[p.x,p.z]:tool==='road'?snapRoadPt(p):snapPt(p,false));prevDirty=true}}
+    if(building()&&e.button===0){const i=markerHit(e.clientX,e.clientY);if(i>=0){drag={k:'mk',i,armed:false};return}}
+    if((tool==='trail'||tool==='zone'||tool==='road')&&drawMode&&e.button===0){const p=pick(e.clientX,e.clientY);if(p)drag={k:'draw0',p}}
   }else{if(drag&&drag.k==='draw')finishStroke();drag=null;tapStart=null}
 });
 el.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
   const dx=e.clientX-p.x,dy=e.clientY-p.y;
   if(ptr.size===1){if(tapStart)tapStart.moved+=Math.abs(dx)+Math.abs(dy);
-    if(drag){const q=pick(e.clientX,e.clientY);if(q){
+    if(drag&&drag.k==='draw0'){if(tapStart&&tapStart.moved>7){const p=drag.p;snapDraft();selPt=-1;nearEndFirst(p);drag={k:'draw',start:draft.length};draft.push(draft.length||tool==='zone'?[p.x,p.z]:tool==='road'?snapRoadPt(p):snapPt(p,false));prevDirty=true}}
+    else if(drag&&drag.k==='mk'&&!drag.armed){if(tapStart&&tapStart.moved>9){drag.armed=true;snapDraft();selPt=-1}}
+    if(drag){if(drag.k!=='draw0'&&(drag.k!=='mk'||drag.armed)){const q=pick(e.clientX,e.clientY);if(q){
         if(drag.k==='mk'){const o=draft[drag.i],nq=[q.x,q.z];if(o[2])nq[2]=o[2];draft[drag.i]=nq;prevDirty=panelDirty=true}
-        else{const l=draft[draft.length-1];if(Math.hypot(q.x-l[0],q.z-l[1])>=Math.max(4,cam.dist*.006)){draft.push([q.x,q.z]);prevDirty=panelDirty=true}}}}
+        else{const l=draft[draft.length-1];if(Math.hypot(q.x-l[0],q.z-l[1])>=Math.max(4,cam.dist*.006)){draft.push([q.x,q.z]);prevDirty=panelDirty=true}}}}}
     else if(p.b===2||e.shiftKey||(flat&&mapMode))pan(dx,dy);else{cam.yaw-=dx*.006;cam.pitch+=dy*.005}}
   p.x=e.clientX;p.y=e.clientY;
   if(ptr.size===2){const [a,b]=[...ptr.values()];const cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x);
@@ -1268,12 +1309,12 @@ el.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
     gesture={cx,cy,d,an}}
 });
 const up=e=>{ptr.delete(e.pointerId);gesture=null;if(!ptr.size)panel.classList.remove('dim');
-  if(drag){if(drag.k==='draw')finishStroke();else if(drag.k==='mk'){const p=draft[drag.i],tap=tapStart&&tapStart.moved<10;
-      if(tap&&tool==='lift'&&drag.i>0&&drag.i<draft.length-1){p[2]=p[2]===1?0:1;toast(p[2]?'Здесь будет промежуточная станция':'Теперь здесь опора')}
-      else if(tap&&tool!=='lift'&&draft.length>2){draft.splice(drag.i,1);toast('Точка удалена')}
+  if(drag&&drag.k==='draw0')drag=null;
+  if(drag){if(drag.k==='draw')finishStroke();else if(drag.k==='mk'){const p=draft[drag.i];
+      if(!drag.armed){selPt=selPt===drag.i?-1:drag.i}
       else if(tool!=='zone'&&(drag.i===0||drag.i===draft.length-1)){const sn=tool==='road'?snapRoadPt({x:p[0],z:p[1]}):snapPt({x:p[0],z:p[1]},tool==='lift');if(p[2])sn[2]=p[2];draft[drag.i]=sn}}
     drag=null;prevDirty=true;renderPanel();tapStart=null;return}
-  if(tapStart&&ptr.size===0&&tapStart.moved<10&&performance.now()-tapStart.t<450)onTap(e.clientX,e.clientY);tapStart=null};
+  if(tapStart&&ptr.size===0&&tapStart.moved<10&&performance.now()-tapStart.t<(building()?1500:450))onTap(e.clientX,e.clientY);tapStart=null};
 el.addEventListener('pointerup',up);el.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);if(!ptr.size)panel.classList.remove('dim');gesture=null;tapStart=null;if(drag&&drag.k==='draw')finishStroke();drag=null});
 el.addEventListener('wheel',e=>{e.preventDefault();cam.dist*=Math.exp(e.deltaY*.0012)},{passive:false});
 function finishStroke(){
@@ -1288,7 +1329,7 @@ function pick(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCam
 
 // ---------- building ----------
 let hist=[];const snapDraft=()=>{hist.push(draft.map(p=>{const q=p.slice();if(p.sn)q.sn=1;return q}));if(hist.length>80)hist.shift()};
-let draft=[],liftType='chair4',drawMode=true,trailW=1,stMode=false;
+let draft=[],liftType='chair4',drawMode=true,trailW=1,stMode=false,selPt=-1;
 const prev=new THREE.Group();scene.add(prev);
 let snapOn=true,panelMin=false,renaming=false,ghost=null,bldRotOff=0;
 function snapR(p){const d=camera.position.distanceTo(tmpP.set(p.x,p.y??hAt(p.x,p.z),p.z));const wpp=2*d*Math.tan(camera.fov*Math.PI/360)/innerHeight;return Math.min(35,Math.max(3,24*wpp))}
@@ -1303,12 +1344,12 @@ function snapPt(p,forLift){
 }
 function snapRoadPt(p){
   if(!snapOn)return[p.x,p.z];let best=null,bd=snapR(p)*1.6;
-  [...[baseVil,...villages].flatMap(v=>(v.roads||[]).flatMap(r=>r.filter((q,i)=>i%2===0))),...lifts.flatMap(l=>l.stations.map(s=>s.g)),base,...villages.map(v=>v.p),...towns.map(t=>t.center),...roads.filter(r=>r!==editing).flatMap(r=>[r.s[0],r.s[r.s.length-1]])].forEach(c=>{const d=dxz(c,p);if(d<bd){bd=d;best=c}});
+  [...roads.filter(r=>r.nobus&&r!==editing).flatMap(r=>r.s.filter((q,i)=>i%2===0)),...lifts.flatMap(l=>l.stations.map(s=>s.g)),base,...villages.map(v=>v.p),...towns.map(t=>t.center),...roads.filter(r=>r!==editing).flatMap(r=>[r.s[0],r.s[r.s.length-1]])].forEach(c=>{const d=dxz(c,p);if(d<bd){bd=d;best=c}});
   if(best){const r=[best.x,best.z];r.sn=1;return r}return[p.x,p.z];
 }
 function clearPrev(){while(prev.children.length){const c=prev.children.pop();c.geometry&&c.geometry!==mkGeo&&c.geometry.dispose()}}
 const mkGeo=new THREE.SphereGeometry(1,12,8),mk=c=>keep(new THREE.MeshBasicMaterial({color:c,depthTest:false,fog:false}));
-const mkBlue=mk(0x1d6fe0),mkWhite=mk(0xffffff),mkGreen=mk(0x22c55e),mkOrange=mk(0xff8a00),ghostMat=keep(new THREE.MeshBasicMaterial({color:0x1d6fe0,transparent:true,opacity:.45,depthTest:false,fog:false}));
+const mkBlue=mk(0x1d6fe0),mkWhite=mk(0xffffff),mkGreen=mk(0x22c55e),mkOrange=mk(0xff8a00),mkSel=mk(0xffd400),ghostMat=keep(new THREE.MeshBasicMaterial({color:0x1d6fe0,transparent:true,opacity:.45,depthTest:false,fog:false}));
 function downhillYaw(x,z){const gx=hAt(x+6,z)-hAt(x-6,z),gz=hAt(x,z+6)-hAt(x,z-6);return Math.atan2(-gx,-gz)}
 function drawPrev(){
   prevDirty=false;clearPrev();prev.scale.y=flatS;
@@ -1317,7 +1358,8 @@ function drawPrev(){
     const ar=new THREE.Mesh(new THREE.ConeGeometry(2.5,6,8),mkOrange);ar.rotation.x=Math.PI/2;ar.position.set(0,0,T.d/2+5);const g=new THREE.Group();g.add(ar);g.position.copy(m.position);g.rotation.y=ghost.rot;ar.renderOrder=41;prev.add(g);return}
   const sc=Math.max(.8,Math.min(40,cam.dist*.011));
   const showAll=tool!=='trail'||!drawMode||draft.length<40;
-  draft.forEach((p,i)=>{const end=i===0||i===draft.length-1;if(!showAll&&i%4&&!end)return;
+  draft.forEach((p,i)=>{const end=i===0||i===draft.length-1;if(!showAll&&i%4&&!end&&i!==selPt)return;
+    if(i===selPt){const m=new THREE.Mesh(mkGeo,mkSel);m.scale.setScalar(sc*1.6);m.position.set(p[0],hAt(p[0],p[1])+2,p[1]);m.renderOrder=41;prev.add(m);return}
     const mat=tool==='lift'&&(end||p[2]===1)?mkOrange:tool==='zone'?mkBlue:end?(p.sn?mkGreen:mkBlue):mkWhite;
     const m=new THREE.Mesh(mkGeo,mat);m.scale.setScalar(sc*(end||p[2]===1||tool==='zone'?1:.7)*(p.sn?1.3:1));m.position.set(p[0],hAt(p[0],p[1])+2,p[1]);m.renderOrder=40;prev.add(m)});
   if(draft.length<2)return;
@@ -1336,10 +1378,14 @@ function onTap(x,y){
   if(tool==='view'&&!control){const sk=pickSkier(x,y);if(sk){follow=sk;selected=null;renderPanel();return}}
   const p=pick(x,y);if(!p)return;
   if(tool==='view'&&follow&&!control)follow=null;
-  if(building()&&!(drawMode&&tool!=='lift'))snapDraft();
-  if(tool==='trail'){if(!drawMode){nearEndFirst(p);draft.push(snapPt(p,false));prevDirty=true;renderPanel()}}
-  else if(tool==='zone'){if(!drawMode){draft.push([p.x,p.z]);prevDirty=true;renderPanel()}}
-  else if(tool==='road'){if(!drawMode){nearEndFirst(p);draft.push(snapRoadPt(p));prevDirty=true;renderPanel()}}
+  if(building()){
+    if(selPt>=0){selPt=-1;prevDirty=true;renderPanel();return}
+    snapDraft();
+    // tap next to the line → the point goes into that spot, the ends stay where they are
+    if(tool==='trail'||tool==='zone'||tool==='road'||tool==='lift'){const si=segHit(x,y);if(si>=0){draft.splice(si+1,0,[p.x,p.z]);if(tool==='lift'&&stMode){draft[si+1][2]=1;stMode=false}selPt=-1;prevDirty=true;toast('Точка добавлена');renderPanel();return}}}
+  if(tool==='trail'){nearEndFirst(p);draft.push(snapPt(p,false));prevDirty=true;renderPanel()}
+  else if(tool==='zone'){draft.push([p.x,p.z]);prevDirty=true;renderPanel()}
+  else if(tool==='road'){nearEndFirst(p);draft.push(snapRoadPt(p));prevDirty=true;renderPanel()}
   else if(tool==='move'&&moving){if(Math.max(Math.abs(p.x),Math.abs(p.z))>1750){toast('Слишком близко к краю карты');return}
     const o=moving;moving=null;tool='view';syncToolbar();renderPanel();toast('Переношу…');
     setTimeout(()=>{if(o.kind==='village')moveVillage(o,p.x,p.z);else moveTown(o,p.x,p.z);applyMode();save();toast(`«${o.name}» перенесён`)},40)}
@@ -1361,6 +1407,7 @@ function nearestObj(p){
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function infoText(o){
+  if(o.kind==='road'&&o.nobus)return `🏘 <b>${esc(o.name)}</b> — улица деревни, ${km(o.len)}. Её можно изменить или снести. Шаттл-дорогу можно подключить к любой её точке.`;
   if(o.kind==='road'){const riders=o.buses.reduce((a,b)=>a+b.riders.length,0),wait=o.stops.reduce((a,s)=>a+s.q.length,0);return `🛣 <b>${esc(o.name)}</b> — ${km(o.len)}, остановок ${o.stops.length}, автобусов ${o.buses.length}, едут ${riders}, ждут ${wait}`+(o.maxG>.14?`<br>⚠️ Уклон до ${Math.round(o.maxG*100)}%`:'')}
   if(o.kind==='village')return `🏘 <b>${esc(o.name)}</b> — ${o===baseVil?'стартовая деревня':'деревня, '+o.beds+' жителей'}, отсюда приезжают лыжники.`+(sandbox?'':'<br><small>Переносить деревни можно в песочнице.</small>');
   if(o.kind==='trail')return `⛷ <b>«${esc(o.name)}»</b> — <span class="dot" style="background:${DIFF[o.diff].css}"></span>${DIFF[o.diff].n}, ${km(o.len)}, перепад ${fmt(o.drop)} м, самый крутой участок ${Math.round(Math.atan(o.maxG)*57.3)}°`+(o.endD===Infinity?'<br>⚠️ Из конца трассы некуда ехать — лыжники её избегают':'');
@@ -1373,7 +1420,7 @@ function setName(o,n){n=n.trim().slice(0,40);if(!n)return;if(o.kind==='bld'){if(
 
 // ---------- UI ----------
 const panel=$('panel');
-let newBiome=-1,newRelief=1;
+let newBiome=-1,newRelief=1,confirmOpen=null;
 const price=c=>sandbox?'бесплатно':'💰 '+fmt(c);
 const netCost=c=>Math.max(0,c-(editing?Math.round(objCost(editing)*.5):0));
 const BUILD=[
@@ -1386,7 +1433,10 @@ function renderPanel(){
   const head=(title)=>`<div class="ph"><b>${title}</b><span style="flex:1"></span>${tool!=='menu'&&tool!=='set'&&tool!=='move'&&!editing?'<button id="pMenu" class="sm">☰ Меню</button>':''}<button id="pMin" class="sm" aria-label="Свернуть">${panelMin?'▴':'▾'}</button></div>`;
   const modeBtns=`<button data-dm="1" class="${drawMode?'sel':''}">✍️ Рисовать</button><button data-dm="0" class="${drawMode?'':'sel'}">📍 Точки</button>`;
   const snapBtn=`<button id="pSnap" class="${snapOn?'sel':''}">🧲 ${snapOn?'Прилипание вкл':'Прилипание выкл'}</button>`;
-  const actBtns=ok=>`<div class="row"><button id="pUndo" ${draft.length||hist.length?'':'disabled'}>↶ Назад</button><button id="pCancel">Отмена</button><button class="pri" id="pOk" ${ok?'':'disabled'}>✓ ${editing?'Сохранить':'Построить'}</button></div>`;
+  const ptHint='Нажми рядом с линией — точка добавится в это место. Нажми на точку, чтобы выбрать её; потяни — чтобы сдвинуть.';
+  if(selPt>=draft.length)selPt=-1;
+  const ptRow=selPt>=0?`<div class="row"><span style="align-self:center;flex:1">📍 Точка ${selPt+1} из ${draft.length}</span>${tool==='lift'&&selPt>0&&selPt<draft.length-1?`<button id="pPtSt">${draft[selPt][2]===1?'⚫ Сделать опорой':'🟠 Сделать станцией'}</button>`:''}<button id="pPtDel" class="red" ${draft.length>(tool==='zone'?3:2)?'':'disabled'}>🗑 Удалить</button><button id="pPtNo" class="sm">✕</button></div>`:'';
+  const actBtns=ok=>ptRow+`<div class="row"><button id="pUndo" ${draft.length||hist.length?'':'disabled'}>↶ Назад</button><button id="pCancel">Отмена</button><button class="pri" id="pOk" ${ok?'':'disabled'}>✓ ${editing?'Сохранить':'Построить'}</button></div>`;
   if(tool==='menu'){
     h=head('Что построить?')+`<div class="grid">${BUILD.map((b,i)=>`<button data-bi="${i}"><span class="ic">${b.ic}</span>${b.n}<small>${b.d}</small></button>`).join('')}</div>`;
   }else if(tool==='trail'){
@@ -1394,13 +1444,13 @@ function renderPanel(){
     let ok=false;
     if(draft.length>=2){const st=trailStats(trailSamples(orientCtrl(draft))),c=netCost(trailCost(st));ok=canPay(c);
       info=`<span class="dot" style="background:${DIFF[st.diff].css}"></span><b>${DIFF[st.diff].n}</b> · ${km(st.len)} · перепад ${fmt(st.drop)} м · ${price(c)}`+(st.minG<-.08?'<br>⚠️ Есть участок в гору':'')+((draft[0].sn||draft[draft.length-1].sn)?'<br>🟢 Соединится с соседней трассой или станцией':'');hint=info}
-    h=head(editing?`Правка «${esc(editing.name)}»`:'Новая трасса')+`<div>${info}</div><div class="row">${modeBtns}${snapBtn}</div><div class="row">${WIDTHS.map((w,i)=>`<button data-tw="${i}" class="${i===trailW?'sel':''}">${w.n} ${w.w} м</button>`).join('')}</div><h4>Точки можно тянуть, нажатие на точку удаляет её.</h4>`+actBtns(ok);
+    h=head(editing?`Правка «${esc(editing.name)}»`:'Новая трасса')+`<div>${info}</div><div class="row">${modeBtns}${snapBtn}</div><div class="row">${WIDTHS.map((w,i)=>`<button data-tw="${i}" class="${i===trailW?'sel':''}">${w.n} ${w.w} м</button>`).join('')}</div><h4>${ptHint}</h4>`+actBtns(ok);
   }else if(tool==='road'){
     let info=drawMode?'Веди пальцем — дорога пройдёт по линии. Концы прилипают к станциям и деревням.':'Нажимай — дорога пройдёт через точки.';
     let ok=false;
     if(draft.length>=2){const sm=trailSamples(draft);let L=0,mg=0;for(let i=1;i<sm.length;i++)L+=dxz(sm[i],sm[i-1]);for(let i=6;i<sm.length;i++)mg=Math.max(mg,Math.abs(sm[i].y-sm[i-6].y)/(dxz(sm[i],sm[i-6])||1));
-      const c=netCost(roadCost(L));ok=canPay(c);info=`🚌 ${km(L)} · уклон до ${Math.round(mg*100)}% · ${price(c)}`+(mg>.16?'<br>⚠️ Круто для автобуса — сделай серпантин':'')+((draft[0].sn||draft[draft.length-1].sn)?'<br>🟢 Конец у станции или деревни — там будет остановка':'');hint=info}
-    h=head(editing?`Правка «${esc(editing.name)}»`:'Новая дорога')+`<div>${info}</div><div class="row">${modeBtns}${snapBtn}</div><h4>По дороге ездят шаттл-басы. Остановки — у станций подъёмников и в посёлках.</h4>`+actBtns(ok);
+      const c=netCost(roadPrice(L));ok=canPay(c);info=`${editing&&editing.nobus?'🏘':'🚌'} ${km(L)} · уклон до ${Math.round(mg*100)}% · ${price(c)}`+(mg>.16?'<br>⚠️ Круто для автобуса — сделай серпантин':'')+((draft[0].sn||draft[draft.length-1].sn)?'<br>🟢 Конец у станции или деревни — там будет остановка':'');hint=info}
+    h=head(editing?`Правка «${esc(editing.name)}»`:'Новая дорога')+`<div>${info}</div><div class="row">${modeBtns}${snapBtn}</div><h4>${editing&&editing.nobus?'Это улица деревни — автобусов на ней нет.':'По дороге ездят шаттл-басы. Остановки — у станций подъёмников и в посёлках.'} ${ptHint}</h4>`+actBtns(ok);
   }else if(tool==='vil'){
     const info=ghost?`🏘 Новая деревня: церковь, дорога и 8–10 шале, 150 жителей · ${price(VIL_COST)}`:'Нажми на карте, где основать деревню. Лучше на пологом месте у подножия.';hint=info;
     h=head('Деревня')+`<div>${info}</div><div class="row"><button id="pCancel">Отмена</button><button class="pri" id="pPlaceV" ${ghost&&canPay(VIL_COST)?'':'disabled'}>✓ Основать</button></div>`;
@@ -1426,6 +1476,8 @@ function renderPanel(){
   }else if(tool==='set'){
     const b=(attr,val,cur,label)=>`<button data-${attr}="${val}" class="${cur?'sel':''}">${label}</button>`;
     h=head('Настройки')+`
+    <h4>Мои миры</h4><div class="row"><button class="pri" id="pSaveW">💾 Сохранить</button><button id="pExp">⬇ В файл</button><button id="pImp">⬆ Из файла</button></div>
+    ${slotList().map(x=>`<div class="row"><span style="flex:1;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.name)}<br><small style="opacity:.6">${new Date(x.date).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></span><button data-open="${x.id}" class="${confirmOpen===x.id?'red':''}">${confirmOpen===x.id?'Точно открыть?':'Открыть'}</button><button data-dels="${x.id}">🗑</button></div>`).join('')||'<h4>Сохранённых миров пока нет. Текущий мир и так сохраняется сам.</h4>'}
     <h4>Режим игры</h4><div class="row">${b('mode','career',!sandbox,'💼 Карьера')}${b('mode','sandbox',sandbox,'🏖 Песочница — ∞ денег')}</div>
     <h4>Графика</h4><div class="row">${b('q','high',cfg.quality==='high','✨ Красивая (тени)')}${b('q','low',cfg.quality==='low','⚡ Быстрая')}</div>
     <h4>Горы за краем карты</h4><div class="row">${b('ou','1',cfg.outer,'⛰ Показывать')}${b('ou','0',!cfg.outer,'▣ Скрыть — карта как макет')}</div>
@@ -1456,14 +1508,19 @@ function renderPanel(){
   on('pSnap',()=>{snapOn=!snapOn;renderPanel()});
   all('[data-bi]',b=>{const it=BUILD[+b.dataset.bi];tool=it.t;draft=[];ghost=null;if(it.lt)liftType=it.lt;if(it.bt)bldType=it.bt;prevDirty=true;syncToolbar();renderPanel()});
   on('pSt',()=>{stMode=!stMode;renderPanel()});
-  on('pUndo',()=>{if(hist.length)draft=hist.pop();else draft.pop();prevDirty=true;renderPanel()});
+  on('pPtDel',()=>{if(selPt<0)return;snapDraft();const end=selPt===0||selPt===draft.length-1;draft.splice(selPt,1);
+    if(end&&tool!=='zone'&&draft.length){const k=selPt===0?0:draft.length-1,p=draft[k],sn=tool==='road'?snapRoadPt({x:p[0],z:p[1]}):tool==='trail'?snapPt({x:p[0],z:p[1]},false):tool==='lift'?snapPt({x:p[0],z:p[1]},true):p;if(p[2]&&sn!==p)sn[2]=p[2];draft[k]=sn}
+    selPt=-1;prevDirty=true;toast('Точка удалена');renderPanel()});
+  on('pPtSt',()=>{if(selPt<0)return;snapDraft();const p=draft[selPt];p[2]=p[2]===1?0:1;prevDirty=true;renderPanel()});
+  on('pPtNo',()=>{selPt=-1;prevDirty=true;renderPanel()});
+  on('pUndo',()=>{selPt=-1;if(hist.length)draft=hist.pop();else draft.pop();prevDirty=true;renderPanel()});
   on('pCancel',()=>{draft=[];editing=null;ghost=null;prevDirty=true;setTool('view')});
   on('pOk',()=>{
     const ed=editing,refund=ed?Math.round(objCost(ed)*.5):0;
     if((tool==='trail'||tool==='road')&&draft.length<2||tool==='zone'&&draft.length<3||tool==='lift'&&draft.length<2)return;
     if(ed){removeObj(ed);if(!sandbox)money+=refund}
     if(tool==='trail'){pay(trailCost(trailStats(trailSamples(orientCtrl(draft)))));const t=addTrail(draft,ed?ed.name:null,trailW);toast(ed?`Трасса «${t.name}» изменена`:`Трасса «${t.name}» открыта (${DIFF[t.diff].n}). Нажми на неё, чтобы переименовать`)}
-    else if(tool==='road'){const sm=trailSamples(draft);let L=0;for(let i=1;i<sm.length;i++)L+=dxz(sm[i],sm[i-1]);pay(roadCost(L));const rd=addRoad(draft,ed?ed.name:null);toast(ed?`${rd.name} изменена`:`${rd.name} готова: ${rd.buses.length} автобус(а), остановок ${rd.stops.length}`)}
+    else if(tool==='road'){const sm=trailSamples(draft);let L=0;for(let i=1;i<sm.length;i++)L+=dxz(sm[i],sm[i-1]);pay(roadPrice(L));const rd=addRoad(draft,ed?ed.name:null,null,ed?{vil:ed.vil,nobus:ed.nobus}:null);toast(ed?`${rd.name} изменена`:`${rd.name} готова: ${rd.buses.length} автобус(а), остановок ${rd.stops.length}`)}
     else if(tool==='zone'){pay(zoneCost(draft));const z=addZone(draft,ed?ed.name:null);toast(ed?'Зона изменена':`${z.name} готова`)}
     else{pay(liftCost(liftType,orientLift(draft)));const l=addLift(draft,liftType,ed?ed.letter:null,null,ed?ed.name:null);toast(ed?`${l.name} перестроен`:`${l.name} запущен`)}
     draft=[];prevDirty=true;save();
@@ -1494,11 +1551,14 @@ function renderPanel(){
   all('[data-tw]',b=>{trailW=+b.dataset.tw;prevDirty=true;renderPanel()});
   all('[data-mode]',b=>{sandbox=b.dataset.mode==='sandbox';save();renderPanel();updHud();toast(sandbox?'Песочница: строй сколько хочешь':'Карьера: следи за деньгами')});
   all('[data-q]',b=>{cfg.quality=b.dataset.q;saveCfg();applyQuality();renderPanel()});
+  on('pSaveW',saveSlot);on('pExp',exportWorld);on('pImp',()=>$('wfile').click());
+  all('[data-open]',b=>{const id=b.dataset.open;if(confirmOpen===id){confirmOpen=null;openSlot(id)}else{confirmOpen=id;renderPanel()}});
+  all('[data-dels]',b=>delSlot(b.dataset.dels));
   all('[data-ou]',b=>{cfg.outer=b.dataset.ou==='1';saveCfg();applyMode();renderPanel()});
   all('[data-sn]',b=>{cfg.snow=b.dataset.sn==='1';saveCfg();renderPanel()});
   all('[data-nb]',b=>{newBiome=+b.dataset.nb;renderPanel()});
   all('[data-nr]',b=>{newRelief=+b.dataset.nr;renderPanel()});
-  on('pNew',()=>{toast('Создаю гору…');setTimeout(()=>{genWorld((Math.random()*2**31)|0,newBiome,newRelief);if(!sandbox)money=500000;setTool('view');save();toast(`${world.name} — ${BIOMES[world.biome].n}. Начни с подъёмника от базы ⌂`)},60)});
+  on('pNew',()=>{toast('Создаю гору…');setTimeout(()=>{genWorld((Math.random()*2**31)|0,newBiome,newRelief);storeHM();if(!sandbox)money=500000;setTool('view');save();toast(`${world.name} — ${BIOMES[world.biome].n}. Начни с подъёмника от базы ⌂`)},60)});
   on('pFlat',()=>{flat=!flat;if(flat)cam.pitch=1.5;renderPanel()});
   on('pTop',()=>{cam.pitch=1.5;cam.yaw=0});
 }
@@ -1507,12 +1567,22 @@ function syncToolbar(){document.querySelectorAll('#toolbar button').forEach(b=>b
 function setTool(t){
   if(t==='map'){mapMode=!mapMode;if(!mapMode)flat=false;applyMode();if(tool==='set')tool='view'}
   else{const nt=t==='build'?'menu':t;tool=(BUILD_TOOLS.includes(tool)&&t==='build'&&tool==='menu')||(tool===nt&&nt==='set')?'view':nt;
-    draft=[];hist=[];editing=null;moving=null;stMode=false;ghost=null;renaming=false;prevDirty=true;panelMin=false;if(tool!=='view')selected=null;if(t!=='view'&&control){releaseControl();follow=null}}
+    draft=[];hist=[];editing=null;moving=null;stMode=false;selPt=-1;ghost=null;renaming=false;prevDirty=true;panelMin=false;if(tool!=='view')selected=null;if(t!=='view'&&control){releaseControl();follow=null}}
   syncToolbar();renderPanel();
 }
 document.querySelectorAll('#toolbar button').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
 $('cHome').onclick=()=>{cam.target.set(base.x,base.y,base.z-300);cam.dist=1500;cam.pitch=.5};
 $('cAll').onclick=()=>{cam.target.set(0,maxH*.3,0);cam.dist=4300;cam.pitch=.48};
+// tablet: no page zoom, no text selection / loupe, no long-press menu
+{const free=t=>t&&t.closest&&t.closest('input,textarea');
+ ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1||!(e.target.closest&&e.target.closest('#panel')))e.preventDefault()},{passive:false});
+ let lt=0;document.addEventListener('touchend',e=>{const n=performance.now();if(n-lt<320&&!(e.target.closest&&e.target.closest('button,input,textarea,select,label,a')))e.preventDefault();lt=n},{passive:false});
+ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+ document.addEventListener('selectstart',e=>{if(!free(e.target))e.preventDefault()});
+ document.addEventListener('contextmenu',e=>{if(!free(e.target))e.preventDefault()});
+ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});}
+$('wfile').onchange=e=>{importWorld(e.target.files[0]);e.target.value=''};
 $('cIn').onclick=()=>{cam.dist*=.6};
 $('cSki').onclick=()=>{if(control){releaseControl();follow=null;renderPanel();return}setTool('view');takeControl(follow||null);toast('Ты на лыжах! ◀ ▶ — поворот, ⏬ — разгон, ✋ — тормоз')};
 let boardAvail=false;
@@ -1548,12 +1618,50 @@ function updHud(){
 }
 
 // ---------- save / load ----------
-const KEY='ski_resort_real_v1';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({seed:world.seed,biome:world.biome,relief:world.relief,money,sandbox,
-  trails:trails.map(t=>({c:t.ctrl,n:t.name,w:t.wi})),zones:zones.map(z=>({p:z.poly,n:z.name})),lifts:lifts.map(l=>({p:l.pts,t:l.type,l:l.letter,n:l.name})),towns:towns.map(t=>({n:t.name,b:t.bld.map(b=>[b.type,b.x,b.z,b.rot,b.name])})),roads:roads.map(r=>({c:r.ctrl,n:r.name})),vil:{x:base.x,z:base.z,n:baseVil.name,m:baseVil.moved},pvil:villages.map(v=>({x:v.p.x,z:v.p.z,n:v.name,s:v.seed}))}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return false;sandbox=!!d.sandbox;genWorld(d.seed,d.biome,d.relief);money=d.money;if(d.vil){if(d.vil.m){moveBaseVillage(d.vil.x,d.vil.z,true);terrainChanged()}baseVil.name=d.vil.n||baseVil.name;baseVil.label.textContent=baseVil.name}
-  if((d.pvil||[]).length){d.pvil.forEach(v=>addVillage(v.x,v.z,v.n,v.s,true));terrainChanged()}
-  (d.zones||[]).forEach(z=>addZone(z.p,z.n));d.trails.forEach(t=>addTrail(t.c,t.n,t.w));d.lifts.forEach(l=>addLift(l.p,l.t,l.l,null,l.n));(d.towns||[]).forEach(t=>{let tw=null;t.b.forEach(b=>{tw=addBuilding(b[0],b[1],b[2],b[3],tw,true,b[4])});if(tw){tw.name=t.n;tw.label.textContent=t.n}});if((d.towns||[]).length){terrainChanged();applyMode()}(d.roads||[]).forEach(r=>addRoad(r.c,r.n));return true}catch(e){console.error(e);return false}}
+const KEY='ski_resort_real_v1',HMKEY='ski_hm_cur',SLOTS='ski_worlds';
+// heightmap <-> compact string (Uint16, 5 cm steps)
+function encHM(h){let lo=1e9;for(let k=0;k<h.length;k++)lo=Math.min(lo,h[k]);const u=new Uint16Array(h.length);for(let k=0;k<h.length;k++)u[k]=Math.max(0,Math.min(65535,Math.round((h[k]-lo)/.05)));
+  const b=new Uint8Array(u.buffer);let str='';for(let i=0;i<b.length;i+=0x8000)str+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return N+':'+lo.toFixed(2)+':'+btoa(str)}
+function decHM(t){const [n,lo,b64]=t.split(':'),bin=atob(b64),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+  const u=new Uint16Array(b.buffer),M=+n,L=+lo,src=new Float32Array(u.length);for(let k=0;k<u.length;k++)src[k]=L+u[k]*.05;
+  if(M===N)return src;const out=new Float32Array(N*N);// different grid size (other graphics setting): resample
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const fy=i/(N-1)*(M-1),fx=j/(N-1)*(M-1),y0=Math.min(M-2,fy|0),x0=Math.min(M-2,fx|0),ty=fy-y0,tx=fx-x0,k=y0*M+x0;
+    out[i*N+j]=(src[k]*(1-tx)+src[k+1]*tx)*(1-ty)+(src[k+M]*(1-tx)+src[k+M+1]*tx)*ty}return out}
+let hmStr=null;
+function stateObj(){return{seed:world.seed,biome:world.biome,relief:world.relief,money,sandbox,name:world.name,bx:world.bx,bz:world.bz,
+  trails:trails.map(t=>({c:t.ctrl,n:t.name,w:t.wi})),zones:zones.map(z=>({p:z.poly,n:z.name})),lifts:lifts.map(l=>({p:l.pts,t:l.type,l:l.letter,n:l.name})),towns:towns.map(t=>({n:t.name,b:t.bld.map(b=>[b.type,b.x,b.z,b.rot,b.name])})),
+  roads:roads.map(r=>({c:r.ctrl,n:r.name,nb:r.nobus?1:0,v:r.vil?(r.vil===baseVil?'base':r.vil.seed):null})),vil:{x:base.x,z:base.z,n:baseVil.name,m:baseVil.moved},pvil:villages.map(v=>({x:v.p.x,z:v.p.z,n:v.name,s:v.seed})),st:1,ts:Date.now()}}
+function storeHM(){try{hmStr=encHM(world.hm);localStorage.setItem(HMKEY,hmStr)}catch(e){toast('Не хватает места для сохранения горы — удали старые миры в настройках')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(stateObj()))}catch(e){}}
+function applyState(d,hm){
+  sandbox=!!d.sandbox;
+  const hasStreets=!!d.st||(d.roads||[]).some(r=>r.v!=null);
+  let H2=null;if(hm){try{H2=decHM(hm)}catch(e){H2=null}}
+  genWorld(d.seed,d.biome,d.relief,H2&&d.bx!=null?{hm:H2,bx:d.bx,bz:d.bz,noStreets:hasStreets}:{noStreets:hasStreets});
+  if(d.name){world.name=d.name;updateWorldLabel()}
+  money=d.money;
+  if(d.vil){if(d.vil.m){moveBaseVillage(d.vil.x,d.vil.z,true)}baseVil.name=d.vil.n||baseVil.name;baseVil.label.textContent=baseVil.name}
+  (d.pvil||[]).forEach(v=>addVillage(v.x,v.z,v.n,v.s,true,hasStreets));
+  if(!hasStreets&&d.vil&&d.vil.m)createStreets(baseVil,true);
+  (d.newStreets||[]).forEach(k=>{const v=k==='base'?baseVil:villages.find(q=>q.seed===k);if(v)createStreets(v,true)});
+  terrainChanged();
+  (d.zones||[]).forEach(z=>addZone(z.p,z.n));(d.trails||[]).forEach(t=>addTrail(t.c,t.n,t.w));(d.lifts||[]).forEach(l=>addLift(l.p,l.t,l.l,null,l.n));
+  (d.towns||[]).forEach(t=>{let tw=null;t.b.forEach(b=>{tw=addBuilding(b[0],b[1],b[2],b[3],tw,true,b[4])});if(tw){tw.name=t.n;tw.label.textContent=t.n}});if((d.towns||[]).length){terrainChanged();applyMode()}
+  (d.roads||[]).forEach(r=>{const v=r.v==null?null:r.v==='base'?baseVil:villages.find(q=>q.seed===r.v)||null;addRoad(r.c,r.n,null,r.nb||v?{vil:v,nobus:true}:null,true)});
+  terrainChanged();applyMode();
+  if(!H2)storeHM();else hmStr=hm;
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(!d)return false;applyState(d,localStorage.getItem(HMKEY));return true}catch(e){console.error(e);return false}}
+// --- saved worlds (slots), files ---
+const slotList=()=>{try{return JSON.parse(localStorage.getItem(SLOTS)||'[]')}catch(e){return[]}};
+function saveSlot(){const L=slotList(),id=Date.now().toString(36),d=stateObj();
+  try{if(!hmStr)hmStr=encHM(world.hm);localStorage.setItem('ski_hm_s_'+id,hmStr);L.unshift({id,name:world.name+' · '+BIOMES[world.biome].n,date:Date.now(),d});localStorage.setItem(SLOTS,JSON.stringify(L));toast('Мир сохранён')}
+  catch(e){try{localStorage.removeItem('ski_hm_s_'+id)}catch(x){}toast('Нет места — удали старые сохранения')}renderPanel()}
+function openSlot(id){const it=slotList().find(x=>x.id===id);if(!it)return;toast('Открываю мир…');setTimeout(()=>{applyState(it.d,localStorage.getItem('ski_hm_s_'+id));save();setTool('view');toast(`Открыт мир «${it.name}»`)},50)}
+function delSlot(id){try{localStorage.removeItem('ski_hm_s_'+id);localStorage.setItem(SLOTS,JSON.stringify(slotList().filter(x=>x.id!==id)))}catch(e){}renderPanel()}
+function exportWorld(){try{if(!hmStr)hmStr=encHM(world.hm);const blob=new Blob([JSON.stringify({game:'ski-resort',v:1,d:stateObj(),hm:hmStr})],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=(world.name||'мир').replace(/[^\p{L}\p{N} _-]/gu,'')+'.skiworld.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Файл мира сохранён')}catch(e){toast('Не получилось сохранить файл')}}
+function importWorld(f){if(!f)return;f.text().then(t=>{const j=JSON.parse(t);if(j.game!=='ski-resort'||!j.d)throw 0;toast('Открываю мир из файла…');setTimeout(()=>{applyState(j.d,j.hm);save();setTool('view');toast('Мир загружен из файла')},50)}).catch(()=>toast('Это не файл мира'))}
 
 // ---------- loop ----------
 const clock=new THREE.Clock();let hudT=0,saveT=0,panelT=0;
@@ -1584,7 +1692,7 @@ function frame(){
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();allLabels.forEach(l=>l.rescale())});
 
 await new Promise(r=>setTimeout(r,50));
-if(!load())genWorld((Math.random()*2**31)|0,-1,1);
+if(!load()){genWorld((Math.random()*2**31)|0,-1,1);storeHM();save()}
 $('loading').remove();
 setTool('view');
 toast('1 палец — вращать, 2 пальца — двигать и приближать. Нажми на лыжника, чтобы следить за ним, или на ⛷ справа, чтобы кататься самому.');
