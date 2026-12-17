@@ -64,9 +64,11 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #panel input{flex:1;min-width:140px;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid #c9d3e0;background:#fff;color:var(--ink)}
 #pad{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 74px);display:none;justify-content:space-between;align-items:flex-end;z-index:4;pointer-events:none}
 #pad>div{display:flex;gap:10px;pointer-events:auto}
-#pad button{width:66px;height:66px;border:0;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(20,32,46,.25);font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none}
-#pad .pr button{width:56px;height:56px;font-size:18px}
-#pad small{font-size:9px;font-weight:600;margin-top:2px}
+#pad button{width:86px;height:86px;border:0;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 3px 10px rgba(20,32,46,.25);font-size:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none}
+#pad .pr button{width:74px;height:74px;font-size:22px}
+#pad small{font-size:11px;font-weight:600;margin-top:3px}
+#pad button{font-size:30px}
+@media (max-width:480px){#pad button{width:70px!important;height:70px!important;font-size:24px}#pad .pr button{width:60px!important;height:60px!important}}
 #pad button.on{background:var(--ink);color:#fff}
 #panel.top{top:calc(env(safe-area-inset-top) + 56px);bottom:auto}
 #camb{position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 118px);display:flex;flex-direction:column;gap:6px;z-index:4}
@@ -156,7 +158,7 @@ const RELIEF_ORDER=[0,3,1,2];
 const BIOMES=[{n:'Высокие Альпы'},{n:'Альпы'},{n:'Невысокие горы'},{n:'Немного гор'},{n:'Сплошные горы'}];
 
 // ---------- settings ----------
-let cfg={quality:'high',snow:true,outer:true};
+let cfg={quality:'high',snow:true,outer:true,night:true};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('ski_cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('ski_cfg',JSON.stringify(cfg))}catch(e){}};
 
@@ -171,7 +173,7 @@ const HOR=new THREE.Color(0xc4d9ef),MAPBG=new THREE.Color(0xf4f1ea);
 scene.background=HOR.clone();
 scene.fog=new THREE.FogExp2(HOR.clone(),.000075);
 const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,1,40000);
-scene.add(new THREE.HemisphereLight(0xbcd5ff,0x7d7a76,1.15));
+const hemi=new THREE.HemisphereLight(0xbcd5ff,0x7d7a76,1.15);scene.add(hemi);
 const sunDir=new V3(-.6,.5,.45).normalize();
 const sun=new THREE.DirectionalLight(0xfff1dc,3.1);scene.add(sun,sun.target);
 sun.shadow.camera.near=10;sun.shadow.camera.far=9000;sun.shadow.bias=-.0005;
@@ -204,6 +206,29 @@ const pisteTex=canvasTex(64,64,(x,w,h)=>{const d=x.createImageData(w,h);for(let 
 pisteTex.wrapS=THREE.ClampToEdgeWrapping;
 const glowTex=canvasTex(128,128,(x)=>{const g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)});
 
+// stars (seen at night)
+const stars=(()=>{const n=1400,p=new Float32Array(n*3),r=mulberry32(7);for(let i=0;i<n;i++){const a=r()*6.283,y=.03+Math.pow(r(),.7)*.97,q=Math.sqrt(1-y*y);p[i*3]=Math.cos(a)*q*20000;p[i*3+1]=y*20000;p[i*3+2]=Math.sin(a)*q*20000}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:1.7,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false}));m.renderOrder=-9;m.visible=false;scene.add(m);return m})();
+// ---------- day and night ----------
+let dayH=9,liftT=0,wasOpen=true,skyKey=null;
+const liftsOpen=()=>!cfg.night||(dayH>=8.5&&dayH<16.5);
+const isNight=()=>cfg.night&&(dayH>=20||dayH<6.5);
+const C_DAYTOP=new THREE.Color(0x1f5fbf),C_NTOP=new THREE.Color(0x030814),C_NHOR=new THREE.Color(0x141d34),C_DUSK=new THREE.Color(0xf3a56e),C_SUN=new THREE.Color(0xfff1dc),C_LOW=new THREE.Color(0xffa45c),C_MOON=new THREE.Color(0x9fb4ff),
+  C_HSKY=new THREE.Color(0xbcd5ff),C_HNIGHT=new THREE.Color(0x24365e),moonDir=new V3(.35,.78,-.5).normalize(),tmpC=new THREE.Color(),tmpC2=new THREE.Color(),sunV=new V3();
+function setDaylight(){
+  const h=cfg.night&&!mapMode?dayH:12.5,key=mapMode?'m':Math.round(h*40);if(key===skyKey)return;skyKey=key;
+  const t=(h-6.8)/(19.6-6.8),sinEl=t>=0&&t<=1?.6*Math.sin(Math.PI*t):Math.max(-.3,(t<0?t:1-t)*3);
+  const dayF=smooth(-.1,.1,sinEl),low=1-smooth(.04,.3,sinEl),az=(143+(h-12.5)*13)*Math.PI/180,el=Math.asin(Math.max(.05,sinEl));
+  sunV.set(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az));sunDir.copy(moonDir).lerp(sunV,dayF).normalize();
+  tmpC.copy(C_SUN).lerp(C_LOW,low*.85);sun.color.copy(C_MOON).lerp(tmpC,dayF);sun.intensity=.5+(3.1*(.45+.55*smooth(0,.35,sinEl))-.5)*dayF;
+  hemi.intensity=1.15*(.2+.8*dayF);hemi.color.copy(C_HNIGHT).lerp(C_HSKY,dayF);
+  const U=sky.material.uniforms;U.top.value.copy(C_NTOP).lerp(C_DAYTOP,dayF);tmpC2.copy(C_NHOR).lerp(HOR,dayF).lerp(C_DUSK,low*dayF*.55);U.hor.value.copy(tmpC2);
+  if(!mapMode){scene.background.copy(tmpC2);scene.fog.color.copy(tmpC2)}
+  keepWin.emissiveIntensity=.15+2.2*(1-dayF);
+  outer.children.forEach(o=>{if(o.isSprite)o.material.color.setScalar(.28+.72*dayF).lerp(C_DUSK,low*dayF*.35)});
+  stars.material.opacity=Math.max(0,1-dayF*1.4)*.95;stars.visible=!mapMode&&stars.material.opacity>.02;
+  renderer.toneMappingExposure=1.05+.25*(1-dayF);
+}
 // clouds (the mountain range itself is generated per world)
 const outer=new THREE.Group();scene.add(outer);
 {
@@ -216,7 +241,7 @@ snowGeo.setAttribute('position',new THREE.BufferAttribute(snowArr,3));
 const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:.35,map:glowTex,transparent:true,depthWrite:false,opacity:.9}));snow.frustumCulled=false;scene.add(snow);
 
 // ---------- state ----------
-let G=null,terrain,tMat,trees=[],treeMesh,base=new V3(),maxH=1,treeLine=1,skMeshA,skMeshB,mapGroup;
+let G=null,terrain,tMat,trees=[],treeMeshes=[],base=new V3(),maxH=1,treeLine=1,skMeshA,skMeshB,mapGroup;
 const H=new Float32Array(N*N);
 let world={seed:0,biome:0,relief:1,name:''};
 let money=500000,sandbox=false,trails=[],lifts=[],zones=[],skiers=[],incomeLog=[],unhappy=0;
@@ -366,15 +391,24 @@ float tfbm3(vec3 p){float a=.5,s=0.;for(int i=0;i<3;i++){s+=a*tvn(p);p=p*2.03+ve
 float tfbm4(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*tvn(p);p=p*2.07+vec3(5.3,1.1,7.7);a*=.5;}return s/.9375;}
 vec3 tPerturb(vec3 sp,vec3 sn,vec2 dH){vec3 sx=dFdx(sp),sy=dFdy(sp);vec3 r1=cross(sy,sn),r2=cross(sn,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dH.x*r1+dH.y*r2);return normalize(abs(d)*sn-g);}
 `;
+// how much sky each point sees (horizon scan in 8 directions)
+function skyAO(Hh,n,step){
+  const out=new Float32Array(n*n),D=8,dist=[1,2,4,7,12,20],cx=[],cz=[];for(let d=0;d<D;d++){cx.push(Math.cos(d/D*6.2832));cz.push(Math.sin(d/D*6.2832))}
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const h=Hh[i*n+j];let occ=0;
+    for(let d=0;d<D;d++){let mx=0;for(const s of dist){const ii=Math.round(i+cz[d]*s),jj=Math.round(j+cx[d]*s);if(ii<0||jj<0||ii>=n||jj>=n)break;const t=(Hh[ii*n+jj]-h)/(s*step);if(t>mx)mx=t}occ+=mx/Math.sqrt(1+mx*mx)}
+    out[i*n+j]=1-.6*occ/D}
+  return out;
+}
+function curvGrid(Hh,n,step){const out=new Float32Array(n*n);for(let i=0;i<n;i++)for(let j=0;j<n;j++){const k=i*n+j,a=Hh[Math.max(0,i-2)*n+j],b=Hh[Math.min(n-1,i+2)*n+j],c=Hh[i*n+Math.max(0,j-2)],d=Hh[i*n+Math.min(n-1,j+2)];out[k]=Math.max(-1,Math.min(1,((a+b+c+d)/4-Hh[k])/(2*step)*2.6))}return out}
 function makeTerrainMat(){
   const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0});
   const u={uGame:{value:1},uQ:{value:cfg.quality==='high'?1:0},uMask:{value:maskTex},uHalf:{value:HALF}};
   m.userData.u=u;m.userData.keep=true;
   m.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,u);
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;varying vec3 vWNorm;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;vWNorm=normalize(mat3(modelMatrix)*objectNormal);');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uGame;uniform float uQ;uniform sampler2D uMask;uniform float uHalf;varying vec3 vWPos;varying vec3 vWNorm;\n'+TERR_GLSL)
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;varying vec3 vWNorm;attribute float aCurv;varying float vCurv;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;vWNorm=normalize(mat3(modelMatrix)*objectNormal);vCurv=aCurv;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uGame;uniform float uQ;uniform sampler2D uMask;uniform float uHalf;varying vec3 vWPos;varying vec3 vWNorm;varying float vCurv;\n'+TERR_GLSL)
       .replace('#include <color_fragment>',`#include <color_fragment>
   float tBump=0.0,tSnow=1.0,tRoad=0.0;
   if(uGame>0.5){
@@ -384,12 +418,13 @@ function makeTerrainMat(){
     float fine=uQ>0.5?tvn(wp*0.55):0.5;
     det=mix(0.5,det,smoothstep(4500.,1200.,dist));fine=mix(0.5,fine,smoothstep(400.,70.,dist));
     float strata=sin(wp.y*0.21+big*11.0+det*4.0)*.5+.5;
-    float sl=gn.y+(big-.5)*.24+(det-.5)*.2;
+    float sl=gn.y+(big-.5)*.24+(det-.5)*.2+clamp(vCurv,-1.,1.)*.15;
     tSnow=smoothstep(0.57,0.69,sl);
     vec3 rA=pow(vec3(.36,.35,.34),vec3(2.2)),rB=pow(vec3(.56,.53,.5),vec3(2.2)),rC=pow(vec3(.24,.23,.23),vec3(2.2));
     vec3 rock=mix(rA,rB,smoothstep(.3,.75,det+.3*(big-.5)));
     rock=mix(rock,rC,smoothstep(.8,.98,strata)*.3*smoothstep(.45,.7,big));
     rock*=.78+.44*fine;
+    rock=mix(rock,rock*vec3(1.1,.97,.84),smoothstep(.5,.8,big)*.6);rock*=1.0-.18*clamp(vCurv,0.,1.);
     vec3 sn=vec3(.92,.95,1.0)*(.95+.05*fine);
     vec2 muv=(wp.xz+uHalf)/(2.0*uHalf);vec3 mk=vec3(0.0);
     if(muv.x>0.0&&muv.x<1.0&&muv.y>0.0&&muv.y<1.0)mk=texture2D(uMask,vec2(muv.x,1.0-muv.y)).rgb;
@@ -476,13 +511,14 @@ function genWorld(seed,biomeIdx,relief,opts){
 
   const nor=geo.attributes.normal;
   gameCols0=new Float32Array(pos.count*3);mapCols0=new Float32Array(pos.count*3);
+  const AO=skyAO(H,N,STEP),CV=curvGrid(H,N,STEP);geo.setAttribute('aCurv',new THREE.BufferAttribute(CV,1));
   const cLow=new THREE.Color(0xe6edf6),cHigh=new THREE.Color(0xffffff),cRock=new THREE.Color(0x7d766d),cRock2=new THREE.Color(0x5f5a54),cScree=new THREE.Color(0xb9b3aa),cForest=new THREE.Color(0xc2d0de),c=new THREE.Color();
   const mLow=new THREE.Color(0xeef2e4),mHigh=new THREE.Color(0xfbfbf8),mRock=new THREE.Color(0xe4d8c4),mForest=new THREE.Color(0xd5e7c4),mLine=new THREE.Color(0xc4b9a8);
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){
     const k=i*N+j,h=H[k],x=-HALF+j*STEP,z=-HALF+i*STEP,ny=nor.getY(k);
     const alt=smooth(base.y,maxH,h),steep=smooth(.74,.5,ny),scree=smooth(.93,.8,ny)*(1-steep);
     const forest=forestAt(x,z)>.2&&h<treeLine?1:0;
-    c.setRGB(1,1,1);if(forest)c.lerp(cForest,.45);
+    c.setRGB(1,1,1);if(forest)c.lerp(cForest,.45);c.multiplyScalar(AO[k]);
     // Dolomite walls: pale limestone with horizontal strata bands
     c.toArray(gameCols0,k*3);
     c.copy(mLow).lerp(mHigh,alt);if(forest)c.lerp(mForest,.8);c.lerp(mRock,steep);
@@ -500,7 +536,8 @@ function genWorld(seed,biomeIdx,relief,opts){
     for(let k=0;k<op.count;k++){const x=op.getX(k),z=op.getZ(k),ax=Math.max(Math.abs(x),Math.abs(z));op.setY(k,ax<HALF-1?hAt(x,z)-20:terrainFn(x,z,ax<2400?4:3)-(ax<HALF+1?1:0))}
     og.computeVertexNormals();const on=og.attributes.normal,oc=new Float32Array(op.count*3),cc=new THREE.Color();
     const oLow=new THREE.Color(0xd6dfeb),oHigh=new THREE.Color(0xf4f7fb),oRock=new THREE.Color(0x857e76),oRock2=new THREE.Color(0x6b665f),oFor=new THREE.Color(0x6f8476);
-    for(let k=0;k<op.count;k++){const y=op.getY(k);cc.setRGB(1,1,1);if(y<700&&nF(op.getX(k)*.004,op.getZ(k)*.004)>0)cc.lerp(oFor,.5);cc.toArray(oc,k*3)}
+    const OY=new Float32Array(op.count);for(let k=0;k<op.count;k++)OY[k]=op.getY(k);const OAO=skyAO(OY,OS+1,ost);og.setAttribute('aCurv',new THREE.BufferAttribute(curvGrid(OY,OS+1,ost),1));
+    for(let k=0;k<op.count;k++){const y=op.getY(k);cc.setRGB(1,1,1);if(y<700&&nF(op.getX(k)*.004,op.getZ(k)*.004)>0)cc.lerp(oFor,.5);cc.multiplyScalar(OAO[k]);cc.toArray(oc,k*3)}
     og.setAttribute('color',new THREE.BufferAttribute(oc,3));
     const om=new THREE.Mesh(og,makeTerrainMat());om.userData.range=1;om.userData.far=1;om.receiveShadow=true;outer.add(om);
     // rock sides of the map block, shown when the surrounding mountains are hidden
@@ -525,16 +562,11 @@ function genWorld(seed,biomeIdx,relief,opts){
     if(inVillage(x,z))continue;
     trees.push({x,z,y:h,s:2.9+tr()*2,ry:tr()*6.3,alive:true});
   }
-  const GR=0x2a5a3d,WH=0xf4f8ff,cone=(r,h,y)=>at(new THREE.ConeGeometry(r,h,7,1,true),0,y,0);
-  const tparts=[[at(new THREE.CylinderGeometry(.12,.2,1.6,5,1,true),0,.8,0),0x4a3222]];
-  for(let k=0;k<5;k++){const f=1-k/5.3,y=1.25+k*.78,r=1.5*f+.12,hh=1.5-k*.08;tparts.push([cone(r,hh,y+hh/2),k%2?0x24503a:0x2b5d41]);if(k<4)tparts.push([cone(r*.72,hh*.42,y+hh*.62),0xf2f6fc])}
-  tparts.push([cone(.3,1.1,5.4),0x2b5d41]);
-  const tg=merge(tparts);
-  treeMesh=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,flatShading:true,side:THREE.DoubleSide}),trees.length);
-  treeMesh.castShadow=true;treeMesh.receiveShadow=true;
+  trees.forEach(t=>{const a=smooth(treeLine-320,treeLine,t.y),r=tr();t.v=r<.1+a*.45?2:r<.62?0:1});
+  treeMeshes=[0,1,2].map(v=>{const list=trees.filter(t=>t.v===v);list.forEach((t,k)=>t.k=k);
+    const m=new THREE.InstancedMesh(treeGeo(v),treeMat,Math.max(1,list.length));m.count=list.length;m.castShadow=true;m.receiveShadow=true;G.add(m);return m});
   const tc=new THREE.Color();
-  trees.forEach((t,i)=>{setTree(i);tc.setHSL(.3+tr()*.12,.25,.72+tr()*.28);treeMesh.setColorAt(i,tc)});
-  G.add(treeMesh);
+  trees.forEach((t,i)=>{setTree(i);tc.setHSL(.28+tr()*.12,.25,.82+tr()*.18);treeMeshes[t.v].setColorAt(t.k,tc)});
 
   mapGroup=new THREE.Group();G.add(mapGroup);
   const bs=sprite('#fff','#14202e',.05,'⌂');bs.position.set(base.x,base.y+20,base.z);mapGroup.add(bs);baseSprite=bs;baseVil.label=mkLabel(baseVil.name,'town');
@@ -552,8 +584,36 @@ function genWorld(seed,biomeIdx,relief,opts){
   G.scale.y=flatS;mapDepthState=null;applyMode();applyQuality();updateWorldLabel();
 }
 const tmpM=new THREE.Matrix4(),tmpQ=new THREE.Quaternion(),tmpS=new V3(),tmpP=new V3(),tmpE=new THREE.Euler();
-function setTree(i){const t=trees[i];const s=t.alive?t.s:0;tmpS.set(s,s*(.9+(t.ry%1)*.3),s);tmpP.set(t.x,t.y-.3,t.z);tmpQ.setFromEuler(tmpE.set(0,t.ry,0));tmpM.compose(tmpP,tmpQ,tmpS);treeMesh.setMatrixAt(i,tmpM)}
-function clearTrees(test){let ch=false;trees.forEach((t,i)=>{if(t.alive&&test(t.x,t.z)){t.alive=false;setTree(i);ch=true}});if(ch)treeMesh.instanceMatrix.needsUpdate=true}
+function setTree(i){const t=trees[i];const s=t.alive?t.s*(t.v===2?.72:1):0;tmpS.set(s,s*(.9+(t.ry%1)*.3),s);tmpP.set(t.x,t.y-.3,t.z);tmpQ.setFromEuler(tmpE.set(0,t.ry,0));tmpM.compose(tmpP,tmpQ,tmpS);treeMeshes[t.v].setMatrixAt(t.k,tmpM)}
+const treesMoved=()=>treeMeshes.forEach(m=>m.instanceMatrix.needsUpdate=true);
+// spruce geometry: layered branch skirts with drooping, ragged tips, dark inside, snow lying on top of every layer
+function treeGeo(kind){
+  const rnd=mulberry32(91+kind*7),pos=[],nor=[],col=[],c=new THREE.Color();
+  const add=(g,cf)=>{g.computeVertexNormals();const q=g.toNonIndexed(),p=q.attributes.position.array,n=q.attributes.normal.array;for(let i=0;i<p.length;i+=3){pos.push(p[i],p[i+1],p[i+2]);nor.push(n[i],n[i+1],n[i+2]);cf(p[i],p[i+1],p[i+2],c);c.convertSRGBToLinear();col.push(c.r,c.g,c.b)}};
+  add(new THREE.CylinderGeometry(.09,.2,2,6,1,true).translate(0,1,0),(x,y,z,c)=>c.setRGB(.24,.16,.1));
+  const tiers=[7,6,4][kind],Ht=[7.4,6.1,4.5][kind],R=[1.45,2.0,1.35][kind];
+  for(let k=0;k<tiers;k++){const f=k/(tiers-1),r=R*(1-f*.8)+.12,hh=(Ht-1.2)/tiers*2.1,y0=.95+f*(Ht-1.25-hh*.8);
+    const g=new THREE.ConeGeometry(r,hh,12,3,true),p=g.attributes.position;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),rr=Math.hypot(x,z);if(rr>1e-3){const a=Math.atan2(z,x),j=1+.17*Math.sin(a*5+k*2.1)+.09*Math.sin(a*11+k*1.3)+.06*(rnd()-.5);p.setX(i,x*j);p.setZ(i,z*j);p.setY(i,y-(rr/r)*(rr/r)*hh*.2)}}
+    g.translate(0,y0+hh/2,0);const shade=.72+.28*f;
+    add(g,(x,y,z,c)=>{const ly=(y-y0)/hh,rr=Math.min(1,Math.hypot(x,z)/r),a=Math.atan2(z,x);
+      c.setRGB(.08+.1*rr,.19+.16*rr,.13+.09*rr).multiplyScalar(shade);
+      const sn=smooth(.05,.45,ly)*(1-smooth(.92,1.05,ly)*.4)*(.72+.28*Math.sin(a*3+k*1.9))*(k===tiers-1?.7:1)*(.75+.35*rr);
+      c.lerp(tmpC.setRGB(.94,.97,1),Math.max(0,Math.min(.95,sn*1.15)))})}
+  add(new THREE.ConeGeometry(.22,1.1,6,1,true).translate(0,Ht-.05,0),(x,y,z,c)=>c.setRGB(.15,.3,.2));
+  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));o.setAttribute('color',new THREE.Float32BufferAttribute(col,3));return o;
+}
+const treeU={uTime:{value:0}};
+const treeMat=keep(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,side:THREE.DoubleSide}));
+treeMat.onBeforeCompile=sh=>{sh.uniforms.uTime=treeU.uTime;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  float tph=instanceMatrix[3].x*.045+instanceMatrix[3].z*.061;
+  #else
+  float tph=0.;
+  #endif
+  float tsw=max(0.,transformed.y-1.3)*.011*(sin(uTime*1.6+tph)+.5*sin(uTime*2.9+tph*1.7));
+  transformed.x+=tsw;transformed.z+=tsw*.7;`)};
+function clearTrees(test){let ch=false;trees.forEach((t,i)=>{if(t.alive&&test(t.x,t.z)){t.alive=false;setTree(i);ch=true}});if(ch)treesMoved()}
 const nearPts=(pts,rad)=>(x,z)=>{for(const p of pts){if(Math.abs(p.x-x)<rad&&Math.abs(p.z-z)<rad&&Math.hypot(p.x-x,p.z-z)<rad)return true}return false};
 
 // ---------- terrain editing ----------
@@ -577,7 +637,7 @@ function flattenPad(x,z,yaw,w,l,y,F=14){
 }
 function terrainChanged(){
   terrain.geometry.computeVertexNormals();terrain.geometry.computeBoundingSphere();terrain.geometry.computeBoundingBox();
-  let ch=false;trees.forEach((tr,i)=>{const ny=hAt(tr.x,tr.z);if(Math.abs(ny-tr.y)>.02){tr.y=ny;setTree(i);ch=true}});if(ch)treeMesh.instanceMatrix.needsUpdate=true;
+  let ch=false;trees.forEach((tr,i)=>{const ny=hAt(tr.x,tr.z);if(Math.abs(ny-tr.y)>.02){tr.y=ny;setTree(i);ch=true}});if(ch)treesMoved();
   trails.forEach(buildTrailVisuals);zones.forEach(buildZoneVisuals);roads.forEach(buildRoadVisuals);lifts.forEach(fitLift);rebuildCrossings();
   rebuildJunctions();rebuildNetwork();maskDirty=true;
 }
@@ -942,7 +1002,7 @@ function buildVil(v,cx,cz,big){
   const vr=mulberry32(v.seed+7),P=[],W=[],R=[];
   const r=buildVillage(cx,cz,big,vr,P,W,R);v.r=r.r;
   if(P.length){const vm=new THREE.Mesh(merge(P),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8}));vm.castShadow=vm.receiveShadow=true;g.add(vm);
-    if(W.length)g.add(new THREE.Mesh(merge(W),new THREE.MeshStandardMaterial({color:0x3a2a18,emissive:0xffb347,emissiveIntensity:.55,roughness:.3})))}
+    if(W.length)g.add(new THREE.Mesh(merge(W),keepWin))}
   v.roads=[];v.streetCtrl=R.map(q=>q.ctrl).filter(c=>c.length>=2);maskDirty=true;
   G.add(g);v.group=g;g.visible=!mapMode;
 }
@@ -1128,7 +1188,7 @@ function updateBuses(dt){
   for(const rd of roads){if(!rd.stops.length)continue;
     for(const b of rd.buses){
       if(b.dwell>0){b.dwell-=dt;if(b.at)boardAt(rd,b,b.at);if(b.dwell<=0)b.at=null}
-      else if(crossBusy(rd,b)){}
+      else if(crossBusy(rd,b)||(isNight()&&!b.riders.length)){}
       else{const nt=b.t+b.dir*BUS_V*dt;let hit=null;
         for(const st of rd.stops){if(b.dir>0?(st.t>b.t+.01&&st.t<=nt):(st.t<b.t-.01&&st.t>=nt)){if(!hit||(b.dir>0?st.t<hit.t:st.t>hit.t))hit=st}}
         if(hit){b.t=hit.t;arrive(rd,b,hit)}else{b.t=Math.max(0,Math.min(rd.len,nt));if(b.t<=0)b.dir=1;else if(b.t>=rd.len)b.dir=-1}}
@@ -1187,9 +1247,11 @@ function rebuildNetwork(){
   roads.forEach(rd=>rd.stops.forEach(st=>{st.acts=actionsAt(st.g).filter(a=>!(a.k==='bus'&&a.rd===rd));st.D=nearBase(st.g)?0:Infinity}));
   for(let it=0;it<60;it++){let ch=false;
     trails.forEach(t=>{if(!t.endD)return;let d=Infinity;for(const a of t.endActs)d=Math.min(d,actD(a));if(d<t.endD){t.endD=d;ch=true}});
-    lifts.forEach(l=>l.stations.forEach(st=>{if(!st.D)return;let d=Infinity,dd=Infinity;for(const a of st.acts){const v=actD(a);if(a.k==='down')dd=Math.min(dd,v);else d=Math.min(d,v)}if(d<Infinity)d=Math.min(d,dd);if(d<st.D){st.D=d;ch=true}}));
+    lifts.forEach(l=>l.stations.forEach(st=>{if(!st.D)return;let d=Infinity;for(const a of st.acts)d=Math.min(d,actD(a));if(d<st.D){st.D=d;ch=true}}));
     roads.forEach(rd=>rd.stops.forEach(st=>{if(!st.D)return;let d=Infinity;for(const a of st.acts)if(a.k!=='down')d=Math.min(d,actD(a));if(d<st.D){st.D=d;ch=true}}));
     if(!ch)break}
+  // is there anything to do at this station besides riding back down?
+  lifts.forEach(l=>l.stations.forEach(st=>{st.fun=st.acts.some(a=>a.k!=='down'&&actD(a)<Infinity)}));
 }
 
 // ---------- skiers ----------
@@ -1200,23 +1262,33 @@ function spawnSkier(){
   sk.pos.y=hAt(sk.pos.x,sk.pos.z);skiers.push(sk);decide(sk);
 }
 function pickW(arr){const tot=arr.reduce((a,b)=>a+b[1],0);let r=Math.random()*tot;for(const [v,w] of arr){if((r-=w)<=0)return v}return arr[0][0]}
+const nov=(s,id,k)=>1/(1+k*((s.used&&s.used[id])||0));
+function upFun(a){const S=a.l.stations;for(let i=a.si+1;i<S.length;i++)if(S[i].fun)return true;return false}
+function cafeAt(g){return towns.some(t=>t.bld.some(b=>b.type==='cafe'&&Math.hypot(b.x-g.x,b.z-g.z)<170))}
 function decide(s){
-  const P=s.pos,home=s.runs>=s.maxRuns;
+  const P=s.pos,open=liftsOpen(),home=s.runs>=s.maxRuns||!open;
   if(home&&nearHome(P))return s.state='gone';
-  const opts=actionsAt(P).map(a=>({a,d:actD(a)})).filter(o=>o.d<Infinity);
+  let opts=actionsAt(P).map(a=>({a,d:actD(a)})).filter(o=>o.d<Infinity);
+  if(!open)opts=opts.filter(o=>o.a.k!=='up'&&o.a.k!=='down');
   if(opts.length){
     let o;
     if(home){const m=Math.min(...opts.map(o=>o.d));o=pickW(opts.filter(x=>x.d===m).map(x=>[x,1]))}
     else{let fun=opts.filter(x=>x.a.k!=='down');const dn=opts.filter(x=>x.a.k==='down'),sk=fun.filter(x=>x.a.k==='ski');
       if(dn.length&&sk.length&&sk.every(x=>x.a.t.diff>=s.skill+2))fun=fun.concat(dn);const pool=fun.length?fun:opts;
-      o=pickW(pool.map(x=>[x,x.a.k==='ski'?(x.a.t.diff<=s.skill?4:.25):x.a.k==='up'?(upDiff(x.a)>=s.skill+2?.35:2.5):x.a.k==='bus'?(s.lastBus===x.a.rd?.3:2):x.a.k==='down'?1.5:1]))}
+      // variety: runs and lifts used a lot by this skier get less attractive, long runs more
+      o=pickW(pool.map(x=>{const a=x.a;let w;
+        if(a.k==='ski')w=(a.t.diff<=s.skill?4:.25)*nov(s,a.t.id,.8)*(.7+.6*Math.min(1,a.t.len/1500));
+        else if(a.k==='up'){const top=a.l.stations[a.l.stations.length-1].g;w=(upFun(a)?(upDiff(a)>=s.skill+2?.35:2.5):(cafeAt(top)?1.5:.6))*nov(s,a.l.id,.3)}
+        else if(a.k==='bus')w=s.lastBus===a.rd?.3:2;else w=a.k==='down'?1.5:1;return[x,w]}))}
+    if(o.a.k==='ski'||o.a.k==='up'){const id=o.a.k==='ski'?o.a.t.id:o.a.l.id;(s.used||(s.used={}))[id]=((s.used[id])||0)+1}
     return goDo(s,o.a);
   }
-  // nowhere to go from here: head for the closest spot that leads somewhere
-  let best=null,bd=600;
-  trails.forEach(t=>{if(t.endD<Infinity){const d=dxz(t.s[0],P);if(d<bd){bd=d;best=t.s[0]}}});
-  lifts.forEach(l=>l.stations.forEach((st,k)=>{if(k<l.stations.length-1&&st.acts&&actD({k:'up',l,si:k})<Infinity){const d=dxz(st.g,P);if(d<bd){bd=d;best=st.g}}}));
-  roads.forEach(rd=>rd.stops.forEach(st=>{if(st.D<Infinity||rd.stops.some(o=>o!==st&&o.D<Infinity)){const d=dxz(st.g,P);if(d<bd){bd=d;best=st.g}}}));
+  // nowhere to go from here: head for the closest spot that leads somewhere (walking uphill counts a lot more)
+  let best=null,bd=600;const cost=q=>dxz(q,P)+Math.max(0,q.y-P.y)*7;
+  if(open){
+    trails.forEach(t=>{if(t.endD<Infinity){const d=cost(t.s[0]);if(d<bd){bd=d;best=t.s[0]}}});
+    lifts.forEach(l=>l.stations.forEach((st,k)=>{if(st.acts&&((k<l.stations.length-1&&actD({k:'up',l,si:k})<Infinity)||(k>0&&LT[l.type].two))){const d=cost(st.g)*.8;if(d<bd){bd=d;best=st.g}}}));}
+  roads.forEach(rd=>rd.stops.forEach(st=>{if(st.D<Infinity||rd.stops.some(o=>o!==st&&o.D<Infinity)){const d=cost(st.g)*.8;if(d<bd){bd=d;best=st.g}}}));
   if(best)return goMove(s,best,null,false);
   if(nearHome(P)){unhappy++;return s.state='gone'}
   goMove(s,nearestHome(P),null,false,true);
@@ -1256,10 +1328,11 @@ function updateLifts(dt,now){
     const passUp=[],passDn=[];
     for(let i=0;i<l.cn;i++){const tc=(now*T.speed+i*L2/l.cn)%L2,tp=tc-sp;
       l.stations.forEach((st,k)=>{if(k<last&&tp<st.t&&tc>=st.t)passUp.push([k,i,tc]);const u=l.len-st.t;if(k>0&&tp<l.len+u&&tc>=l.len+u)passDn.push([k,i,tc])})}
-    for(const [k,i,tc] of passUp){const st=l.stations[k];
+    const open=liftsOpen();
+    for(const [k,i,tc] of passUp){if(!open)break;const st=l.stations[k];
       for(let seat=0;seat<T.seats&&st.q.length;seat++){const s=st.q[0];if(dxz(s.pos,st.g)>30)break;st.q.shift();markJump(s);
         s.state='ride';s.dirn=1;s.t=tc;s.seat=seat;s.exitK=chooseExit(s,l,k);s.tEnd=l.stations[s.exitK].t}}
-    for(const [k,i,tc] of passDn){const st=l.stations[k];if(!st.dq)continue;
+    for(const [k,i,tc] of passDn){const st=l.stations[k];if(!st.dq||!open)continue;
       for(let seat=0;seat<T.seats&&st.dq.length;seat++){const s=st.dq.shift();markJump(s);s.state='ride';s.dirn=-1;s.t=l.len-(tc-l.len);s.seat=seat}}
     l.stations.forEach((st,k)=>{if(k===last)return;
       st.q.forEach((s,qi)=>{const d=st.dir,row=Math.floor(qi/3),lat=((qi%3)-1)*1.2;
@@ -1270,8 +1343,17 @@ function updateLifts(dt,now){
 }
 function updateSkiers(dt,now){
   const beds=towns.reduce((a,t)=>a+t.beds,0);const cap=lifts.length?Math.min(400,20+trails.length*20+lifts.length*15+zones.length*5+beds*.6):0;
-  spawnT-=dt;if(spawnT<=0&&skiers.length<cap){spawnSkier();spawnT=Math.max(.4,3-trails.length*.12-lifts.length*.12)}
-  updateLifts(dt,now??simT);updateBuses(dt);cafeIncome(dt);
+  const open=liftsOpen();
+  if(cfg.night){
+    if(dayH>=15.5||!open)skiers.forEach(s=>{if(!s.player&&s.runs<s.maxRuns)s.maxRuns=s.runs});   // afternoon: everyone heads home
+    if(!open&&wasOpen)lifts.forEach(l=>l.stations.forEach(st=>{st.q.forEach(q=>{q.state=q.player?'player':'idle';q.ref=null});st.q=[];if(st.dq){st.dq.forEach(q=>{q.state=q.player?'player':'idle';q.ref=null});st.dq=[]}}));
+    if(dayH>=21||dayH<6){let g=false;skiers.forEach(s=>{if(!s.player&&s.state!=='ride'&&s.state!=='gone'){s.state='gone';g=true}});    // late stragglers are home by now
+      if(g)roads.forEach(r=>{r.stops.forEach(st=>st.q=st.q.filter(q=>q.state!=='gone'));r.buses.forEach(b=>b.riders=b.riders.filter(q=>q.state!=='gone'))})}
+  }
+  wasOpen=open;
+  spawnT-=dt;if(spawnT<=0&&skiers.length<cap&&(!cfg.night||(dayH>=8&&dayH<14.5))){spawnSkier();spawnT=Math.max(.4,3-trails.length*.12-lifts.length*.12)}
+  if(open||skiers.some(s=>s.state==='ride'))liftT+=dt;
+  updateLifts(dt,liftT);updateBuses(dt);cafeIncome(dt);
   for(const s of skiers){
     s.lean*=.9;
     if(s.state==='player'){updatePlayer(s,dt);continue}
@@ -1325,7 +1407,10 @@ function renderSkiers(rdt){
     if(s.bT!==undefined&&s.bT<1){s.bT=Math.min(1,s.bT+rdt/.7);const e=s.bT*s.bT*(3-2*s.bT);s.drawn.copy(s.bFrom).lerp(s.pos,e)}else s.drawn.copy(s.pos);
     let pitch=0;const onGround=GROUND_ST.has(s.state)||(s.state==='ride'&&LT[s.ref.type].kind==='bugel');
     if(onGround){const fx=Math.sin(s.yaw),fz=Math.cos(s.yaw);pitch=Math.atan2(hAt(s.drawn.x-fx*.9,s.drawn.z-fz*.9)-hAt(s.drawn.x+fx*.9,s.drawn.z+fz*.9),1.8);s.drawn.y=Math.max(s.drawn.y,hAt(s.drawn.x,s.drawn.z))}
-    tmpQ.setFromEuler(tmpE.set(pitch,s.yaw,s.lean,'YXZ'));const sc=s.state==='bus'?.001:s===follow?1.75:1.55;tmpS.set(sc,sc,sc);tmpP.copy(s.drawn);tmpP.y+=.02;tmpM.compose(tmpP,tmpQ,tmpS);skMeshA.setMatrixAt(i,tmpM);skMeshB.setMatrixAt(i,tmpM);skMeshA.setColorAt(i,s.col)}
+    const sc=s.state==='bus'?.001:s===follow?1.75:1.55;let sy=sc;
+    if(s.state==='ski'||s.state==='player'){const v=s.v||0,cr=.05+.08*Math.min(1,Math.abs(s.lean)/.4)+.03*Math.sin(simT*2.4+s.ph)*Math.min(1,v/6);sy=sc*(1-cr);pitch+=.05+.12*Math.min(1,v/18)}
+    else if(s.state==='walk'||s.state==='glide')sy=sc*(1+.03*Math.sin(simT*(s.state==='walk'?7:3)+s.ph*3));
+    tmpQ.setFromEuler(tmpE.set(pitch,s.yaw,s.lean,'YXZ'));tmpS.set(sc,sy,sc);tmpP.copy(s.drawn);tmpP.y+=.02;tmpM.compose(tmpP,tmpQ,tmpS);skMeshA.setMatrixAt(i,tmpM);skMeshB.setMatrixAt(i,tmpM);skMeshA.setColorAt(i,s.col)}
   skMeshA.instanceMatrix.needsUpdate=skMeshB.instanceMatrix.needsUpdate=true;if(skMeshA.instanceColor)skMeshA.instanceColor.needsUpdate=true;
 }
 let spawnT=0,simT=0;
@@ -1338,19 +1423,25 @@ let follow=null,control=false;const ctl={l:0,r:0,tuck:0,brake:0,push:0};
 function updatePlayer(s,dt){
   const fx=Math.sin(s.heading),fz=Math.cos(s.heading),e=2;
   const gx=(hAt(s.pos.x+e,s.pos.z)-hAt(s.pos.x-e,s.pos.z))/(2*e),gz=(hAt(s.pos.x,s.pos.z+e)-hAt(s.pos.x,s.pos.z-e))/(2*e),n2=1+gx*gx+gz*gz;
-  s.vx+=-9.8*gx/n2*dt;s.vz+=-9.8*gz/n2*dt;
+  const hold=ctl.brake&&!ctl.push&&Math.hypot(s.vx,s.vz)<2.2;   // stopped with the brake: you stand still even on a slope
+  if(!hold){s.vx+=-9.8*gx/n2*dt;s.vz+=-9.8*gz/n2*dt}else{const k=Math.exp(-dt*9);s.vx*=k;s.vz*=k}
   let vpar=s.vx*fx+s.vz*fz,vpx=s.vx-fx*vpar,vpz=s.vz-fz*vpar;
   const grip=Math.exp(-dt*(ctl.brake?2.5:7));vpx*=grip;vpz*=grip;
   const fr=(ctl.brake?5.5:.45)+(ctl.tuck?.0014:.0042)*vpar*vpar;
   vpar=vpar>0?Math.max(0,vpar-fr*dt):Math.min(0,vpar+fr*dt);
   if(ctl.push&&vpar<5.5)vpar+=2.4*dt;
+  // herringbone / side-step: pushing lets you walk up slopes, braking holds you still
+  const gpar=-9.8*(gx*fx+gz*fz)/n2;
+  const upS=Math.max(0,-(gx*fx+gz*fz)),vt=upS<.85?1.8/(1+upS*2.5):0;
+  if(ctl.push&&gpar<0&&vt>0&&vpar<vt+.6){vpar+=(-gpar*.97)*dt;if(vpar<vt)vpar=Math.min(vt,vpar+2.4*dt)}
+  if(ctl.brake&&Math.hypot(s.vx,s.vz)<1.2){vpar*=Math.exp(-dt*8);vpx*=Math.exp(-dt*8);vpz*=Math.exp(-dt*8);if(Math.abs(vpar)<.25&&!ctl.push){vpar=0;vpx=vpz=0}}
   s.vx=fx*vpar+vpx;s.vz=fz*vpar+vpz;
   const steer=ctl.r-ctl.l;s.turn=(s.turn||0)+(steer*1.6-(s.turn||0))*Math.min(1,dt*6);
   s.heading-=s.turn*dt;
   s.pos.x=Math.max(-1990,Math.min(1990,s.pos.x+s.vx*dt));s.pos.z=Math.max(-1990,Math.min(1990,s.pos.z+s.vz*dt));s.pos.y=hAt(s.pos.x,s.pos.z);
   s.v=Math.hypot(s.vx,s.vz);s.yaw=s.heading;s.lean=Math.max(-.55,Math.min(.55,-s.turn*.4*Math.min(1,s.v/8)));
 }
-function nearBoardFor(s){let best=null,bd=28;lifts.forEach(l=>l.stations.forEach((st,k)=>{if(k<l.stations.length-1){const d=dxz(st.g,s.pos);if(d<bd){bd=d;best={l,k,st}}}}));return best}
+function nearBoardFor(s){if(!liftsOpen())return null;let best=null,bd=28;lifts.forEach(l=>l.stations.forEach((st,k)=>{const last=l.stations.length-1,up=k<last,dn=!up&&k>0&&LT[l.type].two;if(up||dn){const d=dxz(st.g,s.pos);if(d<bd){bd=d;best={l,k,st,dn}}}}));return best}
 function takeControl(s){
   if(!s){const a=Math.random()*6.28;s={pos:new V3(base.x+Math.cos(a)*20,0,base.z+40+Math.sin(a)*20),state:'idle',skill:3,runs:0,maxRuns:99,col:new THREE.Color(0xff2d55),ph:Math.random()*9,ref:null,t:0,yaw:0,lean:0,v:0,lat:0,head:0,dir:1};s.pos.y=hAt(s.pos.x,s.pos.z);skiers.push(s)}
   lifts.forEach(l=>l.stations.forEach(st=>{st.q=st.q.filter(q=>q!==s);if(st.dq)st.dq=st.dq.filter(q=>q!==s)}));
@@ -1361,6 +1452,7 @@ function takeControl(s){
 }
 function releaseControl(){const s=follow;if(s){s.player=false;s.maxRuns=s.runs+2;if(s.state==='player'){s.state='idle'}}control=false;$('pad').style.display='none';renderPanel()}
 function boardPlayer(){const s=follow,b=s&&nearBoardFor(s);if(!b)return;
+  if(b.dn){(b.st.dq||(b.st.dq=[])).push(s);markJump(s);s.state='downq';s.ref=b.l;s.exitK=b.k-1;s.tEnd=b.l.stations[b.k-1].t;s.vx=s.vz=0;toast('Едем вниз на «'+b.l.name+'»');return}
   b.st.q=b.st.q.filter(q=>q!==s);b.st.q.unshift(s);markJump(s);const d=b.st.dir;s.pos.set(b.st.g.x-d.x*3,0,b.st.g.z-d.z*3);s.pos.y=hAt(s.pos.x,s.pos.z);
   s.state='queue';s.ref=b.l;s.k=b.k;s.vx=s.vz=0;toast('Садимся на «'+b.l.name+'»')}
 function pickSkier(x,y){let best=null,bd=28;for(const s of skiers){if(s.state==='bus'||!s.drawn)continue;proj.set(s.drawn.x,s.drawn.y+1,s.drawn.z).project(camera);if(proj.z>1)continue;const d=Math.hypot((proj.x*.5+.5)*innerWidth-x,(-proj.y*.5+.5)*innerHeight-y);if(d<bd){bd=d;best=s}}return best}
@@ -1604,13 +1696,14 @@ function renderPanel(){
     <h4>Графика</h4><div class="row">${b('q','high',cfg.quality==='high','✨ Красивая (тени)')}${b('q','low',cfg.quality==='low','⚡ Быстрая')}</div>
     <h4>Горы за краем карты</h4><div class="row">${b('ou','1',cfg.outer,'⛰ Показывать')}${b('ou','0',!cfg.outer,'▣ Скрыть — карта как макет')}</div>
     <h4>Снегопад</h4><div class="row">${b('sn','1',cfg.snow,'Вкл')}${b('sn','0',!cfg.snow,'Выкл')}</div>
+    <h4>День и ночь — подъёмники работают 8:30–16:30, ночью все спят</h4><div class="row">${b('dn','1',cfg.night,'Вкл')}${b('dn','0',!cfg.night,'Выкл')}</div>
     <h4>Новая гора — тип</h4><div class="row">${b('nb','-1',newBiome<0,'🎲 Случайно')}${BIOMES.map((x,i)=>b('nb',i,newBiome===i,x.n)).join('')}</div>
     <h4>Новая гора — рельеф</h4><div class="row">${RELIEF_ORDER.map(i=>b('nr',i,newRelief===i,RELIEF[i].n)).join('')}</div>
     <div class="row"><button class="red" id="pNew">Создать новую гору</button><button id="pCancel">Закрыть</button></div>
     <h4>Гора 4×4 км, курорт 3×3 км, всё в настоящем масштабе. Текущий курорт удалится при создании новой горы.</h4>`;
   }else if(tool==='view'&&follow){
     const sk=follow,bb=control&&sk.state==='player'?nearBoardFor(sk):null;boardAvail=!!bb;
-    if(control)h=`<div class="ph"><span id="pStat" style="flex:1">${skierStatus(sk)}</span>${bb?`<button class="pri sm" id="pBoard">🚡 ${esc(bb.l.name)}</button>`:''}<button class="sm" id="pStop">✕ Выйти</button></div><h4>◀ ▶ — повороты, ⏬ — разгон, ✋ — тормоз, ⏫ — толкаться на ровном. На компьютере — стрелки и E.</h4>`;
+    if(control)h=`<div class="ph"><span id="pStat" style="flex:1">${skierStatus(sk)}</span>${bb?`<button class="pri sm" id="pBoard">${bb.dn?'⬇':'🚡'} ${esc(bb.l.name)}</button>`:''}<button class="sm" id="pStop">✕ Выйти</button></div><h4>◀ ▶ — повороты, ⏬ — разгон, ✋ — тормоз, ⏫ — толкаться и идти в гору, ✋ — стоять на склоне. На компьютере — стрелки и E.</h4>`;
     else h=`<div class="ph"><span id="pStat" style="flex:1">👁 ${skierStatus(sk)}</span><button class="pri sm" id="pCtl">🎮 Управлять</button><button class="sm" id="pUnf">✕</button></div><h4>Камера следит за лыжником. Двигай пальцем, чтобы смотреть вокруг.</h4>`;
   }else if(tool==='view'&&selected){
     const o=selected,nm=o.kind==='bld'?(o.b.name||o.town.name):o.name;
@@ -1680,6 +1773,7 @@ function renderPanel(){
   all('[data-dels]',b=>delSlot(b.dataset.dels));
   all('[data-ou]',b=>{cfg.outer=b.dataset.ou==='1';saveCfg();applyMode();renderPanel()});
   all('[data-sn]',b=>{cfg.snow=b.dataset.sn==='1';saveCfg();renderPanel()});
+  all('[data-dn]',b=>{cfg.night=b.dataset.dn==='1';saveCfg();skyKey=null;renderPanel()});
   all('[data-nb]',b=>{newBiome=+b.dataset.nb;renderPanel()});
   all('[data-nr]',b=>{newRelief=+b.dataset.nr;renderPanel()});
   on('pNew',()=>{toast('Создаю гору…');setTimeout(()=>{genWorld((Math.random()*2**31)|0,newBiome,newRelief);storeHM();if(!sandbox)money=500000;setTool('view');save();toast(`${world.name} — ${BIOMES[world.biome].n}. Начни с подъёмника от базы ⌂`)},60)});
@@ -1733,12 +1827,12 @@ function applyMode(){
   if(!G)return;
   const col=terrain.geometry.attributes.color;col.array.set(mapMode?mapCols:gameCols);col.needsUpdate=true;
   tMat.userData.u.uGame.value=mapMode?0:1;
-  treeMesh.visible=!mapMode;skMeshA.visible=skMeshB.visible=!mapMode;
+  treeMeshes.forEach(m=>m.visible=!mapMode);skMeshA.visible=skMeshB.visible=!mapMode;
   G.children.forEach(c=>{if(c.userData.game)c.visible=!mapMode});
   [...trails,...lifts,...zones].forEach(o=>{o.game.visible=!mapMode;o.map.visible=mapMode});towns.forEach(t=>{t.game.visible=!mapMode;t.map.visible=mapMode});roads.forEach(r=>{r.game.visible=r.busG.visible=!mapMode;r.map.visible=mapMode});
   mapGroup.visible=mapMode;outer.visible=sky.visible=!mapMode;
   outer.children.forEach(o=>{if(o.userData.far)o.visible=cfg.outer;if(o.userData.near)o.visible=!cfg.outer});
-  scene.background.copy(mapMode?MAPBG:HOR);scene.fog.color.copy(mapMode?MAPBG:HOR);scene.fog.density=mapMode?0:.000075;
+  scene.background.copy(mapMode?MAPBG:HOR);scene.fog.color.copy(mapMode?MAPBG:HOR);skyKey=null;setDaylight();scene.fog.density=mapMode?0:.000075;
   sun.castShadow=cfg.quality==='high'&&!mapMode;
 }
 let mapDepthState=null;
@@ -1748,7 +1842,8 @@ let toastT;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=
 function updateWorldLabel(){const w=$('world');w.textContent=world.name;const s=document.createElement('small');s.textContent=BIOMES[world.biome].n+' · перепад '+fmt(maxH-base.y)+' м';w.append(s)}
 function updHud(){
   incomeLog=incomeLog.filter(e=>simT-e[0]<60);const inc=incomeLog.reduce((a,e)=>a+e[1],0);
-  $('stats').textContent=(sandbox?'💰 ∞':`💰 ${fmt(money)}`)+`   ⛷ ${skiers.length}   📈 +${fmt(inc)}/мин`+(unhappy?`   😞 ${unhappy}`:'');
+  const hh=Math.floor(dayH),mm=Math.floor((dayH-hh)*60);
+  $('stats').textContent=(sandbox?'💰 ∞':`💰 ${fmt(money)}`)+`   ⛷ ${skiers.length}   📈 +${fmt(inc)}/мин`+(unhappy?`   😞 ${unhappy}`:'')+(cfg.night?`   ${dayH>=7&&dayH<19.5?'☀️':'🌙'} ${hh}:${String(mm).padStart(2,'0')}${liftsOpen()?'':' · закрыто'}`:'');
 }
 
 // ---------- save / load ----------
@@ -1764,7 +1859,7 @@ function decHM(t){const [n,lo,b64]=t.split(':'),bin=atob(b64),b=new Uint8Array(b
 let hmStr=null;
 function stateObj(){return{seed:world.seed,biome:world.biome,relief:world.relief,money,sandbox,name:world.name,bx:world.bx,bz:world.bz,
   trails:trails.map(t=>({c:t.ctrl,n:t.name,w:t.wi})),zones:zones.map(z=>({p:z.poly,n:z.name})),lifts:lifts.map(l=>({p:l.pts,t:l.type,l:l.letter,n:l.name})),towns:towns.map(t=>({n:t.name,b:t.bld.map(b=>[b.type,b.x,b.z,b.rot,b.name])})),
-  roads:roads.map(r=>({c:r.ctrl,n:r.name,nb:r.nobus?1:0,v:r.vil?(r.vil===baseVil?'base':r.vil.seed):null})),vil:{x:base.x,z:base.z,n:baseVil.name,m:baseVil.moved},pvil:villages.map(v=>({x:v.p.x,z:v.p.z,n:v.name,s:v.seed})),st:1,ts:Date.now()}}
+  roads:roads.map(r=>({c:r.ctrl,n:r.name,nb:r.nobus?1:0,v:r.vil?(r.vil===baseVil?'base':r.vil.seed):null})),vil:{x:base.x,z:base.z,n:baseVil.name,m:baseVil.moved},pvil:villages.map(v=>({x:v.p.x,z:v.p.z,n:v.name,s:v.seed})),st:1,hr:dayH,ts:Date.now()}}
 function storeHM(){try{hmStr=encHM(world.hm);localStorage.setItem(HMKEY,hmStr)}catch(e){toast('Не хватает места для сохранения горы — удали старые миры в настройках')}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(stateObj()))}catch(e){}}
 function applyState(d,hm){
@@ -1773,6 +1868,7 @@ function applyState(d,hm){
   let H2=null;if(hm){try{H2=decHM(hm)}catch(e){H2=null}}
   genWorld(d.seed,d.biome,d.relief,H2&&d.bx!=null?{hm:H2,bx:d.bx,bz:d.bz,noStreets:hasStreets}:{noStreets:hasStreets});
   if(d.name){world.name=d.name;updateWorldLabel()}
+  if(d.hr!=null){dayH=d.hr;skyKey=null}
   money=d.money;
   if(d.vil){if(d.vil.m){moveBaseVillage(d.vil.x,d.vil.z,true)}baseVil.name=d.vil.n||baseVil.name;baseVil.label.textContent=baseVil.name}
   (d.pvil||[]).forEach(v=>addVillage(v.x,v.z,v.n,v.s,true,hasStreets));
@@ -1800,16 +1896,17 @@ function importWorld(f){if(!f)return;f.text().then(t=>{const j=JSON.parse(t);if(
 // ---------- loop ----------
 const clock=new THREE.Clock();let hudT=0,saveT=0,panelT=0;
 function frame(){
-  const rdt=Math.min(clock.getDelta(),.05),dt=rdt*timeMul;simT+=dt;
+  const rdt=Math.min(clock.getDelta(),.05),dt=rdt*timeMul;simT+=dt;treeU.uTime.value+=rdt;
+  if(cfg.night&&dt>0){dayH+=dt/60*(isNight()?6:1);if(dayH>=24)dayH-=24}setDaylight();
   const fT=mapMode&&flat?.03:1;if(flatS!==fT){flatS+=(fT-flatS)*Math.min(1,rdt*5);if(Math.abs(fT-flatS)<.001)flatS=fT;G.scale.y=flatS}
   if(mapMode)setMapDepth();
   if(dt>0){
     const steps=Math.ceil(dt/.12),h=dt/steps;for(let k=0;k<steps;k++)updateSkiers(h,simT-dt+(k+1)*h);
-    if(!mapMode)lifts.forEach(l=>{const T=LT[l.type],L2=2*l.len,ph=simT*T.speed;
+    if(!mapMode)lifts.forEach((l,li)=>{const T=LT[l.type],L2=2*l.len,ph=liftT*T.speed;
       for(let i=0;i<l.cn;i++){const t=(ph+i*L2/l.cn)%L2;let y;if(t<l.len){polyAt(l.up,l.upC,t,tmpP);y=segYaw(l.up)}else{polyAt(l.down,l.downC,t-l.len,tmpP);y=segYaw(l.down)}
-        tmpQ.setFromEuler(tmpE.set(0,y,0));tmpS.set(1,1,1);tmpM.compose(tmpP,tmpQ,tmpS);l.cm.setMatrixAt(i,tmpM)}l.cm.instanceMatrix.needsUpdate=true})}
+        const sw=T.kind==='bugel'?0:.022;tmpQ.setFromEuler(tmpE.set(Math.sin(liftT*1.1+i*1.7)*sw,y,Math.sin(liftT*.8+i*2.3)*sw*1.3,'YXZ'));tmpS.set(1,1,1);tmpM.compose(tmpP,tmpQ,tmpS);l.cm.setMatrixAt(i,tmpM)}l.cm.instanceMatrix.needsUpdate=true})}
   updCam();updShadow();updateLabels();
-  sky.position.copy(camera.position);
+  sky.position.copy(camera.position);stars.position.copy(camera.position);
   if(!mapMode)outer.children.forEach(o=>{if(o.isSprite){o.position.x+=o.userData.v*rdt;if(o.position.x>10000)o.position.x=-10000}});
   snow.visible=cfg.snow&&!mapMode&&cam.dist<900;
   if(snow.visible){const a=snowArr;for(let i=0;i<snowN;i++){const k=i*3;a[k+1]-=rdt*(3+(i%5));a[k]+=Math.sin(simT+i)*rdt*.6;if(a[k+1]<-10)a[k+1]+=90}
