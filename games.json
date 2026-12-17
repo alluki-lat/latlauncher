@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 112
+    "version": 113
   },
   "games": [
     {
@@ -46,6 +46,24 @@
         "Главное меню, бот трёх уровней сложности"
       ],
       "icon": "games/basiwar/icon.jpg"
+    },
+    {
+      "id": "ski-resort",
+      "title": "Горный курорт",
+      "tagline": "Строй горнолыжный курорт в Альпах: трассы, подъёмники, деревни и шаттл-басы",
+      "author": "null_zxc",
+      "path": "games/ski-resort/index.html",
+      "version": 1,
+      "updated": "2026-12-17",
+      "color": "#2f6fc4",
+      "icon": "games/ski-resort/icon.jpg",
+      "notes": [
+        "Первая версия в лаунчере",
+        "Можно кататься самому и следить за лыжниками"
+      ],
+      "only": [
+        "null_zxc"
+      ]
     }
   ]
 }
