@@ -136,8 +136,9 @@ const LT={
   bugel:{n:'Бугель',kind:'bugel',tH:7,stH:4,off:1.3,speed:3,gap:16,span:70,c0:3000,cm:45,ticket:6,col:0xf0b429,hang:4.6,seats:2,sw:4,sl:9},
   chair2:{n:'Кресло 2-местное',kind:'chair',tH:9,stH:4.5,off:1.5,speed:2.3,gap:14,span:90,c0:6000,cm:50,ticket:8,col:0x4b8b3b,hang:3.4,seats:2,sw:4,sl:10},
   chair4:{n:'Кресло 4-местное',kind:'chair',tH:11.5,stH:5.2,off:2.1,speed:3.6,gap:20,span:105,c0:10000,cm:80,ticket:10,col:0xe07b1f,hang:3.9,seats:4,sw:6,sl:13},
+  chair4w:{n:'Кресло 4 ↕ двустороннее',kind:'chair',tH:11.5,stH:5.2,off:2.1,speed:3.6,gap:20,span:105,c0:13500,cm:105,ticket:11,col:0x7a4fd0,hang:3.9,seats:4,sw:6,sl:13,two:1},
   chair:{n:'Кресло 6-местное',kind:'chair',tH:14,stH:6,off:2.8,speed:5,gap:36,span:120,c0:15000,cm:110,ticket:12,col:0x3a73c4,hang:4.4,seats:6,sw:9,sl:18},
-  gondola:{n:'Гондола',kind:'gondola',sw:10,sl:21,tH:22,stH:8,off:3.4,speed:6,gap:70,span:230,c0:40000,cm:190,ticket:20,col:0xd23c3c,hang:2.2,seats:8}
+  gondola:{n:'Гондола',kind:'gondola',sw:10,sl:21,tH:22,stH:8,off:3.4,speed:6,gap:70,span:230,c0:40000,cm:190,ticket:20,col:0xd23c3c,hang:2.2,seats:8,two:1}
 };
 const WIDTHS=[{n:'Узкая',w:15},{n:'Обычная',w:30},{n:'Широкая',w:50}];
 const TRAIL_NAMES=['Орлиная','Лисья','Снежная','Кедровая','Солнечная','Волчья','Ледяная','Северная','Звёздная','Туманная','Ветреная','Хрустальная','Медвежья','Сосновая','Рысья','Облачная','Пуховая','Горностай','Метелица','Серебряная','Вершина','Каскад','Змейка','Беркут'];
@@ -565,7 +566,7 @@ function flattenPad(x,z,yaw,w,l,y,F=14){
 function terrainChanged(){
   terrain.geometry.computeVertexNormals();terrain.geometry.computeBoundingSphere();terrain.geometry.computeBoundingBox();
   let ch=false;trees.forEach((tr,i)=>{const ny=hAt(tr.x,tr.z);if(Math.abs(ny-tr.y)>.02){tr.y=ny;setTree(i);ch=true}});if(ch)treeMesh.instanceMatrix.needsUpdate=true;
-  trails.forEach(buildTrailVisuals);zones.forEach(buildZoneVisuals);roads.forEach(buildRoadVisuals);
+  trails.forEach(buildTrailVisuals);zones.forEach(buildZoneVisuals);roads.forEach(buildRoadVisuals);lifts.forEach(fitLift);
   rebuildJunctions();rebuildNetwork();maskDirty=true;
 }
 
@@ -584,6 +585,13 @@ function sprite(fill,ring,size,txt){
 // ---------- ribbons ----------
 function ribbon(s,w,off,mat,cols,closed){
   const pos=[],uv=[],idx=[],col=cols?[]:null;let v=0;const n=s.length;
+  if(mat.userData.px){const tg=[],sd=[];
+    for(let i=0;i<n;i++){const a=closed?s[(i-1+n)%n]:s[Math.max(0,i-1)],b=closed?s[(i+1)%n]:s[Math.min(n-1,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
+      const y=Math.max(hAt(s[i].x,s[i].z),s[i].y-.5)+off;pos.push(s[i].x,y,s[i].z,s[i].x,y,s[i].z);tg.push(tx,0,tz,tx,0,tz);sd.push(1,-1);
+      if(i>0){const k=i*2;idx.push(k-2,k,k-1,k-1,k,k+1)}}
+    if(closed){const k=n*2;idx.push(k-2,0,k-1,k-1,0,1)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('tng',new THREE.Float32BufferAttribute(tg,3));g.setAttribute('sd',new THREE.Float32BufferAttribute(sd,1));g.setIndex(idx);
+    g.computeBoundingSphere();g.boundingSphere.radius+=200;const m=new THREE.Mesh(g,mat);m.frustumCulled=false;return m}
   for(let i=0;i<n;i++){
     if(i)v+=dxz(s[i],s[i-1]);
     const a=closed?s[(i-1+n)%n]:s[Math.max(0,i-1)],b=closed?s[(i+1)%n]:s[Math.min(n-1,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
@@ -599,7 +607,15 @@ function ribbon(s,w,off,mat,cols,closed){
   g.setIndex(idx);g.computeVertexNormals();
   return new THREE.Mesh(g,mat);
 }
-const mapMat=(c,order)=>{const m=new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide,fog:false,depthTest:false,depthWrite:false});m.userData.order=order;return m};
+const mapU={uRes:{value:new THREE.Vector2(innerWidth,innerHeight)}};
+// px: line width in screen pixels (the line keeps that width at any zoom)
+const mapMat=(c,order,px)=>{const m=new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide,fog:false,depthTest:false,depthWrite:false});m.userData.order=order;
+  if(px){m.userData.px=px;m.customProgramCacheKey=()=>'pxline';
+    m.onBeforeCompile=sh=>{sh.uniforms.uPx={value:px};sh.uniforms.uRes=mapU.uRes;
+      sh.vertexShader='attribute vec3 tng;attribute float sd;uniform float uPx;uniform vec2 uRes;\n'+sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      {vec4 c1=projectionMatrix*modelViewMatrix*vec4(transformed+tng,1.);vec2 s0=gl_Position.xy/gl_Position.w,s1=c1.xy/c1.w;vec2 d=(s1-s0)*uRes;float L=length(d);d=L>1e-6?d/L:vec2(1.,0.);
+       gl_Position.xy+=vec2(-d.y,d.x)*sd*uPx/uRes*gl_Position.w;}`)}}
+  return m};
 
 // ---------- trails ----------
 function trailSamples(ctrl){
@@ -628,7 +644,7 @@ function buildTrailVisuals(t){
   for(let i=0;i<s.length;i+=8){const a=s[Math.max(0,i-1)],b=s[Math.min(s.length-1,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;
     for(const sd of[-1,1]){const x=s[i].x-tz/l*(w/2+1)*sd,z=s[i].z+tx/l*(w/2+1)*sd;tmpP.set(x,hAt(x,z),z);tmpS.set(1,1,1);tmpQ.identity();tmpM.compose(tmpP,tmpQ,tmpS);poles.setMatrixAt(pc++,tmpM)}}
   poles.count=pc;t.game.add(poles);
-  t.map.add(ribbon(s,Math.max(50,w+24),6,mapMat(0xffffff,1)),ribbon(s,Math.max(32,w),6.5,mapMat(D.c,2)));
+  t.map.add(ribbon(s,0,6,mapMat(0xffffff,1,8)),ribbon(s,0,6.5,mapMat(D.c,2,5)));
   for(const p of[s[0],s[s.length-1]]){const sp=sprite('#fff',D.css,.026);sp.position.set(p.x,p.y+12,p.z);t.map.add(sp)}
   t.label.style.borderColor=D.css;
 }
@@ -691,7 +707,7 @@ function buildZoneVisuals(z){
   const marks=new THREE.InstancedMesh(pg,zoneMarkMat,Math.ceil(ring.length/3)+1);let c=0;
   for(let i=0;i<ring.length;i+=3){tmpP.copy(ring[i]);tmpQ.identity();tmpS.set(1,1,1);tmpM.compose(tmpP,tmpQ,tmpS);marks.setMatrixAt(c++,tmpM)}
   marks.count=c;z.game.add(marks);
-  z.map.add(ribbon(ring,8,5,mapMat(0x7fa7cc,1),null,true));
+  z.map.add(ribbon(ring,0,5,mapMat(0x7fa7cc,1,2.5),null,true));
 }
 function applyTints(){
   gameCols.set(gameCols0);mapCols.set(mapCols0);
@@ -754,7 +770,7 @@ function addLift(pts,type,letter,id,name){
       const end=i===0?-1:i===n-1?1:0,dm=stDim(T,end),w=dm.w,l=dm.l,hh=T.stH,roofY=hh+3.2;
       // foundation down to the lowest ground under the footprint
       let lo=g.y;for(const sx of[-1,1])for(const sz of[-1,1]){const c=Math.cos(yaw),s=Math.sin(yaw),lx=sx*w/2,lz=sz*l/2;lo=Math.min(lo,hAt(g.x+lx*c+lz*s,g.z-lx*s+lz*c))}
-      const fh=g.y-lo+2.5;grp.add(box(w+1,fh,l+1,concrete,0,.4-fh/2,0));
+      const fd=box(w+1,1,l+1,concrete,0,0,0);grp.add(fd);grp.userData.fit={st:1,w,l,fd};
       for(const sx of[-1,1])for(const sz of[-1,0,1])grp.add(box(.5,roofY,.5,metal,sx*(w/2+.2),roofY/2,sz*(l/2-.5)));
       grp.add(box(w+2.4,.6,l+2.4,dark,0,roofY+.3,0),box(w+2.6,1.1,l+2.6,col,0,roofY-.4,0));
       grp.add(box(4,3,4,col,w/2-2.6,1.9,end?-end*(l/2-3):0),box(4.05,1.1,4.05,glass,w/2-2.6,2.4,end?-end*(l/2-3):0));
@@ -767,13 +783,15 @@ function addLift(pts,type,letter,id,name){
       const r0=T.tH>15?.55:.35;
       const pole=new THREE.Mesh(new THREE.CylinderGeometry(r0,r0*1.7,p.h+2,10),metal);pole.position.y=p.h/2-1;grp.add(pole);
       const ft=new THREE.Mesh(new THREE.CylinderGeometry(r0*3,r0*3.4,1.2,10),concrete);ft.position.y=.2;grp.add(ft);
+      const ex=new THREE.Mesh(new THREE.CylinderGeometry(r0*2.4,r0*2.8,1,10),concrete);ex.visible=false;ex.castShadow=true;grp.add(ex);grp.userData.fit={r:r0*3.4,ft,ex};
       grp.add(box(T.off*2+1.4,.45,.45,metal,0,p.h,0));
       for(const sx of[-1,1])grp.add(box(.3,.5,Math.min(5,T.off*1.6),dark,sx*T.off,p.h+.2,0));
       grp.add(box(.08,p.h-2,.4,dark,0,p.h/2,r0+.3));
       grp.traverse(m=>{if(m.isMesh)m.castShadow=true});
     }
-    grp.position.copy(g);grp.rotation.y=yaw;L.game.add(grp);
+    grp.position.copy(g);grp.rotation.y=yaw;grp.userData.g=g;grp.userData.yaw=yaw;L.game.add(grp);
   }
+  fitLift(L);
   const side=(i,sgn)=>{const d=dirs[i];return new V3(sup[i].x-d.z*T.off*sgn,sup[i].y,sup[i].z+d.x*T.off*sgn)};
   const sag=list=>{const out=[list[0]],map=[0];for(let i=1;i<list.length;i++){const a=list[i-1],b=list[i],d=a.distanceTo(b),k=Math.max(1,Math.ceil(d/8));for(let j=1;j<=k;j++){const q=a.clone().lerp(b,j/k);q.y-=d*.012*Math.sin(Math.PI*j/k);out.push(q)}map.push(out.length-1)}return{out,map}};
   const u=sag(sup.map((_,i)=>side(i,1)));L.up=u.out;
@@ -786,12 +804,21 @@ function addLift(pts,type,letter,id,name){
   L.cm=new THREE.InstancedMesh(carrierGeo(type,T),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}),L.cn);L.cm.castShadow=true;L.cm.frustumCulled=false;L.game.add(L.cm);
   const gs=[];for(let i=1;i<n;i++){const a=g3[i-1],b=g3[i],k=Math.max(1,Math.ceil(dxz(a,b)/8));for(let j=(i===1?0:1);j<=k;j++){const x=a.x+(b.x-a.x)*j/k,z=a.z+(b.z-a.z)*j/k;gs.push(new V3(x,hAt(x,z),z))}}
   L.gs=gs;
-  L.map.add(ribbon(gs,22,7,mapMat(0x2a2f38,3)),ribbon(gs,7,7.5,mapMat(0xffffff,4)));
+  L.map.add(ribbon(gs,0,7,mapMat(0x2a2f38,3,5.5)),ribbon(gs,0,7.5,mapMat(type==='chair4w'?0xd2c2ff:0xffffff,4,1.8)));
   L.stations.forEach(st=>{const sp=sprite('#fff','#2a2f38',.04);sp.position.set(st.g.x,st.g.y+14,st.g.z);L.map.add(sp)});
   G.add(L.game);mapGroup.add(L.map);
   L.name=name||(L.letter+' · '+T.n);L.label=mkLabel(L.name,'lift');
   clearTrees(nearPts(gs,T.off+5));
   lifts.push(L);roads.forEach(buildRoadVisuals);rebuildNetwork();mapDepthState=null;applyMode();return L;
+}
+// the concrete under stations and towers always goes down to the snow, even if the ground was dug out later (trails, roads, zones)
+function fitLift(L){
+  L.game.children.forEach(grp=>{const f=grp.userData.fit;if(!f)return;const g=grp.userData.g,c=Math.cos(grp.userData.yaw),sn=Math.sin(grp.userData.yaw);
+    let lo=hAt(g.x,g.z);
+    if(f.st){for(const sx of[-1,0,1])for(const sz of[-1,-.5,0,.5,1]){const lx=sx*f.w/2,lz=sz*f.l/2;lo=Math.min(lo,hAt(g.x+lx*c+lz*sn,g.z-lx*sn+lz*c))}
+      const fh=Math.max(2.5,g.y-lo+2.5);f.fd.scale.y=fh;f.fd.position.y=.4-fh/2}
+    else{for(const [dx,dz] of[[1,0],[-1,0],[0,1],[0,-1]])lo=Math.min(lo,hAt(g.x+dx*f.r,g.z+dz*f.r));const e=g.y-lo;
+      if(e>.15){f.ex.visible=true;f.ex.scale.y=e+1;f.ex.position.y=.4-(e+1)/2;f.ft.position.y=.2-e}else{f.ex.visible=false;f.ft.position.y=.2}}});
 }
 function nextLetter(){const used=new Set(lifts.map(l=>l.letter));for(const c of LIFT_LETTERS)if(!used.has(c))return c;return '#'+lifts.length}
 function objCost(o){return o.kind==='road'?(o.nobus?0:roadCost(o.len)):o.kind==='village'?(o===baseVil?0:VIL_COST):o.kind==='trail'?trailCost(o):o.kind==='lift'?liftCost(o.type,o.pts):o.kind==='town'?o.bld.reduce((a,b)=>a+BT[b.type].cost,0):o.kind==='bld'?BT[o.b.type].cost:zoneCost(o.poly)}
@@ -990,7 +1017,7 @@ function buildRoadVisuals(rd){
     bx(4,.15,1.8,blue,0,2.5,0);bx(4,2.3,.08,glass,0,1.25,-.85);bx(.08,2.3,1.6,glass,-1.95,1.25,0);bx(.12,3.2,.12,blue,2.4,1.6,.8);bx(.9,.9,.08,blue,2.4,3.2,.8);
     sg.position.copy(st.wait);sg.rotation.y=Math.atan2(tx,tz);rd.game.add(sg);
     const sp=sprite('#fff','#1d6fe0',.022,'B');sp.position.set(st.g.x,st.g.y+10,st.g.z);rd.map.add(sp)});
-  rd.map.add(ribbon(rd.s,rd.nobus?9:14,5.5,mapMat(0x8b929c,.5)));
+  rd.map.add(ribbon(rd.s,0,5.5,mapMat(0x8b929c,.5,rd.nobus?2.2:3.5)));
   old.forEach(st=>st.q.forEach(s=>{s.state='idle';s.ref=null;s.pend=null}));
   const tl=rd.stops.map(s=>s.t),nearT=t=>tl.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a,tl[0]);
   const n=rd.nobus?0:Math.max(1,Math.min(4,Math.round(rd.len/900)));
@@ -1049,10 +1076,12 @@ function actionsAt(P){
     if(bj<0&&hubs.length){for(let j=0;j<t.s.length-30;j+=2)if(inHubs(hubs,t.s[j],0)&&t.s[j].y>P.y-8){bj=j;break}}
     if(bj>=0)acts.push({k:'ski',t,j:bj,at:t.s[bj]});
   }
-  for(const l of lifts)l.stations.forEach((st,k)=>{if(dxz(st.g,P)<45||inHubs(hubs,st.g,20)){if(k<l.stations.length-1)acts.push({k:'up',l,si:k,at:st.g});if(k>0)acts.push({k:'down',l,si:k,at:st.g})}});
+  for(const l of lifts)l.stations.forEach((st,k)=>{if(dxz(st.g,P)<45||inHubs(hubs,st.g,20)){if(k<l.stations.length-1)acts.push({k:'up',l,si:k,at:st.g});if(k>0&&LT[l.type].two)acts.push({k:'down',l,si:k,at:st.g})}});
   for(const rd of roads)rd.stops.forEach((st,si)=>{if(dxz(st.g,P)<45||inHubs(hubs,st.g,30))acts.push({k:'bus',rd,si,at:st.wait||st.g})});
   return acts;
 }
+// easiest run you can start from the stations above (beginners don't like lifts that only lead to black runs)
+function upDiff(a){let m=9;const S=a.l.stations;for(let i=a.si+1;i<S.length;i++)if(S[i].md!=null)m=Math.min(m,S[i].md);return m===9?0:m}
 function actD(a){
   if(a.k==='ski')return a.t.endD+1;
   if(a.k==='bus'){let m=Infinity;a.rd.stops.forEach((st,j)=>{if(j!==a.si)m=Math.min(m,st.D)});return m+1}
@@ -1063,11 +1092,11 @@ function actD(a){
 function rebuildNetwork(){
   const nearBase=nearHome;
   trails.forEach(t=>{const e=t.s[t.s.length-1];t.endActs=actionsAt(e).filter(a=>a.t!==t);t.endD=nearBase(e)?0:Infinity});
-  lifts.forEach(l=>l.stations.forEach(st=>{st.acts=actionsAt(st.g);st.D=nearBase(st.g)?0:Infinity}));
+  lifts.forEach(l=>l.stations.forEach(st=>{st.acts=actionsAt(st.g);st.D=nearBase(st.g)?0:Infinity;const sd=st.acts.filter(a=>a.k==='ski').map(a=>a.t.diff);st.md=sd.length?Math.min(...sd):null}));
   roads.forEach(rd=>rd.stops.forEach(st=>{st.acts=actionsAt(st.g).filter(a=>!(a.k==='bus'&&a.rd===rd));st.D=nearBase(st.g)?0:Infinity}));
   for(let it=0;it<60;it++){let ch=false;
-    trails.forEach(t=>{if(!t.endD)return;let d=Infinity;for(const a of t.endActs)if(a.k!=='down')d=Math.min(d,actD(a));if(d<t.endD){t.endD=d;ch=true}});
-    lifts.forEach(l=>l.stations.forEach(st=>{if(!st.D)return;let d=Infinity;for(const a of st.acts)if(a.k!=='down')d=Math.min(d,actD(a));if(d<st.D){st.D=d;ch=true}}));
+    trails.forEach(t=>{if(!t.endD)return;let d=Infinity;for(const a of t.endActs)d=Math.min(d,actD(a));if(d<t.endD){t.endD=d;ch=true}});
+    lifts.forEach(l=>l.stations.forEach(st=>{if(!st.D)return;let d=Infinity,dd=Infinity;for(const a of st.acts){const v=actD(a);if(a.k==='down')dd=Math.min(dd,v);else d=Math.min(d,v)}if(d<Infinity)d=Math.min(d,dd);if(d<st.D){st.D=d;ch=true}}));
     roads.forEach(rd=>rd.stops.forEach(st=>{if(!st.D)return;let d=Infinity;for(const a of st.acts)if(a.k!=='down')d=Math.min(d,actD(a));if(d<st.D){st.D=d;ch=true}}));
     if(!ch)break}
 }
@@ -1087,8 +1116,9 @@ function decide(s){
   if(opts.length){
     let o;
     if(home){const m=Math.min(...opts.map(o=>o.d));o=pickW(opts.filter(x=>x.d===m).map(x=>[x,1]))}
-    else{const fun=opts.filter(x=>x.a.k!=='down'),pool=fun.length?fun:opts;
-      o=pickW(pool.map(x=>[x,x.a.k==='ski'?(x.a.t.diff<=s.skill?4:.25):x.a.k==='up'?2.5:x.a.k==='bus'?(s.lastBus===x.a.rd?.3:2):1]))}
+    else{let fun=opts.filter(x=>x.a.k!=='down');const dn=opts.filter(x=>x.a.k==='down'),sk=fun.filter(x=>x.a.k==='ski');
+      if(dn.length&&sk.length&&sk.every(x=>x.a.t.diff>=s.skill+2))fun=fun.concat(dn);const pool=fun.length?fun:opts;
+      o=pickW(pool.map(x=>[x,x.a.k==='ski'?(x.a.t.diff<=s.skill?4:.25):x.a.k==='up'?(upDiff(x.a)>=s.skill+2?.35:2.5):x.a.k==='bus'?(s.lastBus===x.a.rd?.3:2):x.a.k==='down'?1.5:1]))}
     return goDo(s,o.a);
   }
   // nowhere to go from here: head for the closest spot that leads somewhere
@@ -1414,7 +1444,7 @@ function infoText(o){
   if(o.kind==='zone')return `▱ <b>${esc(o.name)}</b> — укатанная зона ${fmt(o.area)} м². Всё, что внутри, связано между собой.`;
   if(o.kind==='bld'){const T=BT[o.b.type];return `${T.ic} <b>${esc(o.b.name||T.n)}</b> в посёлке <b>«${esc(o.town.name)}»</b>`+(T.beds?` · ${T.beds} мест`:'')+(o.b.type==='cafe'?' · платят лыжники рядом':'')+`<br><small>В посёлке ${o.town.bld.length} зданий, ${o.town.beds} гостей. Отсюда тоже приезжают лыжники.</small>`}
   const T=LT[o.type],on=skiers.filter(s=>s.ref===o&&s.state==='ride').length,q=o.stations.reduce((a,s)=>a+s.q.length,0),dead=o.stations[o.stations.length-1].D===Infinity;
-  return `🚡 <b>${esc(o.name)}</b> — ${T.n}, ${km(o.len)}, подъём ${fmt(o.B.y-o.A.y)} м, станций ${o.stations.length}, едут ${on}, в очереди ${q}`+(dead?'<br>⚠️ Наверху нет трассы — лыжники не поедут':'');
+  return `🚡 <b>${esc(o.name)}</b> — ${T.n}, ${km(o.len)}, подъём ${fmt(o.B.y-o.A.y)} м, станций ${o.stations.length}, едут ${on}, в очереди ${q}`+(T.two?'<br>↕ Возит и вниз — можно спуститься без трассы':'')+(dead?'<br>⚠️ Наверху нет трассы — лыжники не поедут':'');
 }
 function setName(o,n){n=n.trim().slice(0,40);if(!n)return;if(o.kind==='bld'){if(o.b.label){o.b.name=n;o.b.label.textContent=BT[o.b.type].ic+' '+n;save();toast('Название сохранено');return}o=o.town}o.name=n;o.label.textContent=n;save();toast('Название сохранено')}
 
@@ -1425,7 +1455,7 @@ const price=c=>sandbox?'бесплатно':'💰 '+fmt(c);
 const netCost=c=>Math.max(0,c-(editing?Math.round(objCost(editing)*.5):0));
 const BUILD=[
   {t:'trail',ic:'⛷',n:'Трасса',d:'рисуй пальцем'},{t:'zone',ic:'▱',n:'Зона',d:'ровная площадка'},{t:'road',ic:'🚌',n:'Дорога',d:'шаттл-басы'},
-  {t:'lift',lt:'bugel',ic:'🎿',n:'Бугель',d:'от '+fmt(LT.bugel.c0)},{t:'lift',lt:'chair2',ic:'🪑',n:'Кресло 2',d:'дёшево, медленно'},{t:'lift',lt:'chair4',ic:'🚡',n:'Кресло 4',d:'классика'},{t:'lift',lt:'chair',ic:'💺',n:'Кресло 6',d:'быстро, большая станция'},{t:'lift',lt:'gondola',ic:'🚠',n:'Гондола',d:'от '+fmt(LT.gondola.c0)},
+  {t:'lift',lt:'bugel',ic:'🎿',n:'Бугель',d:'от '+fmt(LT.bugel.c0)},{t:'lift',lt:'chair2',ic:'🪑',n:'Кресло 2',d:'дёшево, медленно'},{t:'lift',lt:'chair4',ic:'🚡',n:'Кресло 4',d:'классика'},{t:'lift',lt:'chair',ic:'💺',n:'Кресло 6',d:'быстро, большая станция'},{t:'lift',lt:'chair4w',ic:'↕️',n:'Кресло ↕',d:'возит и вверх, и вниз'},{t:'lift',lt:'gondola',ic:'🚠',n:'Гондола',d:'от '+fmt(LT.gondola.c0)},
   {t:'vil',ic:'🏘',n:'Деревня',d:fmt(VIL_COST)+' · 150 жителей'},...Object.entries(BT).map(([k,v])=>({t:'bld',bt:k,ic:v.ic,n:v.n,d:fmt(v.cost)+(v.beds?` · ${v.beds} гостей`:'')}))
 ];
 function renderPanel(){
@@ -1468,7 +1498,7 @@ function renderPanel(){
     if(draft.length>=2){const pts=orientLift(draft),c=netCost(liftCost(liftType,pts)),L=polyLen2(pts);ok=canPay(c)&&L>40;
       const nSup=liftSupports(pts,liftType).length-2,nMid=midCount(pts);
       info=`${km(L)}, подъём ${fmt(Math.abs(hAt(...draft[0])-hAt(...draft[draft.length-1])))} м, опор ${nSup-nMid}${nMid?`, промежуточных станций ${nMid}`:''}, ${fmt(LT[liftType].seats*LT[liftType].speed/LT[liftType].gap*3600)} чел/час · ${price(c)}`+(L<=40?' · слишком коротко':'');hint=info}
-    h=head(editing?`Правка «${esc(editing.name)}»`:'Новый подъёмник')+`<div>${info}</div><div class="row">${btn('bugel')}${btn('chair2')}${btn('chair4')}${btn('chair')}${btn('gondola')}</div><div class="row"><button id="pSt" class="${stMode?'sel':''}" ${draft.length?'':'disabled'}>🟠 След. точка — станция</button>${snapBtn}</div>`+actBtns(ok);
+    h=head(editing?`Правка «${esc(editing.name)}»`:'Новый подъёмник')+`<div>${info}</div><div class="row">${btn('bugel')}${btn('chair2')}${btn('chair4')}${btn('chair4w')}${btn('chair')}${btn('gondola')}</div><div class="row"><button id="pSt" class="${stMode?'sel':''}" ${draft.length?'':'disabled'}>🟠 След. точка — станция</button>${snapBtn}</div>`+actBtns(ok);
   }else if(tool==='bld'){
     const T=BT[bldType],tw=ghost?townOf(ghost.x,ghost.z):null;
     const info=ghost?`${T.ic} <b>${T.n}</b> · ${price(T.cost)} · ${tw?`в посёлке «${esc(tw.name)}»`:'новый посёлок'}`:`Нажми на карту, где поставить ${T.n.toLowerCase()}. Здания рядом друг с другом образуют посёлок, оттуда тоже приезжают лыжники.`;hint=info;
@@ -1689,7 +1719,7 @@ function frame(){
   saveT-=rdt;if(saveT<=0){saveT=5;save()}
   renderer.render(scene,camera);requestAnimationFrame(frame);
 }
-addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();allLabels.forEach(l=>l.rescale())});
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);mapU.uRes.value.set(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();allLabels.forEach(l=>l.rescale())});
 
 await new Promise(r=>setTimeout(r,50));
 if(!load()){genWorld((Math.random()*2**31)|0,-1,1);storeHM();save()}
