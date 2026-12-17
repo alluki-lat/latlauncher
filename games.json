@@ -53,12 +53,12 @@
       "tagline": "Строй горнолыжный курорт в Альпах: трассы, подъёмники, деревни и шаттл-басы",
       "author": "null_zxc",
       "path": "games/ski-resort/index.html",
-      "version": 2,
+      "version": 3,
       "updated": "2026-12-17",
       "color": "#2f6fc4",
       "icon": "games/ski-resort/icon.jpg",
       "notes": [
-        "Новый рельеф гор: «Умеренный» — между пологим и обычным"
+        "Исправлена цветная рябь вокруг карты в режиме «макет» на iPad и телефонах"
       ],
       "only": [
         "null_zxc"
