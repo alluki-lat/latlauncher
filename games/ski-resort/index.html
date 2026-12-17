@@ -73,6 +73,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #camb button{width:44px;height:44px;border:0;border-radius:12px;background:var(--card);box-shadow:0 2px 8px rgba(20,32,46,.15);font-size:20px;font-weight:600}
 #toast{position:fixed;top:calc(env(safe-area-inset-top) + 62px);left:50%;transform:translateX(-50%);background:rgba(20,32,46,.93);color:#fff;padding:9px 15px;border-radius:13px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:88vw;text-align:center;z-index:6}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#5e9be0,#e8f2fb);z-index:9;font-weight:800;font-size:30px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.25);text-align:center}
+/* iPad Safari can make the page taller than what is visible — bottom UI is placed from the visible bottom (--vvb, set from visualViewport) */
+#toolbar{bottom:auto;top:calc(var(--vvb,100vh) - env(safe-area-inset-bottom) - 8px);transform:translateY(-100%)}
+#pad{bottom:auto;top:calc(var(--vvb,100vh) - env(safe-area-inset-bottom) - 74px);transform:translateY(-100%)}
+@media (max-width:719.98px){#panel:not(.top){bottom:auto;top:calc(var(--vvb,100vh) - env(safe-area-inset-bottom) - 76px);transform:translateY(-100%);max-height:calc(var(--vvh,100vh)*.42)}}
+@media (min-width:720px){#panel{max-height:calc(var(--vvh,100vh) - 170px)}}
+#cFs{display:none}
 </style>
 <div id="loading"><div>Горный курорт<br><small style="font-size:14px;font-weight:400">поднимаю горы…</small></div></div>
 <div id="hud">
@@ -85,7 +91,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div id="panel"></div>
 <input type="file" id="wfile" accept=".json,application/json" hidden>
 <div id="pad"><div class="pl"><button id="kL" aria-label="Влево">◀</button><button id="kR" aria-label="Вправо">▶</button></div><div class="pr"><button id="kP" aria-label="Толкаться">⏫<small>толкаться</small></button><button id="kT" aria-label="Разгон">⏬<small>разгон</small></button><button id="kB" aria-label="Тормоз">✋<small>тормоз</small></button></div></div>
-<div id="camb"><button id="cSki" aria-label="Кататься самому">⛷</button><button id="cIn" aria-label="Приблизить">＋</button><button id="cOut" aria-label="Отдалить">－</button><button id="cHome" aria-label="К базе">⌂</button><button id="cAll" aria-label="Вся гора">⛰</button></div>
+<div id="camb"><button id="cFs" aria-label="Во весь экран">⛶</button><button id="cSki" aria-label="Кататься самому">⛷</button><button id="cIn" aria-label="Приблизить">＋</button><button id="cOut" aria-label="Отдалить">－</button><button id="cHome" aria-label="К базе">⌂</button><button id="cAll" aria-label="Вся гора">⛰</button></div>
 <div id="toolbar">
   <button data-t="view" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Обзор</button>
   <button data-t="build"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M10 21v-6h4v6"/></svg>Строить</button>
@@ -1602,6 +1608,16 @@ function setTool(t){
 }
 document.querySelectorAll('#toolbar button').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
 $('cHome').onclick=()=>{cam.target.set(base.x,base.y,base.z-300);cam.dist=1500;cam.pitch=.5};
+// visible area + full screen (hides Safari's tab and address bars on iPad)
+{const vv=window.visualViewport,root=document.documentElement;
+ const fit=()=>{const h=Math.min(vv?vv.height:innerHeight,innerHeight),t=vv?Math.max(0,vv.offsetTop):0;root.style.setProperty('--vvb',(t+h)+'px');root.style.setProperty('--vvh',h+'px');if(scrollX||scrollY)scrollTo(0,0)};
+ fit();if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,350));setInterval(fit,1500);
+ const fe=document.documentElement,req=fe.requestFullscreen||fe.webkitRequestFullscreen,ext=document.exitFullscreen||document.webkitExitFullscreen,
+   standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),b=$('cFs');
+ if(req&&!standalone&&(document.fullscreenEnabled||document.webkitFullscreenEnabled))b.style.display='block';
+ const upd=()=>{b.textContent=isFs()?'🗗':'⛶';b.setAttribute('aria-label',isFs()?'Выйти из полного экрана':'Во весь экран');setTimeout(fit,300)};
+ document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);
+ b.onclick=()=>{try{if(isFs())ext.call(document);else{const r=req.call(fe);if(r&&r.catch)r.catch(()=>toast('Браузер не разрешил полный экран'))}}catch(e){toast('Браузер не разрешил полный экран')}};}
 $('cAll').onclick=()=>{cam.target.set(0,maxH*.3,0);cam.dist=4300;cam.pitch=.48};
 // tablet: no page zoom, no text selection / loupe, no long-press menu
 {const free=t=>t&&t.closest&&t.closest('input,textarea');
