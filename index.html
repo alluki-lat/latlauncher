@@ -116,7 +116,7 @@ async function register(login,pass,nick){const a=await auth('signUp',login,pass)
  await fsReq('/users/'+a.uid,{method:'PATCH',body:JSON.stringify(fsBody({login,nick,verified:false,admin:false,created:Date.now(),stats:{games:0,wins:0,losses:0}}))})}
 async function login(l,p){const a=await auth('signInWithPassword',l,p);ACT={uid:a.uid,login:l,it:a.it,rt:a.rt,exp:a.exp};save();
  try{await loadProfile()}catch(e){if(e.code==='NOT_FOUND'){ACT.nick=l;ACT.verified=false;ACT.admin=false;ACT.rejected=1;save()}else throw e}}
-const logout=()=>{ACT=null;save();try{localStorage.removeItem('lat.gate')}catch(e){}paintMe();route()};
+const logout=()=>{ACT=null;save();try{localStorage.removeItem('lat.gate')}catch(e){}paintMe();route();if(GAMES.length)renderGames()};
 const banLeft=u=>{const t=+(u&&u.banUntil)||0;return t>Date.now()?t:0};
 const lbanLeft=u=>{const t=+(u&&u.lbanUntil)||0;return t>Date.now()?t:0};
 
@@ -182,8 +182,9 @@ const seen=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){
 let GAMES=[],PLAT=0,STU=null;
 const fsGameOpen=g=>g.src==='fs';
 const stl=()=>!!(ACT&&ACT.stealth&&!ACT.admin);const sgl=()=>(ACT&&ACT.sgame||'').split(',');
+const canSee=g=>!g.only||!!(ACT&&g.only.map(x=>String(x).toLowerCase()).includes(String(ACT.login||'').toLowerCase()));
 function renderGames(){const list=$('list'),s=seen();
- list.innerHTML=GAMES.filter(g=>!stl()||sgl().includes(g.id)).map(g=>{const last=s[g.id],isNew=last&&last<g.version,first=!last;
+ list.innerHTML=GAMES.filter(g=>canSee(g)&&(!stl()||sgl().includes(g.id))).map(g=>{const last=s[g.id],isNew=last&&last<g.version,first=!last;
   const b=first?'<span class="badge">Новая для вас</span>':isNew?'<span class="badge new">Обновлено: v'+last+' → v'+g.version+'</span>':'<span class="badge">v'+g.version+' · актуальная</span>';
   return'<div class="card" style="--c:'+esc(g.color||'#8b6dff')+'">'+(g.icon?'<div class="ban" style="background-image:url('+esc(g.icon)+')"></div>':'')+'<h2>'+esc(g.title)+'</h2><div class="tag">'+esc(g.tagline||'')+'</div>'+b+(isNew&&g.notes&&g.notes.length?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'<div class="meta">Автор: '+esc(g.author||'?')+' · обновлено '+esc(g.updated||'')+'</div><div class="row"><button data-id="'+esc(g.id)+'">Играть</button></div></div>'}).join('')||'<p class="meta">Игр пока нет.</p>'}
 async function loadFs(){if(!ACT||LOCK)return;try{const r=await fsReq('/games?pageSize=100');const F=(r.documents||[]).map(fsDoc);for(const f of F){f.src='fs';const i=GAMES.findIndex(g=>g.id===f._id);f.id=f._id;if(i<0)GAMES.push(f);else if(f.version>GAMES[i].version)GAMES[i]=Object.assign({},GAMES[i],f)}renderGames()}catch(e){}}
@@ -192,7 +193,7 @@ async function load(){const msg=$('msg');
   msg.textContent='Игры всегда открываются в последней версии. Платформа v'+PLAT+'.';
   GAMES=d.games.map(g=>Object.assign({src:'static'},g));renderGames();loadFs();
   $('list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b||LOCK)return;if(ACT&&!ACT.admin&&lbanLeft(ACT)){paintBan();scrollTo(0,0);return}
-   const g=GAMES.find(x=>x.id===b.dataset.id);if(!g||(stl()&&!sgl().includes(g.id)))return;const o=seen();o[g.id]=+g.version;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(x){}
+   const g=GAMES.find(x=>x.id===b.dataset.id);if(!g||!canSee(g)||(stl()&&!sgl().includes(g.id)))return;const o=seen();o[g.id]=+g.version;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(x){}
    try{localStorage.setItem('lat.home',location.href.split('?')[0].split('#')[0])}catch(x){}
    const desk=false;
    const W=desk?window.open('about:blank','lat-'+g.id,'popup=yes,width='+Math.min(1400,screen.availWidth)+',height='+Math.min(860,screen.availHeight)):null;
