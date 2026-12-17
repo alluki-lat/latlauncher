@@ -487,7 +487,7 @@ function genWorld(seed,biomeIdx,relief){
     edge.forEach(([j,i],n)=>{const x=-HALF+j*STEP,z=-HALF+i*STEP,y=H[i*N+j];sp.push(x,y,z,x,bot,z);rc.setRGB(.42,.38,.34);sc.push(rc.r,rc.g,rc.b);rc.setRGB(.25,.22,.2);sc.push(rc.r,rc.g,rc.b);if(n){const a=(n-1)*2;si.push(a,a+1,a+2,a+1,a+3,a+2)}});
     const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));sg.setAttribute('color',new THREE.Float32BufferAttribute(sc,3));sg.setIndex(si);sg.computeVertexNormals();
     const skirt=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}));skirt.userData.range=1;skirt.userData.near=1;outer.add(skirt);
-    const tbl=new THREE.Mesh(new THREE.PlaneGeometry(40000,40000),new THREE.MeshStandardMaterial({color:0xdde6ef,roughness:1}));tbl.rotation.x=-Math.PI/2;tbl.position.y=bot-1;tbl.userData.range=1;tbl.userData.near=1;outer.add(tbl);
+
     // a clear boundary of the resort area
     const bp=[];for(let s=0;s<4;s++)for(let t=0;t<200;t++){const f=-1+t/100,L=HALF-12,x=[f*L,L,-f*L,-L][s],z=[-L,f*L,L,-f*L][s];bp.push(new V3(x,hAt(x,z),z))}
     const bm=ribbon(bp,5,1.5,new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:.75,fog:false,side:THREE.DoubleSide}),null,true);bm.userData.range=1;bm.geometry.computeBoundingSphere();outer.add(bm)}
