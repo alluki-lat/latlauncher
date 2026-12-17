@@ -347,8 +347,12 @@ function redrawMask(){
   const stroke=(pts,w,col)=>{if(!pts||pts.length<2)return;mctx.strokeStyle=col;mctx.lineWidth=Math.max(1,w*k);mctx.beginPath();pts.forEach((p,i)=>{const x=px(p.x),y=px(p.z);i?mctx.lineTo(x,y):mctx.moveTo(x,y)});mctx.stroke()};
   zones.forEach(z=>{mctx.fillStyle='rgb(0,0,255)';mctx.beginPath();z.poly.forEach((p,i)=>{const x=px(p[0]),y=px(p[1]);i?mctx.lineTo(x,y):mctx.moveTo(x,y)});mctx.closePath();mctx.fill()});
   trails.forEach(t=>{stroke(t.s,t.w+5,'rgb(90,0,0)');stroke(t.s,t.w,'rgb(200,0,0)')});
-  const rds=roads.map(r=>r.s);
+  const rds=roads.flatMap(r=>r.runs||[r.s]);
   rds.forEach(s=>{stroke(s,ROAD_W+4,'rgb(0,80,0)');stroke(s,ROAD_W,'rgb(0,200,0)')});
+  mctx.globalCompositeOperation='source-over';mctx.fillStyle='rgb(200,0,0)';
+  crossings.forEach(c=>{const sn=Math.max(.35,Math.abs(c.dR.x*c.dT.z-c.dR.z*c.dT.x)),a=c.tw/(2*sn),b=(ROAD_W+8)/(2*sn);mctx.beginPath();
+    [[1,1],[1,-1],[-1,-1],[-1,1]].forEach(([u,v],i)=>{const x=px(c.x+c.dR.x*a*u+c.dT.x*b*v),y=px(c.z+c.dR.z*a*u+c.dT.z*b*v);i?mctx.lineTo(x,y):mctx.moveTo(x,y)});mctx.closePath();mctx.fill()});
+  mctx.globalCompositeOperation='lighter';
   maskTex.needsUpdate=true;maskDirty=false;
 }
 
@@ -418,7 +422,7 @@ function genWorld(seed,biomeIdx,relief,opts){
   allLabels.forEach(l=>l.remove());follow=null;control=false;
   if(G){scene.remove(G);disposeAll(G)}
   $('labels').innerHTML='';
-  trails=[];lifts=[];zones=[];towns=[];roads=[];skiers=[];trees=[];incomeLog=[];unhappy=0;selected=null;editing=null;
+  trails=[];lifts=[];zones=[];towns=[];roads=[];crossings=[];crossG=null;crossMap=null;skiers=[];trees=[];incomeLog=[];unhappy=0;selected=null;editing=null;
   G=new THREE.Group();scene.add(G);
   const r=mulberry32(seed);
   if(biomeIdx==null||biomeIdx<0)biomeIdx=Math.floor(r()*BIOMES.length);else r();
@@ -559,11 +563,13 @@ function applyWeights(fn,x0,x1,z0,z1){
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=i*N+j,r=fn(-HALF+j*STEP,-HALF+i*STEP,H[k]);if(r!=null){H[k]=r;pos.setY(k,r)}}
   pos.needsUpdate=true;
 }
-function gradeTrail(s,w){
+function gradeTrail(s,w,cap){
   const ys=s.map(p=>p.y),sm=ys.map((_,i)=>{let a=0,n=0;for(let k=-6;k<=6;k++){const q=ys[i+k];if(q!==undefined){a+=q;n++}}return a/n});
   const R=w/2+16;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;s.forEach(p=>{x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)});
-  applyWeights((x,z,h)=>{let bd=R,by=0;for(let i=0;i<s.length;i++){const p=s[i];if(Math.abs(p.x-x)>bd||Math.abs(p.z-z)>bd)continue;const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;by=sm[i]}}
-    if(bd>=R)return null;const t=smooth(R,w/2+2,bd)*.92;return h*(1-t)+by*t},x0-R,x1+R,z0-R,z1+R);
+  const n=s.length;
+  applyWeights((x,z,h)=>{let bd=R,by=0,bi=-1;for(let i=0;i<n;i++){const p=s[i];if(Math.abs(p.x-x)>bd||Math.abs(p.z-z)>bd)continue;const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;by=sm[i];bi=i}}
+    if(bd>=R)return null;
+    if(cap&&n>1){if(cap.a&&bi===0&&(x-s[0].x)*(s[1].x-s[0].x)+(z-s[0].z)*(s[1].z-s[0].z)<0)return null;if(cap.b&&bi===n-1&&(x-s[n-1].x)*(s[n-1].x-s[n-2].x)+(z-s[n-1].z)*(s[n-1].z-s[n-2].z)>0)return null}const t=smooth(R,w/2+2,bd)*.92;return h*(1-t)+by*t},x0-R,x1+R,z0-R,z1+R);
 }
 function flattenPad(x,z,yaw,w,l,y,F=14){
   const c=Math.cos(yaw),s=Math.sin(yaw),R=Math.hypot(w,l)/2+F;
@@ -572,7 +578,7 @@ function flattenPad(x,z,yaw,w,l,y,F=14){
 function terrainChanged(){
   terrain.geometry.computeVertexNormals();terrain.geometry.computeBoundingSphere();terrain.geometry.computeBoundingBox();
   let ch=false;trees.forEach((tr,i)=>{const ny=hAt(tr.x,tr.z);if(Math.abs(ny-tr.y)>.02){tr.y=ny;setTree(i);ch=true}});if(ch)treeMesh.instanceMatrix.needsUpdate=true;
-  trails.forEach(buildTrailVisuals);zones.forEach(buildZoneVisuals);roads.forEach(buildRoadVisuals);lifts.forEach(fitLift);
+  trails.forEach(buildTrailVisuals);zones.forEach(buildZoneVisuals);roads.forEach(buildRoadVisuals);lifts.forEach(fitLift);rebuildCrossings();
   rebuildJunctions();rebuildNetwork();maskDirty=true;
 }
 
@@ -827,7 +833,7 @@ function fitLift(L){
       if(e>.15){f.ex.visible=true;f.ex.scale.y=e+1;f.ex.position.y=.4-(e+1)/2;f.ft.position.y=.2-e}else{f.ex.visible=false;f.ft.position.y=.2}}});
 }
 function nextLetter(){const used=new Set(lifts.map(l=>l.letter));for(const c of LIFT_LETTERS)if(!used.has(c))return c;return '#'+lifts.length}
-function objCost(o){return o.kind==='road'?(o.nobus?0:roadCost(o.len)):o.kind==='village'?(o===baseVil?0:VIL_COST):o.kind==='trail'?trailCost(o):o.kind==='lift'?liftCost(o.type,o.pts):o.kind==='town'?o.bld.reduce((a,b)=>a+BT[b.type].cost,0):o.kind==='bld'?BT[o.b.type].cost:zoneCost(o.poly)}
+function objCost(o){return o.kind==='road'?(o.nobus?0:roadCost(o.len,o.tunLen||0)):o.kind==='village'?(o===baseVil?0:VIL_COST):o.kind==='trail'?trailCost(o):o.kind==='lift'?liftCost(o.type,o.pts):o.kind==='town'?o.bld.reduce((a,b)=>a+BT[b.type].cost,0):o.kind==='bld'?BT[o.b.type].cost:zoneCost(o.poly)}
 const zoneCost=p=>Math.round(1500+polyArea(p)*.6);
 
 function removeObj(o,quiet){
@@ -839,6 +845,7 @@ function removeObj(o,quiet){
   if(o.kind==='zone')applyTints();
   if(o.kind==='lift'||o.kind==='town')roads.forEach(buildRoadVisuals);
   maskDirty=true;if(quiet)return;
+  if(o.kind==='trail'||o.kind==='road')rebuildCrossings();
   rebuildJunctions();rebuildNetwork();
   skiers.forEach(s=>{if(s.ref===o||(s.pend&&(s.pend.t===o||s.pend.l===o||s.pend.rd===o))){s.pend=null;s.pos.y=hAt(s.pos.x,s.pos.z);s.state='idle';decide(s)}});
   if(selected===o)selected=null;
@@ -996,11 +1003,29 @@ let roads=[];
 const roadMat=keep(new THREE.MeshStandardMaterial({color:0x4a4d53,roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));
 const shoulderMat=keep(new THREE.MeshStandardMaterial({color:0xb4bcc6,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
 const busMat=keep(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.1}));
-const roadCost=len=>Math.round(5000+len*30),roadPrice=L=>editing&&editing.nobus?Math.max(0,Math.round((L-(editing.len||0))*30)):roadCost(L);
+const TUN_M=260,roadCost=(len,tl=0)=>Math.round(5000+len*30+tl*TUN_M),roadPrice=(L,tl=0)=>editing&&editing.nobus?Math.max(0,Math.round((L-(editing.len||0))*30+(tl-(editing.tunLen||0))*TUN_M)):roadCost(L,tl);
 let busGeom=null;
 function busGeo(){const Y=0xf2b600,D=0x23303d,W=0xf4f6f8,K=0x1b1b1b;
   return merge([[at(new THREE.BoxGeometry(2.5,2.6,12),0,1.85,0),Y],[at(new THREE.BoxGeometry(2.54,1,10.4),0,2.3,-.4),D],[at(new THREE.BoxGeometry(2.3,1.1,.08),0,2.3,6.01),D],[at(new THREE.BoxGeometry(2.4,.25,11.6),0,3.25,0),W],
     ...[[-1,-4],[1,-4],[-1,4],[1,4]].map(([sx,z])=>[at(new THREE.CylinderGeometry(.5,.5,.4,12).rotateZ(Math.PI/2),sx*1.12,.5,z),K])])}
+// road samples + tunnels. ctrl point p[2]===1 → the stretch from this point to the next one is a tunnel
+function roadProfile(ctrl,fix){
+  const s=trailSamples(ctrl),n=s.length,cum=[0];for(let i=1;i<n;i++)cum.push(cum[i-1]+dxz(s[i],s[i-1]));
+  const ki=[];let k=0;for(const p of ctrl){let best=k,bd=1e9;for(let j=k;j<n;j++){const d=Math.hypot(s[j].x-p[0],s[j].z-p[1]);if(d<bd){bd=d;best=j}else if(d>bd+80)break}ki.push(best);k=best}
+  const tun=new Uint8Array(n),R=[];
+  for(let i=0;i<ctrl.length-1;i++)if(ctrl[i][2]===1){const a=ki[i],b=ki[i+1];if(b>a){if(R.length&&R[R.length-1][1]>=a)R[R.length-1][1]=b;else R.push([a,b])}}
+  // the marked stretch gets an even grade; only where the mountain is at least 8 m above the road is it a real tunnel, the rest is an open cut
+  const RT=[];
+  R.forEach(([a,b])=>{for(let j=a+1;j<b;j++)s[j].y=s[a].y+(s[b].y-s[a].y)*(cum[j]-cum[a])/((cum[b]-cum[a])||1);
+    if(fix)return;let j0=-1;for(let j=a+1;j<=b;j++){const cov=j<b&&hAt(s[j].x,s[j].z)-s[j].y>8;if(cov&&j0<0)j0=j;if(!cov&&j0>=0){const j1=j-1;if(j1-j0>=3)RT.push([j0,j1]);j0=-1}}});
+  if(fix)fix.forEach(r=>{if(r[1]<n)RT.push(r.slice())});
+  RT.forEach(([a,b])=>{for(let q=a+1;q<b;q++)tun[q]=1});
+  R.length=0;R.push(...RT);
+  const runs=[];let cur=[],st=0;const close=e=>{if(cur.length>1){cur.p0=st>0&&tun[st-1]===1;cur.p1=e<n-1&&tun[e+1]===1;runs.push(cur)}cur=[]};
+  for(let j=0;j<n;j++){if(tun[j]){close(j-1)}else{if(!cur.length)st=j;cur.push(s[j])}}close(n-1);
+  let tl=0;R.forEach(([a,b])=>tl+=cum[b]-cum[a]);
+  return{s,cum,tun,R,tR:R.map(([a,b])=>[cum[a],cum[b]]),runs,tl,len:cum[n-1]};
+}
 function roadStopsFor(rd){
   if(rd.nobus)return[];
   const s=rd.s,cum=rd.cum,cand=[0,s.length-1];
@@ -1008,12 +1033,69 @@ function roadStopsFor(rd){
   lifts.forEach(l=>l.stations.forEach(st=>{const i=near(st.g,90);if(i>=0)cand.push(i)}));
   [base,...villages.map(v=>v.p),...towns.map(t=>t.center)].forEach(p=>{const i=near(p,140);if(i>=0)cand.push(i)});
   cand.sort((a,b)=>a-b);const out=[];
-  cand.forEach(i=>{if(!out.length||cum[i]-cum[out[out.length-1]]>60)out.push(i);else if(i===s.length-1)out[out.length-1]=i});
+  cand.filter(i=>!(rd.tun&&rd.tun[i])).forEach(i=>{if(!out.length||cum[i]-cum[out[out.length-1]]>60)out.push(i);else if(i===s.length-1)out[out.length-1]=i});
   return out.map(i=>({i,t:cum[i],g:s[i].clone(),q:[],D:Infinity}));
+}
+// ---------- level crossings: where a run crosses a road the road is snowed over, signs warn drivers and buses wait for skiers ----------
+let crossings=[],crossG=null,crossMap=null;
+function rebuildCrossings(){
+  if(!G)return;
+  if(crossG){G.remove(crossG);disposeAll(crossG)}crossG=new THREE.Group();crossG.userData.game=true;crossG.visible=!mapMode;G.add(crossG);
+  if(crossMap){mapGroup.remove(crossMap);disposeAll(crossMap)}crossMap=new THREE.Group();mapGroup.add(crossMap);
+  crossings=[];roads.forEach(r=>r.cross=[]);
+  for(const rd of roads){const S=rd.s;if(!S||S.length<2)continue;
+    for(const t of trails){const T=t.s;if(!T||T.length<2)continue;
+      const ch=[];for(let j=0;j<T.length-1;j+=12){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=j;k<=Math.min(T.length-1,j+12);k++){x0=Math.min(x0,T[k].x);x1=Math.max(x1,T[k].x);z0=Math.min(z0,T[k].z);z1=Math.max(z1,T[k].z)}ch.push([j,x0,x1,z0,z1])}
+      const hits=[];
+      for(let i=0;i<S.length-1;i++){if(rd.tun&&(rd.tun[i]||rd.tun[i+1]))continue;const a=S[i],b=S[i+1],ax0=Math.min(a.x,b.x),ax1=Math.max(a.x,b.x),az0=Math.min(a.z,b.z),az1=Math.max(a.z,b.z);
+        for(const [j0,x0,x1,z0,z1] of ch){if(ax1<x0||ax0>x1||az1<z0||az0>z1)continue;
+          for(let j=j0;j<Math.min(T.length-1,j0+12);j++){const c=T[j],d=T[j+1],rx=b.x-a.x,rz=b.z-a.z,sx=d.x-c.x,sz=d.z-c.z,den=rx*sz-rz*sx;if(Math.abs(den)<1e-6)continue;
+            const u=((c.x-a.x)*sz-(c.z-a.z)*sx)/den,v=((c.x-a.x)*rz-(c.z-a.z)*rx)/den;if(u<0||u>1||v<0||v>1)continue;
+            const x=a.x+rx*u,z=a.z+rz*u;if(hits.some(h=>Math.hypot(h.x-x,h.z-z)<30))continue;
+            const rl=Math.hypot(rx,rz)||1,sl=Math.hypot(sx,sz)||1;hits.push({x,z,y:hAt(x,z),dR:{x:rx/rl,z:rz/rl},dT:{x:sx/sl,z:sz/sl},tw:t.w,t:rd.cum[i]+u*rl,rd,trail:t})}}}
+      hits.forEach(h=>{const sn=Math.max(.35,Math.abs(h.dR.x*h.dT.z-h.dR.z*h.dT.x));h.ext=h.tw/(2*sn);crossings.push(h);rd.cross.push(h)});
+    }
+  }
+  const post=keep(portalMats.p||(portalMats.p=new THREE.MeshStandardMaterial({color:0x9aa0a8,metalness:.5,roughness:.4}))),red=keep(portalMats.r||(portalMats.r=new THREE.MeshStandardMaterial({color:0xd8262b,roughness:.5}))),
+    wht=keep(portalMats.w||(portalMats.w=new THREE.MeshStandardMaterial({color:0xf4f4f0,roughness:.5}))),blk=keep(portalMats.k||(portalMats.k=new THREE.MeshStandardMaterial({color:0x1a1a1a,roughness:.6}))),
+    ylw=keep(portalMats.y2||(portalMats.y2=new THREE.MeshStandardMaterial({color:0xf2c230,roughness:.6})));
+  const tri=new THREE.CylinderGeometry(.62,.62,.06,3);tri.rotateX(Math.PI/2);tri.rotateZ(Math.PI);const tri2=new THREE.CylinderGeometry(.42,.42,.07,3);tri2.rotateX(Math.PI/2);tri2.rotateZ(Math.PI);
+  crossings.forEach(c=>{const nx=-c.dR.z,nz=c.dR.x,g=new THREE.Group();
+    for(const sd of[1,-1]){// a warning sign for each driving direction, on the right side of the road
+      const along=-sd*(c.ext+7),x=c.x+c.dR.x*along+nx*sd*(ROAD_W/2+1.8),z=c.z+c.dR.z*along+nz*sd*(ROAD_W/2+1.8),y=hAt(x,z),sg=new THREE.Group();
+      const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.3,6),post);p.position.y=1.15;sg.add(p);
+      const a=new THREE.Mesh(tri,red);a.position.y=2.4;sg.add(a);const b=new THREE.Mesh(tri2,wht);b.position.set(0,2.36,sd>0?-.02:-.02);sg.add(b);
+      const sk=new THREE.Mesh(new THREE.BoxGeometry(.08,.26,.03),blk);sk.position.set(0,2.33,-.06);sk.rotation.z=.5;sg.add(sk);
+      sg.position.set(x,y,z);sg.rotation.y=Math.atan2(c.dR.x,c.dR.z)+(sd>0?0:Math.PI);sg.traverse(m=>{if(m.isMesh)m.castShadow=true});g.add(sg)}
+    for(const u of[1,-1])for(const v of[1,-1]){// striped bollards at the four corners
+      const x=c.x+c.dR.x*(c.ext+1.5)*u+nx*(ROAD_W/2+.9)*v,z=c.z+c.dR.z*(c.ext+1.5)*u+nz*(ROAD_W/2+.9)*v,y=hAt(x,z);
+      for(let k=0;k<4;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.18,.3,.18),k%2?blk:ylw);m.position.set(x,y+.15+k*.3,z);m.castShadow=true;g.add(m)}}
+    crossG.add(g);
+    const sp=sprite('#fff','#e8590c',.018,'!');sp.position.set(c.x,c.y+12,c.z);crossMap.add(sp)});
+  maskDirty=true;
+}
+function crossBusy(rd,b){
+  if(!rd.cross||!rd.cross.length)return false;
+  for(const c of rd.cross){const d=(c.t-b.t)*b.dir;if(d<=0||d>c.ext+22)continue;const r=c.ext+5;
+    for(const s of skiers){if(s.state!=='ski'&&s.state!=='player')continue;const dx=s.pos.x-c.x,dz=s.pos.z-c.z;if(dx*dx+dz*dz<r*r)return true}}
+  return false;
+}
+const portalMats={};
+function tunnelPortal(p,yaw){
+  const m=portalMats.c||(portalMats.c=keep(new THREE.MeshStandardMaterial({color:0xa9a49b,roughness:.85}))),d=portalMats.d||(portalMats.d=keep(new THREE.MeshBasicMaterial({color:0x07080a}))),
+    y=portalMats.y||(portalMats.y=keep(new THREE.MeshStandardMaterial({color:0xf2c230,roughness:.6})));
+  const g=new THREE.Group(),W=ROAD_W+3,Hh=6.2,bx=(w,h,dd,mt,x,yy,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),mt);b.position.set(x,yy,z);b.castShadow=true;b.receiveShadow=true;g.add(b)};
+  bx(W-.4,Hh-.4,18,d,0,(Hh-.4)/2-.6,6.5);                       // dark tube going into the mountain
+  bx(1.5,Hh+2.5,2.4,m,-(W/2+.75),(Hh+2.5)/2-2.5,-1.8);bx(1.5,Hh+2.5,2.4,m,W/2+.75,(Hh+2.5)/2-2.5,-1.8);   // pillars
+  bx(W+3,1.4,2.4,m,0,Hh+.5,-1.8);                                 // lintel
+  bx(W+9,3.2,1.6,m,0,Hh+2.6,-0.8);                                // head wall holding the slope above
+  for(const sx of[-1,1])bx(3.4,Hh+3,1.6,m,sx*(W/2+3.2),(Hh+3)/2-2.5,-0.8);   // shoulders of the head wall
+  bx(W+3.05,.3,2.45,y,0,Hh-.25,-1.8);                             // yellow clearance stripe
+  g.position.set(p.x,p.y-.1,p.z);g.rotation.y=yaw;return g;
 }
 function buildRoadVisuals(rd){
   for(const g of[rd.game,rd.map]){disposeAll(g);g.clear()}
-  rd.s=trailSamples(rd.ctrl);rd.cum=[0];for(let i=1;i<rd.s.length;i++)rd.cum.push(rd.cum[i-1]+dxz(rd.s[i],rd.s[i-1]));rd.len=rd.cum[rd.cum.length-1];
+  const pr=roadProfile(rd.ctrl,rd.fixR);rd.s=pr.s;rd.cum=pr.cum;rd.len=pr.len;rd.tun=pr.tun;rd.tR=pr.tR;rd.runs=pr.runs;rd.tunLen=pr.tl;
   let mg=0;for(let i=6;i<rd.s.length;i++)mg=Math.max(mg,Math.abs(rd.s[i].y-rd.s[i-6].y)/((rd.cum[i]-rd.cum[i-6])||1));rd.maxG=mg;
   const old=rd.stops||[];rd.stops=roadStopsFor(rd);
   const glass=new THREE.MeshStandardMaterial({color:0x9cc8ec,roughness:.2,transparent:true,opacity:.6}),blue=new THREE.MeshStandardMaterial({color:0x1d6fe0,roughness:.5});
@@ -1023,7 +1105,9 @@ function buildRoadVisuals(rd){
     bx(4,.15,1.8,blue,0,2.5,0);bx(4,2.3,.08,glass,0,1.25,-.85);bx(.08,2.3,1.6,glass,-1.95,1.25,0);bx(.12,3.2,.12,blue,2.4,1.6,.8);bx(.9,.9,.08,blue,2.4,3.2,.8);
     sg.position.copy(st.wait);sg.rotation.y=Math.atan2(tx,tz);rd.game.add(sg);
     const sp=sprite('#fff','#1d6fe0',.022,'B');sp.position.set(st.g.x,st.g.y+10,st.g.z);rd.map.add(sp)});
-  rd.map.add(ribbon(rd.s,0,5.5,mapMat(0x8b929c,.5,rd.nobus?2.2:3.5)));
+  rd.runs.forEach(r=>rd.map.add(ribbon(r,0,5.5,mapMat(0x8b929c,.5,rd.nobus?2.2:3.5))));
+  pr.R.forEach(([a,b])=>{rd.map.add(ribbon(rd.s.slice(a,b+1),0,5.4,mapMat(0xc3c8cf,.4,1.6)));
+    for(const [i,j] of[[a,Math.min(b,a+3)],[b,Math.max(a,b-3)]]){const p=rd.s[i],q=rd.s[j];rd.game.add(tunnelPortal(p,Math.atan2(q.x-p.x,q.z-p.z)))}});
   old.forEach(st=>st.q.forEach(s=>{s.state='idle';s.ref=null;s.pend=null}));
   const tl=rd.stops.map(s=>s.t),nearT=t=>tl.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a,tl[0]);
   const n=rd.nobus?0:Math.max(1,Math.min(4,Math.round(rd.len/900)));
@@ -1033,10 +1117,10 @@ function buildRoadVisuals(rd){
   rd.label.textContent=rd.name;
 }
 function addRoad(ctrl,name,id,opts,silent){
-  ctrl=ctrl.map(p=>[p[0],p[1]]);opts=opts||{};
+  ctrl=ctrl.map(p=>p[2]===1?[p[0],p[1],1]:[p[0],p[1]]);opts=opts||{};
   const rd={kind:'road',id:id??nextId(),ctrl,name:name||('Дорога '+(roads.filter(r=>!r.nobus).length+1)),game:new THREE.Group(),map:new THREE.Group(),busG:new THREE.Group(),buses:[],stops:[],vil:opts.vil||null,nobus:!!opts.nobus};
   rd.busG.userData.game=true;rd.label=mkLabel(rd.name,'zone');
-  const s0=trailSamples(ctrl);gradeTrail(s0,ROAD_W+10);clearTrees(nearPts(s0,ROAD_W/2+5));
+  const pr0=roadProfile(ctrl);rd.fixR=pr0.R.map(r=>r.slice());pr0.runs.forEach(r=>{if(r.length>2)gradeTrail(r,ROAD_W+10,{a:r.p0,b:r.p1})});clearTrees(nearPts(pr0.runs.flat(),ROAD_W/2+5));
   G.add(rd.game,rd.busG);mapGroup.add(rd.map);roads.push(rd);
   if(!silent){terrainChanged();applyMode()}return rd;
 }
@@ -1044,12 +1128,13 @@ function updateBuses(dt){
   for(const rd of roads){if(!rd.stops.length)continue;
     for(const b of rd.buses){
       if(b.dwell>0){b.dwell-=dt;if(b.at)boardAt(rd,b,b.at);if(b.dwell<=0)b.at=null}
+      else if(crossBusy(rd,b)){}
       else{const nt=b.t+b.dir*BUS_V*dt;let hit=null;
         for(const st of rd.stops){if(b.dir>0?(st.t>b.t+.01&&st.t<=nt):(st.t<b.t-.01&&st.t>=nt)){if(!hit||(b.dir>0?st.t<hit.t:st.t>hit.t))hit=st}}
         if(hit){b.t=hit.t;arrive(rd,b,hit)}else{b.t=Math.max(0,Math.min(rd.len,nt));if(b.t<=0)b.dir=1;else if(b.t>=rd.len)b.dir=-1}}
       polyAt(rd.s,rd.cum,b.t,tmpP);let yaw=segYaw(rd.s);if(b.dir<0)yaw+=Math.PI;
       const x=tmpP.x+Math.cos(yaw)*-1.9,z=tmpP.z-Math.sin(yaw)*-1.9;
-      b.m.position.set(x,hAt(x,z)+.05,z);b.m.rotation.y=yaw;
+      const inT=rd.tR&&rd.tR.some(r=>b.t>r[0]+1&&b.t<r[1]-1);b.m.position.set(x,(inT?tmpP.y:hAt(x,z))+.05,z);b.m.rotation.y=yaw;
       for(const s of b.riders)s.pos.copy(b.m.position);
     }
   }
@@ -1322,7 +1407,7 @@ function markerHit(x,y){
   draft.forEach((p,i)=>{proj.set(p[0],(hAt(p[0],p[1])+2)*flatS,p[1]).project(camera);if(proj.z>1)return;const sx=(proj.x*.5+.5)*innerWidth,sy=(-proj.y*.5+.5)*innerHeight,d=Math.hypot(sx-x,sy-y);if(d<bd){bd=d;best=i}});
   return best;
 }
-function nearEndFirst(p){if((tool==='trail'||tool==='road')&&draft.length>=2&&Math.hypot(p.x-draft[0][0],p.z-draft[0][1])<Math.hypot(p.x-draft[draft.length-1][0],p.z-draft[draft.length-1][1]))draft.reverse()}
+function nearEndFirst(p){if((tool==='trail'||tool==='road')&&draft.length>=2&&Math.hypot(p.x-draft[0][0],p.z-draft[0][1])<Math.hypot(p.x-draft[draft.length-1][0],p.z-draft[draft.length-1][1])){draft.reverse();if(tool==='road'){const f=draft.map(q=>q[2]===1);draft.forEach((q,i)=>{if(i<draft.length-1&&f[i+1])q[2]=1;else q.length=Math.min(q.length,2)})}}}
 el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);panel.classList.add('dim');ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button});gesture=null;
   if(ptr.size===1){
     tapStart={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};drag=null;
@@ -1357,7 +1442,8 @@ function finishStroke(){
   const s=drag.start;if(draft.length-s<3){renderPanel();return}
   for(let pass=0;pass<3;pass++)for(let i=s+1;i<draft.length-1;i++){draft[i]=[(draft[i-1][0]+draft[i][0]*2+draft[i+1][0])/4,(draft[i-1][1]+draft[i][1]*2+draft[i+1][1])/4]}
   const sp=tool==='zone'?14:16,thin=draft.slice(0,s+1);for(let i=s+1;i<draft.length;i++){const l=thin[thin.length-1];if(Math.hypot(draft[i][0]-l[0],draft[i][1]-l[1])>=sp||i===draft.length-1)thin.push(draft[i])}
-  draft=thin;if(tool==='trail'||tool==='road'){const last=draft[draft.length-1];draft[draft.length-1]=tool==='road'?snapRoadPt({x:last[0],z:last[1]}):snapPt({x:last[0],z:last[1]},false)}
+  draft=thin;if(tool==='road'&&tunMode)for(let i=Math.max(0,s-1);i<draft.length-1;i++)draft[i][2]=1;
+  if(tool==='trail'||tool==='road'){const last=draft[draft.length-1];draft[draft.length-1]=tool==='road'?snapRoadPt({x:last[0],z:last[1]}):snapPt({x:last[0],z:last[1]},false)}
   prevDirty=true;renderPanel();
 }
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
@@ -1365,7 +1451,7 @@ function pick(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCam
 
 // ---------- building ----------
 let hist=[];const snapDraft=()=>{hist.push(draft.map(p=>{const q=p.slice();if(p.sn)q.sn=1;return q}));if(hist.length>80)hist.shift()};
-let draft=[],liftType='chair4',drawMode=true,trailW=1,stMode=false,selPt=-1;
+let draft=[],liftType='chair4',drawMode=true,trailW=1,stMode=false,selPt=-1,tunMode=false;
 const prev=new THREE.Group();scene.add(prev);
 let snapOn=true,panelMin=false,renaming=false,ghost=null,bldRotOff=0;
 function snapR(p){const d=camera.position.distanceTo(tmpP.set(p.x,p.y??hAt(p.x,p.z),p.z));const wpp=2*d*Math.tan(camera.fov*Math.PI/360)/innerHeight;return Math.min(35,Math.max(3,24*wpp))}
@@ -1396,13 +1482,13 @@ function drawPrev(){
   const showAll=tool!=='trail'||!drawMode||draft.length<40;
   draft.forEach((p,i)=>{const end=i===0||i===draft.length-1;if(!showAll&&i%4&&!end&&i!==selPt)return;
     if(i===selPt){const m=new THREE.Mesh(mkGeo,mkSel);m.scale.setScalar(sc*1.6);m.position.set(p[0],hAt(p[0],p[1])+2,p[1]);m.renderOrder=41;prev.add(m);return}
-    const mat=tool==='lift'&&(end||p[2]===1)?mkOrange:tool==='zone'?mkBlue:end?(p.sn?mkGreen:mkBlue):mkWhite;
+    const mat=tool==='road'&&p[2]===1?mkOrange:tool==='lift'&&(end||p[2]===1)?mkOrange:tool==='zone'?mkBlue:end?(p.sn?mkGreen:mkBlue):mkWhite;
     const m=new THREE.Mesh(mkGeo,mat);m.scale.setScalar(sc*(end||p[2]===1||tool==='zone'?1:.7)*(p.sn?1.3:1));m.position.set(p[0],hAt(p[0],p[1])+2,p[1]);m.renderOrder=40;prev.add(m)});
   if(draft.length<2)return;
   const lm=c=>new THREE.LineBasicMaterial({color:c,depthTest:false,fog:false});
   if(tool==='trail'){const s=trailSamples(orientCtrl(draft)),g=localGrades(s);const cols=g.map(v=>new THREE.Color(DIFF[gradeDiff(Math.max(0,v))].c));
     const m=ribbon(s,WIDTHS[trailW].w,1,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.8,side:THREE.DoubleSide,depthTest:false,fog:false}),cols);m.renderOrder=39;prev.add(m)}
-  else if(tool==='road'){const sm=trailSamples(draft);const m=ribbon(sm,ROAD_W,1,new THREE.MeshBasicMaterial({color:0x3a3d42,transparent:true,opacity:.85,side:THREE.DoubleSide,depthTest:false,fog:false}));m.renderOrder=39;prev.add(m)}
+  else if(tool==='road'){const pr=roadProfile(draft),sm=pr.s,cd=new THREE.Color(0x3a3d42),co=new THREE.Color(0xff8a00);const m=ribbon(sm.map((p,i)=>pr.tun[i]?p.clone().setY(hAt(p.x,p.z)):p),ROAD_W,1,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.85,side:THREE.DoubleSide,depthTest:false,fog:false}),sm.map((_,i)=>pr.tun[i]?co:cd));m.renderOrder=39;prev.add(m)}
   else if(tool==='zone'){const pts=[...draft,draft[0]].map(p=>new V3(p[0],hAt(p[0],p[1])+2,p[1]));const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lm(0x1d6fe0));l.renderOrder=39;prev.add(l)}
   else if(tool==='lift'){const P=liftSupports(orientLift(draft),liftType);
     const pts=P.map(p=>new V3(p.x,hAt(p.x,p.z)+p.h,p.z));
@@ -1418,10 +1504,10 @@ function onTap(x,y){
     if(selPt>=0){selPt=-1;prevDirty=true;renderPanel();return}
     snapDraft();
     // tap next to the line → the point goes into that spot, the ends stay where they are
-    if(tool==='trail'||tool==='zone'||tool==='road'||tool==='lift'){const si=segHit(x,y);if(si>=0){draft.splice(si+1,0,[p.x,p.z]);if(tool==='lift'&&stMode){draft[si+1][2]=1;stMode=false}selPt=-1;prevDirty=true;toast('Точка добавлена');renderPanel();return}}}
+    if(tool==='trail'||tool==='zone'||tool==='road'||tool==='lift'){const si=segHit(x,y);if(si>=0){draft.splice(si+1,0,tool==='road'&&draft[si][2]===1?[p.x,p.z,1]:[p.x,p.z]);if(tool==='lift'&&stMode){draft[si+1][2]=1;stMode=false}selPt=-1;prevDirty=true;toast('Точка добавлена');renderPanel();return}}}
   if(tool==='trail'){nearEndFirst(p);draft.push(snapPt(p,false));prevDirty=true;renderPanel()}
   else if(tool==='zone'){draft.push([p.x,p.z]);prevDirty=true;renderPanel()}
-  else if(tool==='road'){nearEndFirst(p);draft.push(snapRoadPt(p));prevDirty=true;renderPanel()}
+  else if(tool==='road'){nearEndFirst(p);if(tunMode&&draft.length)draft[draft.length-1][2]=1;draft.push(snapRoadPt(p));prevDirty=true;renderPanel()}
   else if(tool==='move'&&moving){if(Math.max(Math.abs(p.x),Math.abs(p.z))>1750){toast('Слишком близко к краю карты');return}
     const o=moving;moving=null;tool='view';syncToolbar();renderPanel();toast('Переношу…');
     setTimeout(()=>{if(o.kind==='village')moveVillage(o,p.x,p.z);else moveTown(o,p.x,p.z);applyMode();save();toast(`«${o.name}» перенесён`)},40)}
@@ -1471,7 +1557,7 @@ function renderPanel(){
   const snapBtn=`<button id="pSnap" class="${snapOn?'sel':''}">🧲 ${snapOn?'Прилипание вкл':'Прилипание выкл'}</button>`;
   const ptHint='Нажми рядом с линией — точка добавится в это место. Нажми на точку, чтобы выбрать её; потяни — чтобы сдвинуть.';
   if(selPt>=draft.length)selPt=-1;
-  const ptRow=selPt>=0?`<div class="row"><span style="align-self:center;flex:1">📍 Точка ${selPt+1} из ${draft.length}</span>${tool==='lift'&&selPt>0&&selPt<draft.length-1?`<button id="pPtSt">${draft[selPt][2]===1?'⚫ Сделать опорой':'🟠 Сделать станцией'}</button>`:''}<button id="pPtDel" class="red" ${draft.length>(tool==='zone'?3:2)?'':'disabled'}>🗑 Удалить</button><button id="pPtNo" class="sm">✕</button></div>`:'';
+  const ptRow=selPt>=0?`<div class="row"><span style="align-self:center;flex:1">📍 Точка ${selPt+1} из ${draft.length}</span>${tool==='lift'&&selPt>0&&selPt<draft.length-1?`<button id="pPtSt">${draft[selPt][2]===1?'⚫ Сделать опорой':'🟠 Сделать станцией'}</button>`:''}${tool==='road'&&selPt<draft.length-1?`<button id="pPtTun">${draft[selPt][2]===1?'⛰ Убрать туннель':'🕳 Туннель до след. точки'}</button>`:''}<button id="pPtDel" class="red" ${draft.length>(tool==='zone'?3:2)?'':'disabled'}>🗑 Удалить</button><button id="pPtNo" class="sm">✕</button></div>`:'';
   const actBtns=ok=>ptRow+`<div class="row"><button id="pUndo" ${draft.length||hist.length?'':'disabled'}>↶ Назад</button><button id="pCancel">Отмена</button><button class="pri" id="pOk" ${ok?'':'disabled'}>✓ ${editing?'Сохранить':'Построить'}</button></div>`;
   if(tool==='menu'){
     h=head('Что построить?')+`<div class="grid">${BUILD.map((b,i)=>`<button data-bi="${i}"><span class="ic">${b.ic}</span>${b.n}<small>${b.d}</small></button>`).join('')}</div>`;
@@ -1484,9 +1570,9 @@ function renderPanel(){
   }else if(tool==='road'){
     let info=drawMode?'Веди пальцем — дорога пройдёт по линии. Концы прилипают к станциям и деревням.':'Нажимай — дорога пройдёт через точки.';
     let ok=false;
-    if(draft.length>=2){const sm=trailSamples(draft);let L=0,mg=0;for(let i=1;i<sm.length;i++)L+=dxz(sm[i],sm[i-1]);for(let i=6;i<sm.length;i++)mg=Math.max(mg,Math.abs(sm[i].y-sm[i-6].y)/(dxz(sm[i],sm[i-6])||1));
-      const c=netCost(roadPrice(L));ok=canPay(c);info=`${editing&&editing.nobus?'🏘':'🚌'} ${km(L)} · уклон до ${Math.round(mg*100)}% · ${price(c)}`+(mg>.16?'<br>⚠️ Круто для автобуса — сделай серпантин':'')+((draft[0].sn||draft[draft.length-1].sn)?'<br>🟢 Конец у станции или деревни — там будет остановка':'');hint=info}
-    h=head(editing?`Правка «${esc(editing.name)}»`:'Новая дорога')+`<div>${info}</div><div class="row">${modeBtns}${snapBtn}</div><h4>${editing&&editing.nobus?'Это улица деревни — автобусов на ней нет.':'По дороге ездят шаттл-басы. Остановки — у станций подъёмников и в посёлках.'} ${ptHint}</h4>`+actBtns(ok);
+    if(draft.length>=2){const pr=roadProfile(draft),sm=pr.s,L=pr.len;let mg=0;for(let i=6;i<sm.length;i++)mg=Math.max(mg,Math.abs(sm[i].y-sm[i-6].y)/(dxz(sm[i],sm[i-6])||1));
+      const c=netCost(roadPrice(L,pr.tl));ok=canPay(c);info=`${editing&&editing.nobus?'🏘':'🚌'} ${km(L)}${pr.tl?` · 🕳 туннель ${km(pr.tl)}`:''} · уклон до ${Math.round(mg*100)}% · ${price(c)}`+(mg>.16?'<br>⚠️ Круто для автобуса — сделай серпантин':'')+((draft[0].sn||draft[draft.length-1].sn)?'<br>🟢 Конец у станции или деревни — там будет остановка':'');hint=info}
+    h=head(editing?`Правка «${esc(editing.name)}»`:'Новая дорога')+`<div>${info}</div><div class="row">${modeBtns}${snapBtn}</div><div class="row"><button id="pTun" class="${tunMode?'sel':''}">🕳 ${tunMode?'Туннель: вкл — рисуешь сквозь гору':'Туннель'}</button></div><h4>${editing&&editing.nobus?'Это улица деревни — автобусов на ней нет.':'По дороге ездят шаттл-басы. Остановки — у станций подъёмников и в посёлках.'} ${ptHint}</h4>`+actBtns(ok);
   }else if(tool==='vil'){
     const info=ghost?`🏘 Новая деревня: церковь, дорога и 8–10 шале, 150 жителей · ${price(VIL_COST)}`:'Нажми на карте, где основать деревню. Лучше на пологом месте у подножия.';hint=info;
     h=head('Деревня')+`<div>${info}</div><div class="row"><button id="pCancel">Отмена</button><button class="pri" id="pPlaceV" ${ghost&&canPay(VIL_COST)?'':'disabled'}>✓ Основать</button></div>`;
@@ -1544,10 +1630,12 @@ function renderPanel(){
   on('pSnap',()=>{snapOn=!snapOn;renderPanel()});
   all('[data-bi]',b=>{const it=BUILD[+b.dataset.bi];tool=it.t;draft=[];ghost=null;if(it.lt)liftType=it.lt;if(it.bt)bldType=it.bt;prevDirty=true;syncToolbar();renderPanel()});
   on('pSt',()=>{stMode=!stMode;renderPanel()});
-  on('pPtDel',()=>{if(selPt<0)return;snapDraft();const end=selPt===0||selPt===draft.length-1;draft.splice(selPt,1);
+  on('pPtDel',()=>{if(selPt<0)return;snapDraft();const end=selPt===0||selPt===draft.length-1;if(tool==='road'&&selPt>0&&draft[selPt][2]===1)draft[selPt-1][2]=1;draft.splice(selPt,1);
     if(end&&tool!=='zone'&&draft.length){const k=selPt===0?0:draft.length-1,p=draft[k],sn=tool==='road'?snapRoadPt({x:p[0],z:p[1]}):tool==='trail'?snapPt({x:p[0],z:p[1]},false):tool==='lift'?snapPt({x:p[0],z:p[1]},true):p;if(p[2]&&sn!==p)sn[2]=p[2];draft[k]=sn}
     selPt=-1;prevDirty=true;toast('Точка удалена');renderPanel()});
   on('pPtSt',()=>{if(selPt<0)return;snapDraft();const p=draft[selPt];p[2]=p[2]===1?0:1;prevDirty=true;renderPanel()});
+  on('pPtTun',()=>{if(selPt<0||selPt>=draft.length-1)return;snapDraft();const p=draft[selPt];if(p[2]===1)p.length=2;else p[2]=1;prevDirty=true;renderPanel()});
+  on('pTun',()=>{tunMode=!tunMode;renderPanel()});
   on('pPtNo',()=>{selPt=-1;prevDirty=true;renderPanel()});
   on('pUndo',()=>{selPt=-1;if(hist.length)draft=hist.pop();else draft.pop();prevDirty=true;renderPanel()});
   on('pCancel',()=>{draft=[];editing=null;ghost=null;prevDirty=true;setTool('view')});
@@ -1556,7 +1644,7 @@ function renderPanel(){
     if((tool==='trail'||tool==='road')&&draft.length<2||tool==='zone'&&draft.length<3||tool==='lift'&&draft.length<2)return;
     if(ed){removeObj(ed);if(!sandbox)money+=refund}
     if(tool==='trail'){pay(trailCost(trailStats(trailSamples(orientCtrl(draft)))));const t=addTrail(draft,ed?ed.name:null,trailW);toast(ed?`Трасса «${t.name}» изменена`:`Трасса «${t.name}» открыта (${DIFF[t.diff].n}). Нажми на неё, чтобы переименовать`)}
-    else if(tool==='road'){const sm=trailSamples(draft);let L=0;for(let i=1;i<sm.length;i++)L+=dxz(sm[i],sm[i-1]);pay(roadPrice(L));const rd=addRoad(draft,ed?ed.name:null,null,ed?{vil:ed.vil,nobus:ed.nobus}:null);toast(ed?`${rd.name} изменена`:`${rd.name} готова: ${rd.buses.length} автобус(а), остановок ${rd.stops.length}`)}
+    else if(tool==='road'){const pr=roadProfile(draft);pay(roadPrice(pr.len,pr.tl));const rd=addRoad(draft,ed?ed.name:null,null,ed?{vil:ed.vil,nobus:ed.nobus}:null);toast(ed?`${rd.name} изменена`:`${rd.name} готова: ${rd.buses.length} автобус(а), остановок ${rd.stops.length}`)}
     else if(tool==='zone'){pay(zoneCost(draft));const z=addZone(draft,ed?ed.name:null);toast(ed?'Зона изменена':`${z.name} готова`)}
     else{pay(liftCost(liftType,orientLift(draft)));const l=addLift(draft,liftType,ed?ed.letter:null,null,ed?ed.name:null);toast(ed?`${l.name} перестроен`:`${l.name} запущен`)}
     draft=[];prevDirty=true;save();
@@ -1568,7 +1656,7 @@ function renderPanel(){
   on('pEdit',()=>{const o=selected;selected=null;editing=o;panelMin=false;hist=[];
     if(o.kind==='trail'){tool='trail';trailW=o.wi;drawMode=false;draft=o.ctrl.map(p=>[p[0],p[1]]);draft[0].sn=1;draft[draft.length-1].sn=1}
     else if(o.kind==='zone'){tool='zone';drawMode=false;draft=o.poly.map(p=>[p[0],p[1]])}
-    else if(o.kind==='road'){tool='road';drawMode=false;draft=o.ctrl.map(p=>[p[0],p[1]])}
+    else if(o.kind==='road'){tool='road';drawMode=false;draft=o.ctrl.map(p=>p.slice())}
     else{tool='lift';liftType=o.type;draft=o.pts.map(p=>p.slice())}
     prevDirty=true;syncToolbar();renderPanel()});
   on('pRen',()=>{renaming=true;renderPanel();const i=$('pName');if(i){i.focus();i.select()}});
@@ -1603,7 +1691,7 @@ function syncToolbar(){document.querySelectorAll('#toolbar button').forEach(b=>b
 function setTool(t){
   if(t==='map'){mapMode=!mapMode;if(!mapMode)flat=false;applyMode();if(tool==='set')tool='view'}
   else{const nt=t==='build'?'menu':t;tool=(BUILD_TOOLS.includes(tool)&&t==='build'&&tool==='menu')||(tool===nt&&nt==='set')?'view':nt;
-    draft=[];hist=[];editing=null;moving=null;stMode=false;selPt=-1;ghost=null;renaming=false;prevDirty=true;panelMin=false;if(tool!=='view')selected=null;if(t!=='view'&&control){releaseControl();follow=null}}
+    draft=[];hist=[];editing=null;moving=null;stMode=false;selPt=-1;tunMode=false;ghost=null;renaming=false;prevDirty=true;panelMin=false;if(tool!=='view')selected=null;if(t!=='view'&&control){releaseControl();follow=null}}
   syncToolbar();renderPanel();
 }
 document.querySelectorAll('#toolbar button').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
