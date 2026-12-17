@@ -138,7 +138,8 @@ const TRAIL_NAMES=['Орлиная','Лисья','Снежная','Кедров�
 const LIFT_LETTERS='ABCDEFGHJKLMNPRSTUVWXYZ';
 const PLACE1=['Белый','Серебряный','Ледяной','Северный','Волчий','Орлиный','Снежный','Звёздный','Туманный','Синий'];
 const PLACE2=['Клык','Купол','Гребень','Зуб','Рог','Перевал','Камень','Шлем'];
-const RELIEF=[{n:'Пологий',k:.65},{n:'Обычный',k:1},{n:'Крутой',k:1.45}];
+const RELIEF=[{n:'Пологий',k:.65},{n:'Обычный',k:1},{n:'Крутой',k:1.45},{n:'Умеренный',k:.82}];
+const RELIEF_ORDER=[0,3,1,2];
 const BIOMES=[{n:'Высокие Альпы'},{n:'Альпы'},{n:'Невысокие горы'},{n:'Немного гор'},{n:'Сплошные горы'}];
 
 // ---------- settings ----------
@@ -1430,7 +1431,7 @@ function renderPanel(){
     <h4>Горы за краем карты</h4><div class="row">${b('ou','1',cfg.outer,'⛰ Показывать')}${b('ou','0',!cfg.outer,'▣ Скрыть — карта как макет')}</div>
     <h4>Снегопад</h4><div class="row">${b('sn','1',cfg.snow,'Вкл')}${b('sn','0',!cfg.snow,'Выкл')}</div>
     <h4>Новая гора — тип</h4><div class="row">${b('nb','-1',newBiome<0,'🎲 Случайно')}${BIOMES.map((x,i)=>b('nb',i,newBiome===i,x.n)).join('')}</div>
-    <h4>Новая гора — рельеф</h4><div class="row">${RELIEF.map((x,i)=>b('nr',i,newRelief===i,x.n)).join('')}</div>
+    <h4>Новая гора — рельеф</h4><div class="row">${RELIEF_ORDER.map(i=>b('nr',i,newRelief===i,RELIEF[i].n)).join('')}</div>
     <div class="row"><button class="red" id="pNew">Создать новую гору</button><button id="pCancel">Закрыть</button></div>
     <h4>Гора 4×4 км, курорт 3×3 км, всё в настоящем масштабе. Текущий курорт удалится при создании новой горы.</h4>`;
   }else if(tool==='view'&&follow){
