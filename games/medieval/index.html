@@ -2207,7 +2207,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0,fe:fxFor(k,i,mySkin(k),true,o.nw)||0})}
 // ===== Ультраграфика =====
-const VER=408,EVER=347;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=409,EVER=348;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -3106,7 +3106,7 @@ function knIcon(c,i){const g=c.createRadialGradient(48,48,4,48,48,66),cols=['#ff
 
 let PVWK={k:'',L:[]};function pvWalk(){const k=PVSTG+':'+(PVE.open|0);if(PVWK.k===k)return PVWK.L;const L=[];for(let i=0;i<=Math.min(PVR.length-1,PVE.open|0);i++)L.push(PVR[i]);for(const q of PVC)if(q[4]<(PVE.open|0))L.push(pvSegX(q));PVWK={k,L};return L}
 function pvClamp(u,pad){pad=pad||14;u.wet=0;pvObst(u,pad);const L=pvWalk();let best=null,bd=1e9;for(const r of L){const x=Math.max(r[0]+pad,Math.min(r[2]-pad,u.x)),y=Math.max(r[1]+pad,Math.min(r[3]-pad,u.y)),d=(x-u.x)**2+(y-u.y)**2;if(d<bd){bd=d;best=[x,y]}if(d===0)return}if(best){u.x=best[0];u.y=best[1]}}
-function pveInit(d,np){const n0=Math.max(1,np||1);PVE={on:1,map:1,d,np:n0,room:0,open:0,s:1,l:1,ph:'pre',t:3,lives:1+n0+(d===0?2:d===1?1:0),wd:0,boss:null,res:0,inv:[],mod:null,bs:[Math.random()*3|0,3+(Math.random()*4|0)]};PVZN.length=0;PVPZ.length=0;PVPJ.length=0;PVDR.length=0;PVFX.length=0;pvSetStage(1);
+function pveInit(d,np){const n0=Math.max(1,np||1);PVE={on:1,map:1,d,np:n0,room:0,open:0,s:1,l:1,ph:'pre',t:3,lives:1+n0,wd:0,boss:null,res:0,inv:[],mod:null,bs:[Math.random()*3|0,3+(Math.random()*4|0)]};PVZN.length=0;PVPZ.length=0;PVPJ.length=0;PVDR.length=0;PVFX.length=0;pvSetStage(1);
  TOWERS.forEach(w=>{w.dead=true;w.hp=0});GATES.forEach(g=>{g.dead=true;g.hp=0});creeps.length=0;pvBuildBG();if(pveHost())pvRollMod();setTimeout(pvScUI,50);
  const c=rC(PVR[0]);hero.x=hero.tx=c.x-60+Math.random()*120;hero.y=hero.ty=c.y+150;cam.x=hero.x;cam.y=hero.y;try{clampCam()}catch(e){}
  msg('Испытание · '+PVD[d].n+' · '+(PVE.np===1?'соло':PVE.np===2?'дуо':'трио'));pveHud()}
