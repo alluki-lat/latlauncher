@@ -2207,7 +2207,7 @@ case 104:vfx({k:'forge',x,y,c:'#ff9a3a',T:54,own});vfx({k:'rune',x,y:y+8,r:40,c:
 }}
 function vfxNet(k,i,o){if(ONL.on)netSend({e:'vfx',k,i,x:Math.round(o.x),y:Math.round(o.y),tx:Math.round(o.tx??o.x),ty:Math.round(o.ty??o.y),u:o.u?eid(o.u):null,nw:o.nw,sk:mySkin(k)||0,fe:fxFor(k,i,mySkin(k),true,o.nw)||0})}
 // ===== Ультраграфика =====
-const VER=409,EVER=348;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
+const VER=410,EVER=349;let UG=false,UTM=2,HDR_IN=0,ADM=false;try{const _s=JSON.parse(localStorage.getItem('medieval-acc')||'null');if(_s&&_s.stealth&&!_s.admin){document.documentElement.classList.add('stl');localStorage.setItem('medieval-adm','0');localStorage.setItem('medieval-ug','0')}ADM=localStorage.getItem('medieval-adm')==='1';UG=ADM&&localStorage.getItem('medieval-ug')!=='0'}catch(e){}
 function ugBtn(){if(stlth())return;if(!ADM){pwdOpen();return}setUG(!UG)}
 function devBtn(){if(stlth())return;if(!ADM){pwdOpen();return}$('devp').classList.toggle('on');$('ugb2').checked=UG;$('ugmk').checked=ugMaskPref()}
 function devOff(){ADM=false;try{localStorage.setItem('medieval-adm','0')}catch(e){}if(UG)setUG(false);$('devp').classList.remove('on');admUI()}
@@ -5738,7 +5738,7 @@ if(window.Peer)return Promise.resolve();return one('https://cdn.jsdelivr.net/npm
 let NWT=0,NWS='',NT0=0;
 function netWait(t,keep){NWS=t;if(!keep)NT0=performance.now();clearInterval(NWT);const f=()=>{if(!NET.role||NET.pid>=0||ONL.on){clearInterval(NWT);return}const sec=(performance.now()-NT0)/1000|0;nst(NWS+' '+sec+' с'+(sec>=20?' · дольше обычного, ждём':''))};f();NWT=setInterval(f,1000)}
 let TURN=null;try{TURN=JSON.parse(localStorage.getItem('medieval-turn')||'null')}catch(e){}
-function peerOpts(){const ice=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
+function peerOpts(){const ice=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
 if(TURN&&TURN.u)ice.push({urls:TURN.u.split(/[\s,]+/).filter(Boolean),username:TURN.n,credential:TURN.p});return{config:{iceServers:ice}}}
 function saveTurn(){const u=$('tu').value.trim(),n=$('tn').value.trim(),pw=$('tpw').value.trim();TURN=u?{u,n,p:pw}:null;try{localStorage.setItem('medieval-turn',JSON.stringify(TURN))}catch(e){}$('tst').textContent=u?'Сохранено. Создайте комнату заново.':'Свой TURN убран.'}
 function iceWatch(c){const t=setInterval(()=>{if(c.open||!NET.role||ONL.on){clearInterval(t);return}const pc=c.peerConnection,st=pc&&pc.iceConnectionState;
