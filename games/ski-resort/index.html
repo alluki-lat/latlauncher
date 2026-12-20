@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>LAT Launcher</title>
+<style>html,body{margin:0;height:100%;background:#0b0b14;color:#cfd3ff;font:16px system-ui,sans-serif}#lk{height:100%;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}form{background:#15152a;border:1px solid #2c2c55;border-radius:14px;padding:22px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px}h3{margin:0;font-size:18px;color:#fff}input{padding:11px;border-radius:9px;border:1px solid #33335e;background:#0b0b18;color:#fff;font-size:16px}button{padding:11px;border:0;border-radius:9px;background:linear-gradient(90deg,#4fc3ff,#a96bff);color:#0b0b14;font-weight:700;font-size:16px;cursor:pointer}small{color:#8a8fb8}.er{color:#ff8a8a;min-height:1em}a{color:#8fb4ff;font-size:14px}</style>
+</head><body><div id="lk"><form id="f"><h3>🔒 Закрытая игра</h3><small>Введи пароль доступа. На этом устройстве он запомнится.</small><input id="p" type="password" autocomplete="current-password" placeholder="Пароль"><div class="er" id="e"></div><button>Открыть</button><a id="hm" href="../../">← В лаунчер</a></form></div>
+<script>
+(function(){
+ var SK='lat.ski-resort.k',f=document.getElementById('f'),pi=document.getElementById('p'),er=document.getElementById('e');
+ try{var h=localStorage.getItem('lat.home');if(h)document.getElementById('hm').href=h}catch(x){}
+ function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+ var encP=fetch('game.enc?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()});
+ function open(pass,auto){er.textContent='Открываю…';var E;return encP.then(function(e){E=e;return crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey'])})
+  .then(function(k){return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(E.s),iterations:E.it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt'])})
+  .then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64(E.i)},k,b64(E.c))})
+  .then(function(buf){try{localStorage.setItem(SK,pass)}catch(x){}var html=new TextDecoder().decode(buf);document.open();document.write(html);document.close()})
+  .catch(function(){if(auto){try{localStorage.removeItem(SK)}catch(x){}er.textContent=''}else er.textContent='Неверный пароль'})}
+ f.onsubmit=function(ev){ev.preventDefault();var v=pi.value.trim();if(v)open(v,false)};
+ var saved=null;try{saved=localStorage.getItem(SK)}catch(x){}if(saved)open(saved,true);
+})();
+</script></body></html>
