@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAT Launcher — загрузка игры</title>
+<style>html,body{margin:0;height:100%;background:#0b0b14;color:#cfd3ff;font:16px system-ui,sans-serif}#lp{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;box-sizing:border-box}#lp a{color:#8fb4ff}</style>
+</head><body><div id="lp">Загрузка игры…</div>
+<script>
+(function(){
+ var KEY='AIzaSyAZOIKTInBnwQ_S1Cq80Nz2yeiACcIRwpE',PID='medieval-1753f',ACC='medieval-acc';
+ var DOC='https://firestore.googleapis.com/v1/projects/'+PID+'/databases/(default)/documents';
+ var box=document.getElementById('lp');
+ var home=(function(){try{return localStorage.getItem('lat.home')||'./'}catch(e){return'./'}})();
+ function fail(t){box.innerHTML=t+'<br><a href="'+home+'">← В лаунчер</a>'}
+ var id=new URLSearchParams(location.search).get('id')||'';
+ if(!/^[a-z0-9-]{3,24}$/.test(id)){fail('Не указана игра.');return}
+ var acc=null;try{acc=JSON.parse(localStorage.getItem(ACC)||'null')}catch(e){}
+ if(!acc||!acc.rt){fail('Сначала войди в аккаунт в лаунчере.');return}
+ function tok(){
+  if(acc.it&&acc.exp-60000>Date.now())return Promise.resolve(acc.it);
+  return fetch('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(acc.rt)})
+   .then(function(r){if(!r.ok)throw new Error('auth');return r.json()})
+   .then(function(j){acc.it=j.id_token;acc.rt=j.refresh_token||acc.rt;acc.exp=Date.now()+(+j.expires_in||3600)*1000;try{localStorage.setItem(ACC,JSON.stringify(acc))}catch(e){}return acc.it});
+ }
+ function get(p){return tok().then(function(t){return fetch(DOC+p,{headers:{Authorization:'Bearer '+t}})}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})}
+ function str(d,k){var f=d.fields&&d.fields[k];return f?(f.stringValue!=null?f.stringValue:f.integerValue!=null?f.integerValue:''):''}
+ get('/games/'+id).then(function(m){
+  var n=Math.max(1,+str(m,'chunks')||1),title=str(m,'title');if(title)document.title=title;
+  box.textContent='Загрузка «'+(title||id)+'»…';
+  var P=[];for(var i=0;i<n;i++)P.push(get('/gamefiles/'+id+'_'+i));
+  return Promise.all(P);
+ }).then(function(parts){
+  var html=parts.map(function(d){return str(d,'d')}).join('');
+  if(!/<script|<body|<html/i.test(html)){fail('Файл игры пустой или повреждён.');return}
+  document.open();document.write(html);document.close();
+ }).catch(function(e){fail(String(e.message)==='auth'?'Вход устарел — открой лаунчер и войди заново.':'Не удалось загрузить игру. Проверь интернет.')});
+})();
+</script></body></html>
