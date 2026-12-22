@@ -59,6 +59,23 @@
       "only": [
         "null_zxc"
       ]
+    },
+    {
+      "id": "beskrai",
+      "title": "Бескрай",
+      "tagline": "Ранний доступ. Бесконечный мебельный магазин: выживание и базы, до 4 игроков онлайн",
+      "author": "null_zxc",
+      "path": "games/beskrai/index.html",
+      "version": 1,
+      "updated": "2026-12-22",
+      "color": "#d9472b",
+      "notes": [
+        "Первая версия раннего доступа"
+      ],
+      "icon": "games/beskrai/icon.jpg",
+      "only": [
+        "null_zxc"
+      ]
     }
   ]
 }
