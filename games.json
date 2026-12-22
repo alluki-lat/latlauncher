@@ -61,18 +61,18 @@
       ]
     },
     {
-      "id": "beskrai",
-      "title": "Бескрай",
-      "tagline": "Ранний доступ. Бесконечный мебельный магазин: выживание и базы, до 4 игроков онлайн",
+      "id": "ne-bespokoit",
+      "title": "Не беспокоить",
+      "tagline": "Ранний доступ. Заброшенный отель 70-х: ночь без света, выживание и базы, до 4 игроков онлайн",
       "author": "null_zxc",
-      "path": "games/beskrai/index.html",
+      "path": "games/ne-bespokoit/index.html",
       "version": 1,
       "updated": "2026-12-22",
-      "color": "#d9472b",
+      "color": "#b3432b",
       "notes": [
-        "Первая версия раннего доступа"
+        "Первая версия раннего доступа: отель «Янтарь» вместо «Бескрая»"
       ],
-      "icon": "games/beskrai/icon.jpg",
+      "icon": "games/ne-bespokoit/icon.jpg",
       "only": [
         "null_zxc"
       ]
