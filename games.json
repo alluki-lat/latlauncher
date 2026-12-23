@@ -62,15 +62,15 @@
     },
     {
       "id": "ne-bespokoit",
-      "title": "Не беспокоить",
+      "title": "Don't Disturb",
       "tagline": "Ранний доступ. Заброшенный отель 70-х: ночь без света, выживание и базы, до 4 игроков онлайн",
       "author": "null_zxc",
       "path": "games/ne-bespokoit/index.html",
-      "version": 2,
-      "updated": "2026-12-22",
+      "version": 3,
+      "updated": "2026-12-23",
       "color": "#b3432b",
       "notes": [
-        "Меню стройки листается пальцем, из него можно выйти. Разборка дольше, вещи дороже, монстры опаснее"
+        "Новое название и логотип со звоночком"
       ],
       "icon": "games/ne-bespokoit/icon.jpg",
       "only": [

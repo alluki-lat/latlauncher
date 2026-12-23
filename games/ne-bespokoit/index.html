@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#1d1410"><title>Не беспокоить</title><link rel="icon" href="icon.jpg">
+<meta name="theme-color" content="#1d1410"><title>Don't Disturb</title><link rel="icon" href="icon.jpg">
 <style>
 @font-face{font-family:"Yeseva One";src:url(yeseva-cyr.woff2) format('woff2');font-weight:400;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
 @font-face{font-family:"Yeseva One";src:url(yeseva-lat.woff2) format('woff2');font-weight:400;unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
@@ -20,6 +20,7 @@ input{font:600 16px "Golos Text",system-ui,sans-serif;padding:11px 13px;border:1
 /* меню */
 #menu{position:fixed;inset:0;display:none;z-index:20;background:linear-gradient(90deg,rgba(18,10,6,.82),rgba(18,10,6,.38) 62%,rgba(18,10,6,.1));overflow:auto;touch-action:pan-y;padding:calc(26px + var(--st)) calc(24px + var(--sr)) calc(26px + var(--sb)) calc(6vw + var(--sl))}
 #menu.on{display:flex;flex-direction:column;justify-content:center}#menu>*{width:100%;max-width:470px;flex:none}
+.lg{white-space:normal}.nw{white-space:nowrap}.bell{height:.66em;width:.72em;margin:0 .035em;vertical-align:-.02em;overflow:visible;transform-origin:50% 90%;animation:ding 7s 1.5s infinite}.bell .btn{animation:press 7s 1.5s infinite}@keyframes press{0%,3%,100%{transform:none}1%{transform:translateY(6px)}}@keyframes ding{0%,1%,9%,100%{transform:none}2%{transform:rotate(-7deg)}3.5%{transform:rotate(6deg)}5%{transform:rotate(-4deg)}7%{transform:rotate(2deg)}}@media(prefers-reduced-motion:reduce){.bell,.bell .btn{animation:none}}
 #menu h1{text-shadow:0 2px 30px rgba(0,0,0,.45);font:400 clamp(46px,8.4vw,98px)/.98 "Yeseva One",system-ui;letter-spacing:0;color:var(--cr);max-width:none}
 #menu .sub{margin:12px 0 22px;font-size:17px;color:#e6dcc8;max-width:30em}
 #menu h2{font:400 20px "Yeseva One",system-ui;margin-bottom:12px}
@@ -76,7 +77,7 @@ blockquote{font-size:18px;line-height:1.5;border-left:0;background:#f8eeda;paddi
 @media(prefers-reduced-motion:reduce){#banner{transition:none}}
 </style></head><body>
 <canvas id="cv" tabindex="-1"></canvas>
-<div id="load"><b>Не беспокоить</b><span>Готовим ваш номер…</span><div class="lbar"><i id="lb"></i></div></div>
+<div id="load"><b><span class="lg" role="img" aria-label="Don't Disturb"><span aria-hidden="true">Don’t</span> <span class="nw" aria-hidden="true">Dist<svg class="bell" viewBox="0 0 100 92" aria-hidden="true"><defs><linearGradient id="bg0" x1="0" x2="1"><stop offset="0" stop-color="#8a5a17"/><stop offset=".28" stop-color="#ffe9a6"/><stop offset=".5" stop-color="#e2ac45"/><stop offset="1" stop-color="#7d4d12"/></linearGradient></defs><g class="btn"><rect x="45" y="9" width="10" height="16" fill="#a8741f"/><rect x="37" y="2" width="26" height="11" rx="5.5" fill="url(#bg0)"/></g><path d="M8 70C8 40 26 21 50 21S92 40 92 70Z" fill="url(#bg0)"/><path d="M21 58C23 43 31 34 41 30" fill="none" stroke="#fffbe6" stroke-width="5" stroke-linecap="round" opacity=".8"/><rect x="3" y="67" width="94" height="8" rx="4" fill="#c98f2e"/><path d="M12 78H88L95 91H5Z" fill="#b3432b"/></svg>rb</span></span></b><span>Готовим ваш номер…</span><div class="lbar"><i id="lb"></i></div></div>
 <div id="hud">
 <div id="vig"></div><div id="slit"></div><div id="cross"></div><div id="hm"></div>
 <svg id="ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" stroke="rgba(0,0,0,.45)"/><circle id="rg" cx="27" cy="27" r="23" pathLength="100"/></svg>
@@ -98,11 +99,11 @@ blockquote{font-size:18px;line-height:1.5;border-left:0;background:#f8eeda;paddi
 <div id="bhd"><button id="b-l" aria-label="Прокрутить назад">‹</button><p id="b-t"></p><button id="b-r" aria-label="Прокрутить вперёд">›</button><button id="b-x"><kbd>B</kbd>Закончить</button></div>
 </div>
 <div id="pan"></div><div id="dead"></div><div id="win"></div>
-<div id="menu"><h1>Не беспокоить</h1><p class="sub">Заброшенный отель «Янтарь». Днём здесь ещё горят лампы. Ночью света нет совсем.</p><div id="mbody"></div></div>
+<div id="menu"><h1><span class="lg" role="img" aria-label="Don't Disturb"><span aria-hidden="true">Don’t</span> <span class="nw" aria-hidden="true">Dist<svg class="bell" viewBox="0 0 100 92" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" x2="1"><stop offset="0" stop-color="#8a5a17"/><stop offset=".28" stop-color="#ffe9a6"/><stop offset=".5" stop-color="#e2ac45"/><stop offset="1" stop-color="#7d4d12"/></linearGradient></defs><g class="btn"><rect x="45" y="9" width="10" height="16" fill="#a8741f"/><rect x="37" y="2" width="26" height="11" rx="5.5" fill="url(#bg1)"/></g><path d="M8 70C8 40 26 21 50 21S92 40 92 70Z" fill="url(#bg1)"/><path d="M21 58C23 43 31 34 41 30" fill="none" stroke="#fffbe6" stroke-width="5" stroke-linecap="round" opacity=".8"/><rect x="3" y="67" width="94" height="8" rx="4" fill="#c98f2e"/><path d="M12 78H88L95 91H5Z" fill="#b3432b"/></svg>rb</span></span></h1><p class="sub">Заброшенный отель «Янтарь». Днём здесь ещё горят лампы. Ночью света нет совсем.</p><div id="mbody"></div></div>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-// ===== НЕ БЕСПОКОИТЬ: общее, материалы, построитель геометрии =====
+// ===== Don’t Disturb: общее, материалы, построитель геометрии =====
 const VER=2,C=3,H=3,CH=27,PMAX=4;
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,PI=Math.PI,TAU=PI*2,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
@@ -1196,7 +1197,7 @@ const NOTES=[
  'Пять сейфов, в каждом кусок ключа от парадной двери. Над сейфом всегда горит лампа, её и ищи.',
  'Парадную дверь держит электрозамок. Нужен генератор и семьдесят секунд. Шумит он на весь отель.',
  'Каждую пятую ночь звонит телефон. Не снимай трубку. Это не телефон, это Администратор.',
- 'Уходим. На двери повесили табличку «Не беспокоить», чтобы нам дали выспаться. Помогло! Попробуй и ты.'];
+ 'Уходим. На двери повесили табличку «Don’t Disturb», чтобы нам дали выспаться. Помогло! Попробуй и ты.'];
 const cap=()=>ME.up.pack?250:100;
 const has=c=>Object.keys(c).every(k=>(ME.inv[k]|0)>=c[k]);
 const pay=c=>{for(const k in c)ME.inv[k]-=c[k]};
@@ -1519,7 +1520,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-last)
  fps+=((1/dt)-fps)*.04;fT+=dt;if(fT>3.5&&!document.hidden){fT=0;const s=RD.scale||1;if(fps<33&&s>.55){RD.scale=Math.max(.55,s*.86);resize()}else if(fps>56&&s<1&&!RD.lock){RD.scale=Math.min(1,s*1.08);resize();if(++RD.ups>4)RD.lock=1}}
  step(dt,now);draw();}
 RD.ups=0;
-async function boot(){try{await Promise.race([document.fonts?Promise.all([document.fonts.load('400 40px "Yeseva One"','Не беспокоить'),document.fonts.load('600 16px "Golos Text"','Игра')]):0,new Promise(r=>setTimeout(r,2500))])}catch(e){}
+async function boot(){try{await Promise.race([document.fonts?Promise.all([document.fonts.load('400 40px "Yeseva One"','Don’t Disturb'),document.fonts.load('600 16px "Golos Text"','Игра')]):0,new Promise(r=>setTimeout(r,2500))])}catch(e){}
  const pg=v=>{const e=$('lb');if(e)e.style.width=Math.round(v*100)+'%'};try{pg(.08);await Promise.all([loadTextures(pg),loadChars()]);pg(.93);await new Promise(r=>setTimeout(r,20));buildModels();LFx.init();initRender();pg(1)}catch(e){console.error(e);$('load').innerHTML='<b>Не получилось запустить графику</b><span>Обнови браузер или включи аппаратное ускорение.</span>';return}
  if(TOUCH)document.body.classList.add('touch');initInput();
  $('hot').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.b){B.k=b.dataset.b;sfx('ui');uiDirty=1}else if(b.dataset.s==='b')toggleBuild();else setSlot(+b.dataset.s)});
