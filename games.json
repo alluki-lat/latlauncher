@@ -74,7 +74,8 @@
       ],
       "icon": "games/ne-bespokoit/icon.jpg",
       "only": [
-        "null_zxc"
+        "null_zxc",
+        "stariy_bog"
       ]
     }
   ]
