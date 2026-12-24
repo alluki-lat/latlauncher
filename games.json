@@ -75,7 +75,8 @@
       "icon": "games/ne-bespokoit/icon.jpg",
       "only": [
         "null_zxc",
-        "stariy_bog"
+        "stariy_bog",
+        "salat"
       ]
     }
   ]
