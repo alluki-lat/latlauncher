@@ -1,14 +1,14 @@
 // Юниты Enhanced+: герои, солдаты, монстры. Скелетная анимация считается кодом поверх моделей из models/*.glb
 import * as THREE from './three.module.min.js';
-import {SE,CE,clamp,lerp,sst,U,objMat} from './util.js';
-import {loadGLB,TCOL} from './world.js';
+import {SE,CE,clamp,lerp,sst,U,objMat} from './util.js?v=354';
+import {loadGLB,TCOL} from './world.js?v=354';
 const B={};['hips','spine','chest','neck','head','uarmL','larmL','handL','uarmR','larmR','handR','ulegL','llegL','footL','ulegR','llegR','footR','cape1','cape2','cape3','xtra'].forEach((n,i)=>B[n]=i);const NB=21,TILT=.40;
 // стойка и тип атаки героя по номеру
 const HS=[['ss','slash'],['staff','cast'],['bow','shoot'],['ss','slash'],['gun','gun'],['staff','cast'],['gun','gun'],['orb','throw'],['staff','slash'],['float','claw'],['ss','slash'],['orb','cast'],['cane','throw'],['ss','slash'],['gun','gun'],['staff','cast']];
 const MS={bear:['quad','maul',.98],w:['ss','slash',.70],m:['staff','cast',.70],gb:['ss','slash',.72],gs:['staff','cast',.72],og:['club','smash',.86],ogM:['club','smash',1.02],ogB:['club','smash',1.22],sk:['ss','slash',.70],sw:['ss','slash',.70],sa:['bow','shoot',.70],z:['zomb','claw',.66],zs:['ss','slash',.62],sq:['ss','slash',.72]};
 const FILE={ogM:'og',ogB:'og',zs:'sk',sw:'w',sa:'h2'};
 const kf=(t,...k)=>{for(let i=2;i<k.length;i+=2)if(t<=k[i]){const u=clamp((t-k[i-2])/(k[i]-k[i-2]||1),0,1),s=u*u*(3-2*u);return k[i-1]+(k[i+1]-k[i-1])*s}return k[k.length-1]};
-class Actor{
+export class Actor{
 constructor(S,key,u){this.S=S;this.key=key;this.u=u;const t=S.lib[FILE[key]||key];this.def=key[0]==='h'&&/^h\d/.test(key)?[...HS[+key.slice(1)],1]:MS[key]||['ss','slash',.62];
   this.root=new THREE.Group();const src=t.skeleton.bones,bn=src.map(b=>{const n=new THREE.Bone();n.position.copy(b.position);return n});src.forEach((b,i)=>{const p=src.indexOf(b.parent);if(p>=0)bn[p].add(bn[i]);else this.root.add(bn[i])});this.bn=bn;this.hy=bn[0].position.y;this.hz=bn[0].position.z;
   this.sk=new THREE.Skeleton(bn,t.skeleton.boneInverses);this.m=new THREE.SkinnedMesh(t.geometry,null);this.m.bind(this.sk,new THREE.Matrix4());this.x=new THREE.SkinnedMesh(t.geometry,null);this.x.bind(this.sk,new THREE.Matrix4());for(const o of[this.m,this.x]){o.frustumCulled=false;this.root.add(o)}this.m.castShadow=this.m.receiveShadow=true;this.m.renderOrder=2;this.x.renderOrder=1;
@@ -60,7 +60,7 @@ place(x,y,dt,lift,off,k=1){const S=this.S,W=S.w;if(this.lx===null){this.lx=x;thi
 export class Actors{
 constructor(s,w){this.s=s;this.w=w;this.lib={};this.load={};this.L=new Map();this.dy=[];this.mats={}}
 async build(){const g=new THREE.RingGeometry(.80,1,44).rotateX(-Math.PI/2);this.rg=g;this.rm={};for(const [k,c,o] of[['al',0x5fb0ff,.75],['me',0x7dffb0,.70],['en',0xff4a34,.70],['tg',0xff2a1a,1]])this.rm[k]=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});await Promise.all([this.need('w',1),this.need('m',1),sel>=0?this.need('h'+sel,1):0])}
-need(k,wait){const f=FILE[k]||k;if(this.lib[f])return wait?null:true;if(!this.load[f])this.load[f]=loadGLB(f+'.glb').then(g=>{g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isSkinnedMesh)this.lib[f]={geometry:o.geometry,skeleton:o.skeleton}})}).catch(e=>{console.warn('Enhanced+: модель '+f,e);this.bad=(this.bad||new Set).add(f)});return wait?this.load[f]:false}
+need(k,wait){const f=FILE[k]||k;if(this.lib[f])return wait?null:true;if(!this.load[f])this.load[f]=loadGLB(f+'.glb').then(g=>{g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isSkinnedMesh)this.lib[f]={geometry:o.geometry,skeleton:o.skeleton}});if(this.onload)this.onload()}).catch(e=>{console.warn('Enhanced+: модель '+f,e);this.bad=(this.bad||new Set).add(f)});return wait?this.load[f]:false}
 mat(team,mode){const k=team+mode;if(this.mats[k])return this.mats[k];const c=TCOL[team]??TCOL[3];if(mode==='x'){const m=new THREE.MeshBasicMaterial({color:[0x64b4ff,0xff6a55,0x8fe07a,0xffd27a][team]??0xffd27a,toneMapped:false,depthWrite:false,depthFunc:THREE.GreaterDepth,blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,opacity:.42,stencilWrite:true,stencilRef:1,stencilFunc:THREE.NotEqualStencilFunc,stencilZPass:THREE.ReplaceStencilOp});return this.mats[k]=m}
   const m=mode==='v'?objMat({team:c,rim:.85,transparent:true,opacity:.86,glow:1.1,env:1}):mode==='s'?objMat({team:c,rim:.9,transparent:true,opacity:.62,tint:'.55,.95,1.25',glow:1,env:1}):mode==='g'?objMat({team:c,rim:.35,transparent:true,opacity:.42}):objMat({team:c,rim:.30,env:1.05,glow:1});return this.mats[k]=m}
 key(c){if(c.k===5&&c.bear>0&&(c.t==='h'||c.t==='il'))return'bear';if(c.t==='p')return c.spirit?null:'sq';if(c.t==='h'||c.t==='il')return c.k>=0&&c.k<16?'h'+c.k:null;if(MS[c.t])return c.t;return null}

@@ -1,0 +1,110 @@
+/* Оформление Enhanced+: рамки, кнопки и подложки сняты с 3D-моделей (tools/medieval-3d/ui.py). Подключается только в этом режиме. */
+body.ep.ug{--lea:url(ui/leather.webp);--gold:#ffd98a;--tx:#efe3c6}
+/* ---- фон меню ---- */
+body.ep #mc{background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(4,2,10,.55) 100%),linear-gradient(rgba(4,3,10,.30),transparent 18%,transparent 78%,rgba(4,3,10,.45));transition:background-color .5s}
+body.ep #mc[data-m=back]{background-color:rgba(7,5,14,.58)}
+body.ep #ep3{image-rendering:auto}
+/* ---- большие окна: кованая рамка с рубинами, тиснёная кожа ---- */
+body.ep.ug :is(#set,#adm,#sbd .sp,#tpk .sp,#shp .sp,#pwd .pwb,#devp,#pm .pbox,#uip,#mdash .dleft,#mdash .demb,#mdash .ddw,.mma,.trbox,#online:not(.xx)>.epw,#bk .sp){background:linear-gradient(180deg,rgba(74,52,30,.34),rgba(10,7,14,.40) 60%),var(--lea) 0 0/192px!important;border:1px solid transparent!important;border-image:url(ui/panel.webp) 110/30px/9px stretch!important;border-radius:4px!important;color:var(--tx);box-shadow:0 18px 46px rgba(0,0,0,.72),0 0 30px rgba(255,170,70,.08)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.ep.ug :is(#set,#adm,#sbd .sp,#tpk .sp,#shp .sp,#uip,#pwd .pwb,#devp)::before,body.ep.ug #mdash :is(.dleft,.demb,.dcard).dorn::after{display:none!important}
+body.ep.ug :is(#set,#adm,#devp){padding:16px}
+/* ---- малые окна и карточки ---- */
+body.ep.ug :is(#mdash .dcard,#mdash .dhtx,#mdash .dhr,#mdash .dall,#mdash .dgrid .dag,.acol,.lside,#frc .prow,#dtip,.bcard,.bhead,.bsec,.dpsc,.pvt,.wlp,#mmbar,#ftoast,.pvban,.dpty,#wkc .whd){background:linear-gradient(180deg,rgba(96,68,38,.28),rgba(12,8,16,.46)),var(--lea) 0 0/160px!important;border:1px solid transparent!important;border-image:url(ui/thin.webp) 38/16px/5px stretch!important;border-radius:3px!important;box-shadow:0 12px 30px rgba(0,0,0,.6)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.ep.ug #mdash .dgrid .dag,body.ep.ug .acol{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 30%,transparent),transparent 46%),linear-gradient(rgba(10,7,14,.35),rgba(10,7,14,.35)),var(--lea) 0 0/160px!important}
+body.ep.ug .bcard,body.ep.ug .bhead{background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 34%,transparent),transparent 60%),var(--lea) 0 0/160px!important}
+body.ep.ug #lA{background:linear-gradient(180deg,rgba(40,96,190,.42),rgba(10,8,16,.4)),var(--lea) 0 0/160px!important}body.ep.ug #lB{background:linear-gradient(180deg,rgba(170,46,34,.42),rgba(10,8,16,.4)),var(--lea) 0 0/160px!important}
+body.ep.ug .dpsc.on{filter:brightness(1.35)}
+body.ep.ug #mdash .dcard:hover{filter:brightness(1.18)}
+body.ep.ug #mdash .dcard.dswap{display:grid!important;grid-template-columns:60px 1fr;padding:12px 14px!important}body.ep.ug #mdash .dcard.dswap small{grid-column:1/3;justify-self:start;margin-bottom:4px}body.ep.ug #mdash .dcard.dswap canvas{grid-column:1;grid-row:2/4;width:56px;height:56px}body.ep.ug #mdash .dcard.dswap b{grid-column:2;grid-row:2;align-self:end}body.ep.ug #mdash .dcard.dswap span{grid-column:2;grid-row:3}
+body.ep.ug .wtabs{background:none!important}
+/* ---- верхняя балка меню ---- */
+body.ep.ug #mdash .dtop{background:url(ui/beam.webp) 50% 0/auto 100% repeat-x!important;border:0!important;box-shadow:0 10px 26px rgba(0,0,0,.75)!important;padding-bottom:7px;box-sizing:border-box}
+body.ep.ug #mdash .dtop::after{display:none}
+body.ep.ug #mdash .dlogo,body.ep.ug #mdash nav{height:50px}
+body.ep.ug #mdash .dlogo{border:0;background:none;color:#ffd77a;text-shadow:0 1px 0 #fff3c0,0 2px 0 #8a5a16,0 4px 8px #000}
+body.ep.ug #mdash nav button{color:#d9c7a2;text-shadow:0 2px 3px #000;border:0}
+body.ep.ug #mdash nav button.on{color:#fff0bf;background:radial-gradient(ellipse at 50% 100%,rgba(255,180,70,.50),transparent 68%)!important;text-shadow:0 0 14px rgba(255,190,80,.9),0 2px 2px #000}
+body.ep.ug #mdash nav button.on::before{bottom:-1px}
+body.ep.ug #mdash nav button.on::after{bottom:-10px;width:13px;height:13px;margin-left:-6.5px;background:linear-gradient(135deg,#fff0b0,#d8942c 60%,#7a4a10);box-shadow:0 1px 4px #000,0 0 12px #ffbe50}
+body.ep.ug #mdash .dic,body.ep.ug #plv,body.ep.ug :is(#scb .sc),body.ep.ug .trx{background:url(ui/ring.webp) 50%/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#ffe2a0!important;filter:drop-shadow(0 2px 3px #000a)}
+body.ep.ug #mdash .dic:hover,body.ep.ug #mdash .dic.on{filter:drop-shadow(0 0 7px rgba(255,200,90,.85)) brightness(1.18)}
+/* ---- заголовки ---- */
+body.ep.ug :is(#pick h2,#online h2,#lobby h2,#search h2,#mdash .dhs h2,#mdash .dembh h2,#wiki .wtt b,#frd .wtt b,#bld .wtt b,#mdash .dhr h1,.pvn,.mma h2){font-family:Georgia,serif;color:#ffdf9a;text-transform:uppercase;letter-spacing:.12em;text-shadow:0 1px 0 #fff2c8,0 2px 0 #9a6418,0 3px 0 #5a360a,0 6px 14px #000}
+body.ep.ug :is(#pick h2,#online h2,#lobby h2,#search h2)::after{content:'';display:block;width:288px;max-width:80vw;height:36px;margin:2px auto -6px;background:url(ui/orn.webp) 50%/contain no-repeat}
+body.ep.ug #mdash .dembh{border-bottom:0;padding-bottom:22px;background:url(ui/orn.webp) 50% 100%/auto 24px no-repeat,linear-gradient(90deg,transparent,rgba(216,160,70,.55) 20%,transparent 42%,transparent 58%,rgba(216,160,70,.55) 80%,transparent) 50% calc(100% - 11px)/100% 1px no-repeat}
+body.ep.ug #mdash .dhtx{border-left:1px solid transparent!important;padding:24px 26px}
+body.ep.ug #mdash .dhr{padding:18px 22px 20px}
+body.ep.ug #hinfo,body.ep.ug :is(#online,#lobby,#search,#pick)>p{text-shadow:0 1px 3px #000,0 0 10px #000;opacity:1!important}
+/* ---- кнопки ---- */
+body.ep.ug :is(.btn,#mdash .dbtn,#mdash .dbtn.gold,.bbtn,.bbtn.gold,.dprnd,.pm2 button,.dplb button,#shb,#chi button,#ftoast button,#wiki .wx,#frd .wx,#bld .wx,#bar .sb,#adm button,#lnum button,#sbd .sh button,#shp .sh button,#tpk .sh button,#uip button,#mdash .dback,#mdash .dsec button,.mmabtn .no,#mmbar button,.dpgo,.pmgo,.mmabtn .ok,#mdash .dfr button,#mdash .dlv,.prow button,.wtabs button,.lfr button){background:none!important;border:1px solid transparent!important;border-radius:4px!important;box-shadow:none!important;clip-path:none!important;font-family:Georgia,serif;color:#f4e2b8!important;text-shadow:0 2px 2px #000!important;border-image:url(ui/bdark.webp) 46 fill/13px/3px stretch!important;transition:filter .15s,transform .1s}
+body.ep.ug :is(.btn:not(.alt),#mdash .dbtn.gold,.bbtn.gold,#shb,#chi button,#ftoast button:not(button+button),#lnum button.on,.dplb button.on,.wtabs button.on){border-image-source:url(ui/bgold.webp)!important;color:#2c1600!important;text-shadow:0 1px 0 rgba(255,244,200,.75)!important}
+body.ep.ug :is(.dpgo,.pmgo:not(.red),.mmabtn .ok,#mdash .dfr button:not(.no)){border-image-source:url(ui/bgreen.webp)!important;color:#f4ffe0!important;text-shadow:0 2px 2px #0a3006!important}
+body.ep.ug :is(.pmgo.red,#mdash .dfr button.no,#mdash .dlv,.bbtn.red){border-image-source:url(ui/bred.webp)!important;color:#ffe4d8!important}
+body.ep.ug :is(.btn,#mdash .dbtn,.pmgo,.dpgo,.mmabtn .ok){border-image-width:17px!important;overflow:visible;letter-spacing:.06em}
+body.ep.ug :is(.btn,#mdash .dbtn,.bbtn,.pmgo,.dpgo,#bar .sb,.dprnd,.pm2 button,#adm button,#wiki .wx,#shb,#mdash .dback):hover{filter:brightness(1.22) drop-shadow(0 0 9px rgba(255,190,90,.45))}
+body.ep.ug :is(.btn,#mdash .dbtn,.bbtn,.pmgo,.dpgo,#bar .sb):active{transform:translateY(2px);filter:brightness(.88)}
+body.ep.ug .btn::after{display:none}
+body.ep.ug .btn:disabled{opacity:1;filter:grayscale(.85) brightness(.62)}
+body.ep.ug #mdash .dback{left:8px;top:8px}
+/* большая кнопка «Играть» */
+body.ep.ug #mdash .dgo{background:none;clip-path:none;padding:0;border:1px solid transparent;border-image:url(ui/bgreen.webp) 60 fill/30px/4px stretch;overflow:visible}
+body.ep.ug #mdash .dgo span{background:none;clip-path:none;text-shadow:0 1px 0 #fff,0 3px 0 #1c5a14,0 5px 9px #000,0 0 26px rgba(240,255,170,.55)}
+body.ep.ug #mdash .dgo::after{display:none}
+body.ep.ug #mdash .dgo:hover{filter:brightness(1.2)}body.ep.ug #mdash .dgo:active{transform:translateY(2px)}
+/* ---- ячейки: скиллы, герои, пати ---- */
+body.ep.ug :is(#mdash .dsk,#mdash .dht,.ht,#mdash .dav,#mdash .dps,#uip .uh canvas,#uip .uk canvas,.dpsk,#mdash .dsa canvas,#sbd .sr>canvas,.sk2 canvas,.dcard.dswap canvas,.bcard canvas,.bhead canvas,.bheros button,.mmasq i,#mdash .ddb2 .wstage,.dpmap canvas){border:1px solid transparent!important;border-radius:3px!important;border-image:url(ui/slot.webp) 26/10px/4px stretch!important}
+body.ep.ug :is(#sk .sl){border:1px solid transparent!important;border-radius:4px!important;border-image:url(ui/slot.webp) 26/11px/4px stretch!important;box-shadow:0 3px 8px #000a!important}
+body.ep.ug :is(#mdash .dsk,#mdash .dht,.ht){box-shadow:0 5px 14px rgba(0,0,0,.65)}
+body.ep.ug .ht{overflow:visible;min-width:0;background:linear-gradient(180deg,rgba(60,52,70,.55),rgba(10,8,14,.9)),var(--lea) 0 0/130px}
+body.ep.ug .ht canvas{border-radius:3px}
+body.ep.ug .ht.sel{animation:none;filter:brightness(1.25) drop-shadow(0 0 12px #ffc85a);z-index:2}
+body.ep.ug #mdash .dgrid .dht{overflow:visible}body.ep.ug #mdash .dgrid .dht::before{display:none}
+body.ep.ug #mdash .dgrid .dht canvas{border-radius:2px}
+body.ep.ug #mdash .dhl{border:1px solid transparent;border-image:url(ui/port.webp) 60/22px/8px stretch;box-shadow:none;overflow:visible;cursor:grab;touch-action:pan-y}body.ep.ug #mdash .dhl:active{cursor:grabbing}
+body.ep.ug #mdash .dhl .dbig{display:none}
+body.ep.ug #mdash .dprof,body.ep.ug #mdash .dsec,body.ep.ug #mdash .dparty{background:linear-gradient(90deg,rgba(255,190,90,.12),transparent)!important;border-color:rgba(216,160,70,.28)!important}
+body.ep.ug #mdash details{border-color:rgba(216,160,70,.16)}
+body.ep.ug #mdash .dparty .dps{margin-bottom:12px}
+/* ---- сокровищница и снаряжение ---- */
+body.ep.ug .eqpg{background:linear-gradient(rgba(16,10,22,.55),rgba(8,5,12,.7)),var(--lea) 0 0/192px}
+body.ep.ug .tmn{background:linear-gradient(rgba(26,16,40,.6),rgba(8,5,12,.75)),var(--lea) 0 0/192px}body.ep.ug .tmn>.tpbg{opacity:.35}
+body.ep.ug :is(.tmk,.tpl,.tpr,.eqpg .eqrr,.trw){background:linear-gradient(180deg,rgba(96,68,38,.30),rgba(12,8,16,.5)),var(--lea) 0 0/160px;border:1px solid transparent!important;border-image:url(ui/thin.webp) 38/16px/5px stretch!important;overflow:visible;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+body.ep.ug .tmk{border-image:url(ui/port.webp) 60/20px/7px stretch!important}body.ep.ug .tmk:hover{filter:brightness(1.14)}body.ep.ug .tmnew{left:0;top:14px;transform:none;padding:4px 14px}
+body.ep.ug .eqpg .eqpv{overflow:visible;border:1px solid transparent;border-image:url(ui/port.webp) 60/22px/8px stretch}
+body.ep.ug :is(.eqpg .eqhs,.eqpg .eqk,.eqpg .eqc canvas,.trit,.tprh canvas,.tpcr){border:1px solid transparent!important;border-radius:3px;border-image:url(ui/slot.webp) 26/10px/4px stretch!important}
+body.ep.ug .eqpg .eqgr{gap:14px}body.ep.ug .eqpg .eqh2{gap:8px}body.ep.ug .eqpg .eqhs.on,body.ep.ug .eqpg .eqk.sel{filter:brightness(1.3) drop-shadow(0 0 8px #ffc85a);outline:0}
+body.ep.ug .eqpg .eqc{background:transparent;border-bottom:1px solid rgba(216,160,70,.16)}body.ep.ug .eqpg .eqc.on{background:linear-gradient(90deg,rgba(255,180,70,.28),transparent)}
+body.ep.ug :is(.eqpg .eqbt button,.tmf button,.trw button,.tpinfo button,.tpbuy){background:none!important;border:1px solid transparent!important;border-radius:4px!important;font-family:Georgia,serif;color:#f4e2b8!important;text-shadow:0 2px 2px #000;border-image:url(ui/bdark.webp) 46 fill/14px/3px stretch!important}
+body.ep.ug :is(.eqpg .eqbt button:last-child,.tmf button,.trw button:first-child,.tpbuy){border-image-source:url(ui/bgreen.webp)!important;color:#f4ffe0!important}
+body.ep.ug .tmh h2,body.ep.ug .tpg .tplogo h1,body.ep.ug .eqpg .eqr h3{font-family:Georgia,serif;background:none;-webkit-text-fill-color:currentColor;color:#ffdf9a;text-shadow:0 1px 0 #fff2c8,0 2px 0 #9a6418,0 3px 0 #5a360a,0 6px 14px #000;filter:none}
+/* ---- окно «Играть» ---- */
+body.ep.ug .pmw0{background:linear-gradient(180deg,rgba(74,52,30,.34),rgba(10,7,14,.40) 60%),var(--lea) 0 0/192px;border:1px solid transparent;border-image:url(ui/panel.webp) 110/30px/9px stretch;box-shadow:0 18px 46px rgba(0,0,0,.75);padding:6px 6px 12px;box-sizing:border-box}
+body.ep.ug .pmart{border-bottom:0}
+body.ep.ug .pms{background:none!important;border:1px solid transparent;border-image:url(ui/bdark.webp) 46 fill/13px/2px stretch}
+body.ep.ug .pms.on{border-image-source:url(ui/bdark.webp);filter:brightness(1.35)}body.ep.ug .pms.on .pmh{border-left:0;padding-left:16px;color:#ffe29a;text-shadow:0 0 12px rgba(255,190,80,.7)}
+body.ep.ug .pmh{color:#d8c8a6}body.ep.ug .pms.hot:not(.on){border-image-source:url(ui/bgreen.webp)}
+body.ep.ug .pmx{color:#ffe2a0;z-index:5}
+/* ---- поля ввода ---- */
+body.ep.ug :is(#chi input,#pwd input,#online input,#lobby input:not([type=checkbox]),#lobby select,#adm input,#adm select,.bform input,.bform textarea,.bform select,.fadd input){background:linear-gradient(#070509,#17110c)!important;border:1px solid transparent!important;border-image:url(ui/slot.webp) 26/9px/3px stretch!important;border-radius:3px!important;box-shadow:inset 0 3px 9px #000!important}
+/* ---- вики ---- */
+body.ep.ug #wkc :is(.wcard,.wh,.wm){border-image:url(ui/thin.webp) 38/14px/4px stretch}
+/* ---- матч: нижняя панель, портрет, карта, часы ---- */
+body.ep.ug #hud{background:linear-gradient(180deg,rgba(90,64,38,.42),rgba(8,6,12,.5) 70%),var(--lea) 0 0/176px!important;border:1px solid transparent!important;border-image:url(ui/panel.webp) 110/30px/9px 9px 0 stretch!important;border-radius:4px 4px 0 0!important;box-shadow:0 -8px 30px rgba(0,0,0,.65)!important}
+body.ep.ug #st{background:linear-gradient(rgba(6,4,9,.62),rgba(6,4,9,.38))!important;border:1px solid transparent!important;border-image:url(ui/thin.webp) 38/12px/3px stretch!important;box-shadow:none!important}
+body.ep.ug #por{box-shadow:none}
+body.ep.ug #por canvas{border:1px solid transparent;border-radius:3px;border-image:url(ui/port.webp) 60/21px/8px stretch;box-shadow:0 6px 16px #000}
+body.ep.ug #plv{left:-15px;bottom:-4px;width:38px;height:38px;line-height:38px;z-index:3;text-shadow:0 1px 3px #000}
+body.ep.ug #g.pc #mm,body.ep.ug #g.tab #mm{border:1px solid transparent!important;border-radius:3px!important;border-image:url(ui/port.webp) 60/21px/8px stretch!important;box-shadow:0 8px 24px #000c!important}
+body.ep.ug .bar{border-radius:4px!important;border:1px solid #000!important;box-shadow:0 0 0 1px #d8a040,0 0 0 2px #5a3a10,0 0 0 3px #000,0 3px 7px 2px #000a,inset 0 3px 6px rgba(0,0,0,.85)!important;background:#0a070c!important}
+body.ep.ug .bar::after{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.52) 16%,rgba(255,255,255,.10) 42%,rgba(0,0,0,.05) 58%,rgba(0,0,0,.48) 100%)}
+body.ep.ug #g #clk{background:none!important;border:1px solid transparent!important;border-image:url(ui/bdark.webp) 46 fill/14px/4px stretch!important;border-radius:3px!important;color:#ffe2a0;text-shadow:0 2px 3px #000}
+body.ep.ug #bar .sb.sq{padding:7px 9px}
+/* подбор героев */
+body.ep.ug #dpk{background:linear-gradient(rgba(8,6,16,.55),rgba(6,4,10,.82))}
+body.ep.ug .dptop{background:url(ui/beam.webp) 50% 100%/auto 60px repeat-x,linear-gradient(#1c130c,#2a1b10);border:0;padding-bottom:22px}
+body.ep.ug .dpbot{background:linear-gradient(rgba(74,52,30,.4),rgba(8,6,12,.5)),var(--lea) 0 0/176px;border:0;box-shadow:0 -1px 0 #d8a040,0 -3px 0 #2a1a08,0 -8px 26px #000}
+/* ---- телефон ---- */
+body.ep.ug :is(#acb,#frb,#fstb,#phtb,#trb,#bkb,#wkb,#ugm,#mub,#epmb){background:linear-gradient(rgba(74,52,30,.5),rgba(10,7,14,.6)),var(--lea) 0 0/96px!important;border:1px solid transparent!important;border-image:url(ui/slot.webp) 26/11px/4px stretch!important;border-radius:4px!important;box-shadow:0 5px 12px #000a!important;color:#ffdf9a!important}
+body.ep.ug #epmb.on{box-shadow:0 0 16px #ffbe50!important}
+body.ep.ug #ttl h1{color:#ffd77a;background:none;-webkit-text-fill-color:currentColor;text-shadow:0 1px 0 #fff3c0,0 3px 0 #a86c1c,0 5px 0 #5a360a,0 10px 20px #000}
+@media(max-width:700px){body.ep.ug .bar em{font-size:10.5px;left:7px}body.ep.ug :is(#set,#adm,#sbd .sp,#tpk .sp,#shp .sp,#uip,#pm .pbox,.pmw0){border-image-width:22px!important;border-image-outset:5px!important}body.ep.ug .acol{border-image-width:12px!important;border-image-outset:3px!important}}

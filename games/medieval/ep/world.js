@@ -1,7 +1,7 @@
 // Карта Enhanced+: рельеф, вода, лес, трава, постройки, огонь и дым
 import * as THREE from './three.module.min.js';
 import {GLTFLoader} from './GLTFLoader.js';
-import {SE,CE,clamp,lerp,sst,rng,vn,fbm,seg,U,objMat} from './util.js';
+import {SE,CE,clamp,lerp,sst,rng,vn,fbm,seg,U,objMat} from './util.js?v=354';
 const S=6,N=521,O0=-60,WL=-5;// сетка рельефа: шаг, точек, начало, уровень воды
 export const TCOL=[0x2f7dff,0xff3b2c,0x3fae45,0xb9bcc4];
 const CAMPS=[[832,89,0,70],[89,832,0,70],[971,555,1,55],[555,971,1,55],[2870,2400,1,55],[2400,2870,1,55],[1565,824,2,42],[824,1565,2,42],[2275,1267,2,42],[1267,2275,2,42]];
@@ -10,45 +10,23 @@ const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.oner
 const base=new URL('.',import.meta.url).href,ver=new URL(import.meta.url).search;
 export const loadGLB=f=>new GLTFLoader().loadAsync(base+'../models/'+f+ver);
 export async function geos(f){const g=await loadGLB(f),o={};g.scene.traverse(m=>{if(!m.isMesh)return;const s=m.scale.x,q=m.geometry,p=q.attributes.position,a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){a[i*3]=p.getX(i)*s;a[i*3+1]=p.getY(i)*s;a[i*3+2]=p.getZ(i)*s}q.setAttribute('position',new THREE.BufferAttribute(a,3));q.computeBoundingSphere();q.computeBoundingBox();o[m.name]=q});return o}
+const cache={};export const once=(k,f)=>cache[k]||(cache[k]=f());export const nature=()=>once('nat',()=>geos('nature.glb')),builds=()=>once('bld',()=>geos('build.glb')),grounds=()=>once('gr',()=>Promise.all([img(base+'ta.webp'+ver),img(base+'tn.webp'+ver)]));
 export const dWater=(x,y)=>{const a=(x-1500+y-1500)*.70711,b=(-x+1500+y-1500)*.70711,qx=Math.abs(a-733.5)-1387.5,qy=Math.abs(b)-42,r=qx>0&&qy>0?Math.hypot(qx,qy):Math.max(qx,qy);return Math.min(r,Math.hypot(x-1225,y-1225)-110,Math.hypot(x-3000,y-3000)-200)};
 const box=(x,y,cx,cy,hw,hh)=>{const a=Math.abs(x-cx)-hw,b=Math.abs(y-cy)-hh;return a>0&&b>0?Math.hypot(a,b):Math.max(a,b)};
 const dPave=(x,y)=>Math.min(box(x,y,240,2760,212,212),box(x,y,2760,240,212,212));
 const dFor=(x,y)=>Math.max(x-1338,y-1338,-Math.max(x-520,y-520));
 function dPath(x,y){let m=1e9;for(const p of LP)for(let i=1;i<p.length;i++)m=Math.min(m,seg(x,y,p[i-1],p[i])-78);for(const p of FP)for(let i=1;i<p.length;i++)m=Math.min(m,seg(x,y,p[i-1],p[i])-66);for(const c of CAMPS)m=Math.min(m,Math.hypot(x-c[0],y-c[1])-c[3]-6);
   m=Math.min(m,box(x,y,255,255,214,214));for(const q of POIS)m=Math.min(m,Math.hypot(x-q[0],y-q[1])-46);return m}
-export class World{
-constructor(scene,R3){this.s=scene;this.R=R3;this.g=new THREE.Group();scene.add(this.g);this.fields=[];this.lx=-1e9;this.ly=0;this.dyn=[];this.flags=[];this.t=0}
-async build(){
-  const [ta,tn,tw,nat,bld]=await Promise.all([img(base+'ta.webp'+ver),img(base+'tn.webp'+ver),img(base+'tw.webp'+ver),geos('nature.glb'),geos('build.glb')]);this.nat=nat;this.bld=bld;
-  this.relief();this.terrain(ta,tn);this.waterMesh(tw);await new Promise(r=>setTimeout(r));this.fx();this.vegetation();this.buildings()}
-// ---- высоты и маска поверхностей
-relief(){const H=this.H=new Float32Array(N*N),M=this.M=new Uint8Array(N*N*4),b=v=>clamp(Math.round(v+128),0,255);
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=O0+i*S,y=O0+j*S,o=j*N+i,dw=dWater(x,y),dp=dPath(x,y),dv=dPave(x,y),df=dFor(x,y),cd=cliffDist(x,y);
-    let h=(fbm(x*.011,y*.011,3)-.42)*13*sst(4,110,Math.min(dp,dw-14,dv))+(vn(x*.045,y*.045)-.5)*2.2*sst(0,30,Math.min(dp,dv));h-=1.3*sst(8,-14,dp);if(dv<0)h=.6;
-    const ford=sst(150,70,Math.hypot(x-1225,y-1225));if(dw<24)h=lerp(h,-14*(1-.40*ford),sst(17,-24,dw));
-    if(cd<14){const n=(fbm(x*.03,y*.03,3)-.5)*34,n2=(fbm(x*.021+9,y*.021,3)-.5)*40;h+=50*sst(2,-9,cd+Math.min(n,6)+4)+44*sst(-26,-36,cd+n2)+(fbm(x*.05,y*.05,2)-.5)*10*sst(-6,-20,cd)}
-    H[o]=h;M[o*4]=b(dp);M[o*4+1]=b(dw);M[o*4+2]=b(df/2);M[o*4+3]=b(dv)}
-  const t=this.mask=new THREE.DataTexture(M,N,N,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true}
-raw(x,y){const fx=clamp((x-O0)/S,0,N-1.001),fy=clamp((y-O0)/S,0,N-1.001),i=fx|0,j=fy|0,u=fx-i,v=fy-j,o=j*N+i,H=this.H;return u+v<1?H[o]+(H[o+1]-H[o])*u+(H[o+N]-H[o])*v:H[o+N+1]+(H[o+N]-H[o+N+1])*(1-u)+(H[o+1]-H[o+N+1])*(1-v)}
-deck(x,y){for(const b of BRY){const dx=x-b[0],dy=y-b[1],lx=(dx-dy)*.70711,ly=(dx+dy)*.70711;if(Math.abs(lx)<113&&Math.abs(ly)<96)return 5.8+9*Math.cos(clamp(lx/110,-1,1)*Math.PI/2)}return null}
-h(x,y){const d=this.deck(x,y);if(d!==null)return d;const h=this.raw(x,y);return Math.max(h,WL-7)}
-arr(im,srgb){const n=im.width,l=im.height/n,c=document.createElement('canvas');c.width=n;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const t=new THREE.DataArrayTexture(new Uint8Array(x.getImageData(0,0,n,im.height).data.buffer),n,n,l);
-  t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(4,this.R.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t}
-decals(){const c=document.createElement('canvas');c.width=c.height=1040;const x=c.getContext('2d'),k=1040/3120,P=v=>(v-O0)*k;x.fillStyle='#000';x.fillRect(0,0,1040,1040);x.globalCompositeOperation='lighter';
-  const rad=(a,b,r,al,ch,sq=.9)=>{x.save();x.translate(P(a),P(b));x.scale(1,sq);const g=x.createRadialGradient(0,0,0,0,0,r*k),f=q=>ch?`rgba(0,255,0,${q})`:`rgba(255,0,0,${q})`;g.addColorStop(0,f(al));g.addColorStop(.45,f(al*.7));g.addColorStop(1,f(0));x.fillStyle=g;x.fillRect(-r*k,-r*k,r*k*2,r*k*2);x.restore()};
-  for(const t of TREES){rad(t.x+t.r*.12,t.y+t.r*.05,t.r*1.25,.55,0);rad(t.x,t.y+3,t.r*.75,.5,1)}
-  const rc=(a,b,w,h,al)=>{x.save();x.shadowColor=`rgba(255,0,0,${al})`;x.shadowBlur=16*k;x.shadowOffsetX=5000;x.fillStyle='#f00';x.fillRect(P(a)-w*k/2-5000,P(b)-h*k/2,w*k,h*k);x.restore()};
-  for(const t of TOWERS)rad(t.x,t.y+6,56,.9,0);for(const q of KC)rc(q.x,q.y+4,138,92,.85);for(const [a,b] of [[380,2750],[130,2620],[2750,380],[2620,130]])rc(a,b,84,48,.8);for(const [a,b] of [[110,2890],[2890,110]])rc(a,b,88,52,.8);
-  for(const w of WALLS)rc(w[0]+w[2]/2,w[1]+w[3]/2,w[2]+10,w[3]+10,.7);for(const o of OUT)rad(o.x,o.y+4,52,.8,0);for(const a of ALT)rad(a.x,a.y+4,60,.7,0);rc(CH.x,CH.y+4,86,60,.8);for(const [a,b] of [[120,120],[120,330],[330,120],[330,330]])rc(a,b+4,76,52,.8);for(const [a,b] of [[MER.x,MER.y],[MER.y,MER.x]])rc(a,b+6,86,34,.6);
-  const t=new THREE.CanvasTexture(c);t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;return t}
-terrain(ta,tn){const A=this.tA=this.arr(ta,1),B=this.tN=this.arr(tn,0),D=this.decals(),H=this.H,CH_=40,m=new THREE.MeshStandardMaterial({roughness:.95,metalness:0,envMapIntensity:.55});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tM:{value:this.mask},tD:{value:D},tA:{value:A},tN:{value:B},uTime:U.time});
+export function texArr(im,srgb,R3){const n=im.width,l=im.height/n,c=document.createElement('canvas');c.width=n;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const t=new THREE.DataArrayTexture(new Uint8Array(x.getImageData(0,0,n,im.height).data.buffer),n,n,l);
+  t.format=THREE.RGBAFormat;t.type=THREE.UnsignedByteType;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(4,R3.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t}
+export function groundMat(tA,tN,mask,decal,o,st,n,dsz){const m=new THREE.MeshStandardMaterial({roughness:.95,metalness:0,envMapIntensity:.55});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tM:{value:mask},tD:{value:decal},tA:{value:tA},tN:{value:tN},uTime:U.time,uMp:{value:new THREE.Vector4(-o+st/2,1/(n*st),-o,1/dsz)}});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp,vNw;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=position;vNw=normal;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vWp,vNw;uniform sampler2D tM,tD;uniform mediump sampler2DArray tA,tN;uniform float uTime;vec3 gN;float gR;
+varying vec3 vWp,vNw;uniform sampler2D tM,tD;uniform mediump sampler2DArray tA,tN;uniform float uTime;uniform vec4 uMp;vec3 gN;float gR;
 float vno(vec2 p,float l){return textureLod(tN,vec3(p,l),2.).b;}`)
     .replace('#include <map_fragment>',`
-vec2 p2=vec2(vWp.x,vWp.z*${SE.toFixed(6)});vec4 mk=texture2D(tM,(p2+${(-O0).toFixed(1)}+${(S/2).toFixed(1)})/${(N*S).toFixed(1)})*255.-128.;vec4 dk=texture2D(tD,(p2+${(-O0).toFixed(1)})/3120.);
+vec2 p2=vec2(vWp.x,vWp.z*${SE.toFixed(6)});vec4 mk=texture2D(tM,(p2+uMp.x)*uMp.y)*255.-128.;vec4 dk=texture2D(tD,(p2+uMp.z)*uMp.w);
 vec3 Ng=normalize(vNw);float n1=vno(vWp.xz*.0011,1.)-.5,n2=vno(vWp.xz*.0043+.3,4.)-.5,n3=vno(vWp.xz*.0125+.7,1.)-.5;
 float ed=(n1*34.+n2*20.+n3*10.);
 float wF=smoothstep(26.,-60.,mk.b*2.+ed*1.6),wD=smoothstep(9.,-13.,mk.r+ed*.9),wS=smoothstep(24.,6.,mk.g+ed*.45),wC=smoothstep(2.,-3.,mk.a+n3*8.),wR=smoothstep(.80,.60,Ng.y+n2*.10);
@@ -65,7 +43,32 @@ float mac=n1*1.2+n2*.8;vec3 gt=mix(vec3(.74,.88,.74),vec3(1.22,1.10,.78),clamp(.
 col*=mix(1.,.80,wF*(1.-wD*.6));float wet=smoothstep(9.,-3.,mk.g+ed*.2);col*=mix(1.,.62,wet);
 col=mix(col,col*vec3(.93,.90,.86),w3);col*=1.-.50*clamp(dk.r*1.25,0.,1.);col*=.72+.40*hs;
 gN=normalize(Ng+vec3(nn.x,0.,nn.y)*1.05);gR=mix(.95,.55,max(wet,w3*.35));diffuseColor.rgb*=col;`)
-    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gN,0.)).xyz);')};
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;').replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gN,0.)).xyz);')};return m}
+export class World{
+constructor(scene,R3){this.s=scene;this.R=R3;this.g=new THREE.Group();scene.add(this.g);this.fields=[];this.lx=-1e9;this.ly=0;this.dyn=[];this.flags=[];this.t=0}
+async build(){
+  const [ta,tn,tw,nat,bld]=await Promise.all([grounds().then(q=>q[0]),grounds().then(q=>q[1]),img(base+'tw.webp'+ver),nature(),builds()]);this.nat=nat;this.bld=bld;
+  this.relief();this.terrain(ta,tn);this.waterMesh(tw);await new Promise(r=>setTimeout(r));this.fx();this.vegetation();this.buildings()}
+// ---- высоты и маска поверхностей
+relief(){const H=this.H=new Float32Array(N*N),M=this.M=new Uint8Array(N*N*4),b=v=>clamp(Math.round(v+128),0,255);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=O0+i*S,y=O0+j*S,o=j*N+i,dw=dWater(x,y),dp=dPath(x,y),dv=dPave(x,y),df=dFor(x,y),cd=cliffDist(x,y);
+    let h=(fbm(x*.011,y*.011,3)-.42)*13*sst(4,110,Math.min(dp,dw-14,dv))+(vn(x*.045,y*.045)-.5)*2.2*sst(0,30,Math.min(dp,dv));h-=1.3*sst(8,-14,dp);if(dv<0)h=.6;
+    const ford=sst(150,70,Math.hypot(x-1225,y-1225));if(dw<24)h=lerp(h,-14*(1-.40*ford),sst(17,-24,dw));
+    if(cd<14){const n=(fbm(x*.03,y*.03,3)-.5)*34,n2=(fbm(x*.021+9,y*.021,3)-.5)*40;h+=50*sst(2,-9,cd+Math.min(n,6)+4)+44*sst(-26,-36,cd+n2)+(fbm(x*.05,y*.05,2)-.5)*10*sst(-6,-20,cd)}
+    H[o]=h;M[o*4]=b(dp);M[o*4+1]=b(dw);M[o*4+2]=b(df/2);M[o*4+3]=b(dv)}
+  const t=this.mask=new THREE.DataTexture(M,N,N,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true}
+raw(x,y){const fx=clamp((x-O0)/S,0,N-1.001),fy=clamp((y-O0)/S,0,N-1.001),i=fx|0,j=fy|0,u=fx-i,v=fy-j,o=j*N+i,H=this.H;return u+v<1?H[o]+(H[o+1]-H[o])*u+(H[o+N]-H[o])*v:H[o+N+1]+(H[o+N]-H[o+N+1])*(1-u)+(H[o+1]-H[o+N+1])*(1-v)}
+deck(x,y){for(const b of BRY){const dx=x-b[0],dy=y-b[1],lx=(dx-dy)*.70711,ly=(dx+dy)*.70711;if(Math.abs(lx)<113&&Math.abs(ly)<96)return 5.8+9*Math.cos(clamp(lx/110,-1,1)*Math.PI/2)}return null}
+h(x,y){const d=this.deck(x,y);if(d!==null)return d;const h=this.raw(x,y);return Math.max(h,WL-7)}
+arr(im,srgb){return once('arr'+srgb,()=>texArr(im,srgb,this.R))}
+decals(){const c=document.createElement('canvas');c.width=c.height=1040;const x=c.getContext('2d'),k=1040/3120,P=v=>(v-O0)*k;x.fillStyle='#000';x.fillRect(0,0,1040,1040);x.globalCompositeOperation='lighter';
+  const rad=(a,b,r,al,ch,sq=.9)=>{x.save();x.translate(P(a),P(b));x.scale(1,sq);const g=x.createRadialGradient(0,0,0,0,0,r*k),f=q=>ch?`rgba(0,255,0,${q})`:`rgba(255,0,0,${q})`;g.addColorStop(0,f(al));g.addColorStop(.45,f(al*.7));g.addColorStop(1,f(0));x.fillStyle=g;x.fillRect(-r*k,-r*k,r*k*2,r*k*2);x.restore()};
+  for(const t of TREES){rad(t.x+t.r*.12,t.y+t.r*.05,t.r*1.25,.55,0);rad(t.x,t.y+3,t.r*.75,.5,1)}
+  const rc=(a,b,w,h,al)=>{x.save();x.shadowColor=`rgba(255,0,0,${al})`;x.shadowBlur=16*k;x.shadowOffsetX=5000;x.fillStyle='#f00';x.fillRect(P(a)-w*k/2-5000,P(b)-h*k/2,w*k,h*k);x.restore()};
+  for(const t of TOWERS)rad(t.x,t.y+6,56,.9,0);for(const q of KC)rc(q.x,q.y+4,138,92,.85);for(const [a,b] of [[380,2750],[130,2620],[2750,380],[2620,130]])rc(a,b,84,48,.8);for(const [a,b] of [[110,2890],[2890,110]])rc(a,b,88,52,.8);
+  for(const w of WALLS)rc(w[0]+w[2]/2,w[1]+w[3]/2,w[2]+10,w[3]+10,.7);for(const o of OUT)rad(o.x,o.y+4,52,.8,0);for(const a of ALT)rad(a.x,a.y+4,60,.7,0);rc(CH.x,CH.y+4,86,60,.8);for(const [a,b] of [[120,120],[120,330],[330,120],[330,330]])rc(a,b+4,76,52,.8);for(const [a,b] of [[MER.x,MER.y],[MER.y,MER.x]])rc(a,b+6,86,34,.6);
+  const t=new THREE.CanvasTexture(c);t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;return t}
+terrain(ta,tn){const A=this.tA=this.arr(ta,1),B=this.tN=this.arr(tn,0),D=this.decals(),H=this.H,CH_=40,m=groundMat(A,B,this.mask,D,O0,S,N,3120);
   const at=(i,j)=>H[clamp(j,0,N-1)*N+clamp(i,0,N-1)];const ix=[];const w=CH_+1;for(let j=0;j<CH_;j++)for(let i=0;i<CH_;i++){const a=j*w+i,b=a+1,c=a+w,d=c+1;ix.push(a,c,b,b,c,d)}const I=new THREE.BufferAttribute(new Uint16Array(ix),1);
   for(let cj=0;cj<13;cj++)for(let ci=0;ci<13;ci++){const p=new Float32Array(w*w*3),n=new Float32Array(w*w*3);let q=0;for(let j=0;j<=CH_;j++)for(let i=0;i<=CH_;i++){const a=ci*CH_+i,b=cj*CH_+j;p[q]=O0+a*S;p[q+1]=at(a,b);p[q+2]=(O0+b*S)/SE;const nx=(at(a-1,b)-at(a+1,b))/(2*S),nz=(at(a,b-1)-at(a,b+1))/(2*S/SE),l=Math.hypot(nx,1,nz);n[q]=nx/l;n[q+1]=1/l;n[q+2]=nz/l;q+=3}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setIndex(I);g.computeBoundingSphere();const o=new THREE.Mesh(g,m);o.receiveShadow=true;o.castShadow=ci>1&&ci<7&&cj>1&&cj<7;o.matrixAutoUpdate=false;this.g.add(o)}}
