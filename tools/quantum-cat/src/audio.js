@@ -3,9 +3,10 @@ export const SR = 24000;
 let AC = null, master, boxBus, sfxBus, boxAn; const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 export function ac() {
   if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); master = AC.createDynamicsCompressor(); master.threshold.value = -10; master.connect(AC.destination);
-    boxBus = AC.createGain(); boxAn = AC.createAnalyser(); boxAn.fftSize = 1024; boxBus.connect(boxAn); boxAn.connect(master); sfxBus = AC.createGain(); sfxBus.gain.value = .5; sfxBus.connect(master); }
+    boxBus = AC.createGain(); boxAn = AC.createAnalyser(); boxAn.fftSize = 1024; boxBus.connect(boxAn); boxAn.connect(master); sfxBus = AC.createGain(); sfxBus.gain.value = .5; sfxBus.connect(master); try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }
   if (AC.state !== 'running') AC.resume().catch(() => {}); return AC;
 }
+export const muted = () => !AC || AC.state !== 'running';
 const tmp = new Float32Array(1024);
 export function anLevel(an) { if (!an) return 0; an.getFloatTimeDomainData(tmp.length === an.fftSize ? tmp : an.b || (an.b = new Float32Array(an.fftSize))); const b = tmp.length === an.fftSize ? tmp : an.b; let s = 0; for (let i = 0; i < b.length; i++) s += b[i] * b[i]; return cl((Math.sqrt(s / b.length) - .008) * 6.5, 0, 1); }
 export const boxLevel = () => anLevel(boxAn);
@@ -16,6 +17,7 @@ export const MIC = { on: false, stream: null, live: null, an: null, rec: null, p
 const WK = `class C extends AudioWorkletProcessor{process(i){const c=i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('cap',C)`;
 export async function openMic() {
   if (MIC.on) return true; ac();
+  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
   try { MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
   catch (e) { MIC.err = e && e.name === 'NotFoundError' ? 'Микрофон не найден.' : /Android/i.test(navigator.userAgent) ? 'Микрофон закрыт. Настройки телефона → Приложения → Chrome → Разрешения → Микрофон, потом перезапусти игру.' : /iPad|iPhone|Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'Микрофон закрыт. Нажми «аА» в адресной строке → Настройки веб-сайта → Микрофон → Разрешить.' : 'Нет доступа к микрофону. Разреши его в настройках сайта и нажми ещё раз.'; return false; }
   const src = AC.createMediaStreamSource(MIC.stream); MIC.an = AC.createAnalyser(); MIC.an.fftSize = 1024; src.connect(MIC.an);
@@ -41,12 +43,8 @@ const rms = f => { let s = 0, n = 0; for (let i = 0; i < f.length; i += 2) if (M
 export function trim(f, th = .012) { const w = 240; let a = 0, b = f.length; const e = i => { let m = 0; for (let k = i; k < Math.min(f.length, i + w); k++) m = Math.max(m, Math.abs(f[k])); return m; }; while (a < b && e(a) < th) a += w; while (b > a && e(Math.max(0, b - w)) < th) b -= w; a = Math.max(0, a - 1200); b = Math.min(f.length, b + 2000); return b - a < 1600 ? f.slice(0, 0) : f.slice(a, b); }
 export function norm(f, t = .13) { const g = Math.min(14, t / (rms(f) || 1)), o = new Float32Array(f.length); for (let i = 0; i < f.length; i++) o[i] = Math.tanh(f[i] * g * 1.1) / 1.1; return o; }
 function bq(f, type, fr, q = .707) { const w = 2 * Math.PI * fr / SR, c = Math.cos(w), al = Math.sin(w) / 2 / q; let b0, b1, b2, a0 = 1 + al, a1 = -2 * c, a2 = 1 - al; if (type === 'hp') { b0 = (1 + c) / 2; b1 = -1 - c; b2 = b0; } else { b0 = (1 - c) / 2; b1 = 1 - c; b2 = b0; } const o = new Float32Array(f.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < f.length; i++) { const x = f[i], y = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0; x2 = x1; x1 = x; y2 = y1; y1 = y; o[i] = y; } return o; }
-// высота голоса без изменения скорости (WSOLA + пересэмплирование)
-export function pitch(f, semi) {
-  if (!semi || f.length < 4000) return f; const p = Math.pow(2, semi / 12), N = 960, H = N / 2, S = 240, out = new Float32Array(Math.ceil(f.length * p) + N), win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
-  let pos = 0, o = 0; while (o + N < out.length) { const ideal = Math.round(o / p); if (ideal + N + S >= f.length) break; let best = ideal, bv = -1e9; if (o) for (let d = -S; d <= S; d += 4) { const a = ideal + d; if (a < 0 || a + H >= f.length) continue; let c = 0; for (let k = 0; k < H; k += 5) c += f[a + k] * f[pos + H + k]; if (c > bv) { bv = c; best = a; } } for (let k = 0; k < N; k++) out[o + k] += f[best + k] * win[k]; pos = best; o += H; if (pos + H * 2 + S >= f.length) break; }
-  const L = Math.floor(o / p), r = new Float32Array(L); for (let i = 0; i < L; i++) { const x = i * p, k = x | 0; r[i] = out[k] + (out[k + 1] - out[k]) * (x - k); } return r;
-}
+import { pitch } from './dsp.js';
+export { pitch };
 // одинаковая обработка для живого и для ИИ: по качеству звука их не различить
 export function boxify(f, mods = []) {
   f = norm(trim(f)); if (!f.length) return f; if (mods.includes('short')) f = f.slice(0, SR * 3); if (mods.includes('helium')) f = pitch(f, 6); if (mods.includes('bass')) f = pitch(f, -5);

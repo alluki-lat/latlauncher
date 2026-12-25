@@ -31,3 +31,4 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 @media(max-height:520px) and (min-aspect-ratio:9/10){#panel{padding:10px 14px;max-height:74%}.hold{min-height:48px}h2{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.mod,.hold.on svg{animation:none}}
 .tone button{padding:0 9px;min-width:0;font-size:14.5px}.aic{gap:6px}
+.vcp{font-style:normal;font-weight:600}.say.wt{display:grid;gap:2px;background:rgba(255,247,228,.5);border-radius:10px;padding:9px 13px}.say.wt .vcp{font:700 16px var(--mk)}

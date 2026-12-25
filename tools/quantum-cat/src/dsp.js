@@ -1,0 +1,8 @@
+// высота голоса без изменения скорости (WSOLA + пересэмплирование)
+export function pitch(f, semi, SR = 24000) {
+  if (!semi || f.length < 4000) return f; const p = Math.pow(2, semi / 12), N = Math.round(SR * .02) * 2, H = N / 2, S = Math.round(SR * .01), out = new Float32Array(Math.ceil(f.length * p) + N), win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+  let pos = 0, o = 0; while (o + N < out.length) { const ideal = Math.round(o / p); if (ideal + N + S >= f.length) break; let best = ideal, bv = -1e9; if (o) for (let d = -S; d <= S; d += 4) { const a = ideal + d; if (a < 0 || a + H >= f.length) continue; let c = 0; for (let k = 0; k < H; k += 5) c += f[a + k] * f[pos + H + k]; if (c > bv) { bv = c; best = a; } } for (let k = 0; k < N; k++) out[o + k] += f[best + k] * win[k]; pos = best; o += H; if (pos + H * 2 + S >= f.length) break; }
+  const L = Math.floor(o / p), r = new Float32Array(L); for (let i = 0; i < L; i++) { const x = i * p, k = x | 0; r[i] = out[k] + (out[k + 1] - out[k]) * (x - k); } return r;
+}
+// простое качественное пересэмплирование для воркера (окно sinc)
+export function resampleTo(f, a, b) { if (a === b) return f; const r = a / b, n = Math.floor(f.length / r), o = new Float32Array(n), c = Math.min(1, b / a), W = 12; for (let i = 0; i < n; i++) { const x = i * r, k0 = Math.ceil(x - W / c), k1 = Math.floor(x + W / c); let s = 0, w = 0; for (let k = Math.max(0, k0); k <= Math.min(f.length - 1, k1); k++) { const d = (x - k) * c, h = d === 0 ? 1 : Math.sin(Math.PI * d) / (Math.PI * d) * (.5 + .5 * Math.cos(Math.PI * d / W)); s += f[k] * h; w += h; } o[i] = w ? s / w : 0; } return o; }

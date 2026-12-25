@@ -1,6 +1,7 @@
 import subprocess,sys,os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 subprocess.run('npx esbuild src/main.js --bundle --minify --charset=utf8 --format=iife --target=safari15 --loader:.bin=binary --outfile=out/main.js --log-level=warning',shell=True,check=True)
+subprocess.run('npx esbuild src/vc-worker.js --bundle --minify --charset=utf8 --format=esm --target=safari15 --external:node:* --outfile=vc/worker.js --log-level=warning',shell=True,check=True)
 R=lambda p:open(p,encoding='utf8').read()
 # общий блок <!--nozoom--> (масштаб, полный экран на планшетах) всегда берём свежий из лаунчера
 L=next((p for p in (os.environ.get('LAT','')+'/index.html','../../index.html') if os.path.exists(p) and '<!--nozoom-->' in R(p)),None)
