@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><!--nozoom--><style>html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><script>(function(){try{var c="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover",f=function(){var L=document.querySelectorAll("meta[name=viewport]");if(!L.length){var m=document.createElement("meta");m.name="viewport";(document.head||document.documentElement).appendChild(m);L=[m]}for(var i=0;i<L.length;i++)if(L[i].getAttribute("content")!==c)L[i].setAttribute("content",c)};f();document.addEventListener("DOMContentLoaded",f);addEventListener("load",f);var p=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},{passive:false})}catch(e){}})()</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta charset="utf-8"><!--nozoom--><style>html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><script>(function(){try{var c="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no",f=function(k){var v=k?c.replace("initial-scale=1,","initial-scale=1.0,"):c,L=document.querySelectorAll("meta[name=viewport]");if(!L.length){var m=document.createElement("meta");m.name="viewport";(document.head||document.documentElement).appendChild(m);L=[m]}for(var i=0;i<L.length;i++)if(L[i].getAttribute("content")!==v)L[i].setAttribute("content",v)};f();document.addEventListener("DOMContentLoaded",function(){f()});addEventListener("load",function(){f()});var vv=window.visualViewport,t=0;if(vv){var g=function(){if(!t&&Math.abs(vv.scale-1)>.01){t=1;f(1);setTimeout(function(){f();t=0},80)}};vv.addEventListener("resize",g);addEventListener("pageshow",g);addEventListener("load",g);setInterval(g,1500)}var p=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},{passive:false})}catch(e){}})()</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <title>LAT Launcher</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -58,6 +58,8 @@ svg{flex:none}
 #tb a.on{color:var(--a1)}
 #tb .bdg{position:absolute;top:-3px;left:calc(50% + 6px);margin:0}
 /* ---- библиотека ---- */
+#a2hs{max-width:1524px;margin:14px auto 0;display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#1d3b57,#18283a);border:1px solid #2f5a80;border-radius:4px;padding:10px 12px 10px 14px;font-size:14px;color:#d3e4f2}#a2hs svg{color:var(--a1)}#a2hs span{flex:1}#a2hs b{color:#fff}#a2hs button{padding:6px 10px;flex:none}
+@media(max-width:1559px){#a2hs{margin:14px 18px 0}}@media(max-width:999px){#a2hs{margin:12px 14px 0;font-size:13px}}
 #ban{display:none;max-width:1560px;margin:14px auto 0;color:#ffc2c8;background:#3a1420;border:1px solid #84303a;border-radius:3px;padding:10px 14px;font-size:14px}
 #lib{max-width:1560px;margin:0 auto;display:grid;grid-template-columns:262px minmax(0,1fr);grid-template-areas:"side hero" "side info" "side tiles" "side x";grid-template-rows:auto auto auto 1fr;gap:0 22px;padding:18px 18px 50px}
 @media(min-width:1300px){#lib{grid-template-columns:262px minmax(0,1fr) 260px;grid-template-areas:"side hero rail" "side info rail" "side tiles rail" "side x rail"}}
@@ -229,6 +231,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--a2);box-shadow:0 0 0 3px
 <body>
 <header id="top"><div class="tin"><div class="logo" onclick="setPage('lib')"><img src="icon.svg" alt=""><b>LAT</b></div><nav id="nav"></nav><span class="sp"></span><button id="fsb" onclick="appFs()" title="Полный экран (F11)" aria-label="Полный экран"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a id="dl" href="https://github.com/alluki-lat/latlauncher/releases/latest" target="_blank" rel="noopener" title="Скачать программу для Windows"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Скачать для ПК</a><div class="me out" id="me" onclick="openAcc()">Войти</div></div></header>
 <div id="ban"></div>
+<div id="a2hs" hidden><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 15V3m0 0L8 7m4-4l4 4M6 11H5a2 2 0 00-2 2v7a2 2 0 002 2h14a2 2 0 002-2v-7a2 2 0 00-2-2h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Без панели браузера сверху.</b> Открой сайт в Safari, нажми «Поделиться» → «На экран «Домой»» и запускай LAT с иконки — игры будут на весь экран.</span><button class="ghost" onclick="a2hsOff()" aria-label="Скрыть">✕</button></div>
 <section id="lib">
  <aside id="side"><div class="srch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="gsq" type="search" placeholder="Поиск игр" autocomplete="off" oninput="GSQ=this.value;renderGames()"></div><nav class="tabs gt" id="gt" hidden></nav><div id="slist"></div></aside>
  <div id="hero"><div class="empty">Загрузка…</div></div>
@@ -455,8 +458,12 @@ addEventListener('keydown',e=>{if(IN_APP&&e.key==='F11'){e.preventDefault();appF
 let DEF=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});
 try{caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}catch(e){}
-function paintInst(){const f=$('fsb');if(f)f.style.display=IN_APP?'inline-flex':'none';const d=$('dl');if(d)d.style.display=(IN_APP||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))?'none':'inline-flex'}
+function paintInst(){const f=$('fsb');if(f)f.style.display=IN_APP?'inline-flex':'none';const d=$('dl');if(d)d.style.display=(IN_APP||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))?'none':'inline-flex'}
 paintInst();
+/* ===== iPhone/iPad: подсказка «На экран Домой» (так нет панели браузера сверху) ===== */
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function a2hsOff(){try{localStorage.setItem('lat.a2hs','1')}catch(e){}$('a2hs').hidden=true}
+(()=>{let off=false;try{off=localStorage.getItem('lat.a2hs')==='1'}catch(e){}$('a2hs').hidden=!(IOS&&!standalone()&&!IN_APP&&!off)})();
 /* ===== Друзья (добавление и заявки; приглашения в пати — в самой игре) ===== */
 const FRS={list:null,inc:[],out:[],err:'',msg:'',busy:0,t:0,seen:{},av:{}};
 const frKey=(a,b)=>a<b?a+'_'+b:b+'_'+a;
