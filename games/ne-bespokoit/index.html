@@ -281,6 +281,9 @@ html.rot{--st:env(safe-area-inset-right,0px);--sr:env(safe-area-inset-bottom,0px
 html.rot #menu,html.rot .sheet,html.rot .sheet *,html.rot #menu *,html.rot #dead,html.rot #win{touch-action:pan-x pan-y}
 #rotb{display:none;position:fixed;z-index:21;right:calc(12px + var(--sr));top:calc(12px + var(--st));align-items:center;gap:9px;min-height:46px;padding:0 16px 0 12px;border:0;border-radius:23px;background:rgba(24,12,6,.82);box-shadow:0 0 0 1.5px #a8772f inset,0 3px 10px rgba(0,0,0,.45);color:#ffe7bd;font:600 15px/1 "Fira Sans Condensed",system-ui,sans-serif}#rotb:active{transform:scale(.97)}#rotb svg{flex:none}
 .touch #menu.on~#rotb{display:flex}
+.kr{grid-template-columns:repeat(4,1fr)}@media(max-width:500px){.kr{grid-template-columns:repeat(2,1fr)}}
+.fcs{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:10px 0 6px}#mbody .fcs button{position:relative;display:block;padding:0;border:2px solid #7a5526;border-radius:9px;background:#140a06;overflow:hidden;box-shadow:0 3px 8px #000a,inset 0 0 0 1px #0008;aspect-ratio:5/6;transition:transform .15s,filter .15s,border-color .15s;filter:brightness(.8) saturate(.9)}#mbody .fcs i{position:absolute;inset:0;background:url(ui/faces.webp) 0 0/800% 100%}#mbody .fcs b{position:absolute;left:0;right:0;bottom:0;padding:14px 2px 5px;font:700 15px/1.1 var(--fb);color:#ffe7bd;text-shadow:0 1.5px 2px #000,0 0 6px #000;background:linear-gradient(transparent,#0d0603e0 65%);text-align:center}#mbody .fcs button:hover{filter:brightness(1.02);transform:translateY(-2px)}#mbody .fcs button.on{border-color:#ffd978;filter:none;box-shadow:0 0 0 2px #ffcf5a66,0 0 18px #ffb64388,inset 0 0 0 1px #0008}#mbody .fcs button:focus-visible{outline:3px solid #ffe9a6;outline-offset:2px}.fcd{margin:8px 0 2px;font:500 17px/1.3 var(--fb);color:#f3dfb8;text-shadow:0 1px 3px #000}.fcd b{color:#ffd978}@media(max-width:380px){.fcs{gap:6px}#mbody .fcs b{font-size:13.5px}}
+#menu.on.mm-face h1{display:none}@media(orientation:portrait){#menu.on.mm-face{justify-content:flex-end;padding-bottom:calc(34px + var(--sb))}}@media(max-height:460px){#menu.on.mm-face h2{margin:0 0 2px;font-size:22px}.fcs{gap:7px;margin:6px 0 4px}#mbody .fcs button{aspect-ratio:1/1}#mbody .fcs i{background-size:800% 120%;background-position-y:22%!important}.fcd{margin:4px 0 0;font-size:15.5px}#menu.on.mm-face .back{margin-top:6px}}
 </style></head><body>
 <canvas id="cv" tabindex="-1"></canvas>
 <div id="load"><div class="logo" role="img" aria-label="Don't Disturb"><i class="l0"></i><i class="l1"></i><i class="l2"></i></div><span>Готовим ваш номер…</span><div class="lbar"><i id="lb"></i></div></div>
@@ -312,7 +315,7 @@ html.rot #menu,html.rot .sheet,html.rot .sheet *,html.rot #menu *,html.rot #dead
 <script type="module">
 import * as THREE from 'three';
 // ===== Don’t Disturb: общее, материалы, построитель геометрии =====
-const VER=12,C=3,H=3,CH=27,PMAX=4;
+const VER=13,C=3,H=3,CH=27,PMAX=4;
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,PI=Math.PI,TAU=PI*2,sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -367,7 +370,7 @@ float bkI=1.;
 vColor*=mix(vec3(1.),instanceColor,aX.x);bkI=instanceColor.r;
 #endif
 #ifdef BKTINT
-vColor*=mix(vec3(1.),uTint,aX.x);
+vColor*=aX.x>2.5?uT3:aX.x>1.5?uT2:mix(vec3(1.),uTint,aX.x);
 #endif
 `;
 const VB=`
@@ -406,7 +409,7 @@ if(aX.y>37.5&&aX.y<38.5)vTx+=instanceColor.gb;
 }
 #include <project_vertex>
 `;
-const CHN=10;
+const CHN=11;
 const FPC=`
 uniform sampler2DArray uCa;uniform sampler2DArray uCn;uniform float uCM;varying vec3 vSk0;varying vec3 vSk1;varying vec3 vSk2;vec4 bkC;
 `;
@@ -479,8 +482,8 @@ totalEmissiveRadiance+=ge;}
 `;
 function bkMat(o={}){const P={vertexColors:true};const hq=SET.q>0;const m=hq?new THREE.MeshStandardMaterial(Object.assign({roughness:1,metalness:0},P)):new THREE.MeshLambertMaterial(P);
  m.defines=Object.assign(m.defines||{},{USE_UV:''});if(hq)m.defines.HQ='';if(o.arch)m.defines.ARCH='';if(o.skin){m.defines.BKSKIN='';m.defines.BKTINT=''}if(o.skin||o.vm)m.defines.BKCH='';
- m.userData.u={uTint:{value:new THREE.Color(1,1,1)},uDrag:{value:0},uGl:{value:1},uCM:{value:2.7},uDis:{value:0}};
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,UN,m.userData.u);let v=s.vertexShader,f=s.fragmentShader;const x=(o.arch?'attribute vec2 aH;varying float vHh;varying float vPeel;\n':'')+(o.skin?'uniform vec3 uTint;uniform float uDrag;\n':'');
+ m.userData.u={uTint:{value:new THREE.Color(1,1,1)},uT2:{value:new THREE.Color(1,1,1)},uT3:{value:new THREE.Color(1,1,1)},uDrag:{value:0},uGl:{value:1},uCM:{value:2.7},uDis:{value:0}};
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,UN,m.userData.u);let v=s.vertexShader,f=s.fragmentShader;const x=(o.arch?'attribute vec2 aH;varying float vHh;varying float vPeel;\n':'')+(o.skin?'uniform vec3 uTint,uT2,uT3;uniform float uDrag;\n':'');
   v=VP+x+(o.skin||o.vm?'varying vec3 vSk0;varying vec3 vSk1;varying vec3 vSk2;\n':'')+v.replace('#include <color_vertex>',VC).replace('#include <begin_vertex>',VB).replace('#include <project_vertex>',(o.arch?'vHh=aH.x;vPeel=aH.y;\n':'')+VW);
   let lb=THREE.ShaderChunk.lights_fragment_begin.replace(/getDirectionalLightInfo\([^;]*;/,'$& directLight.color*=hE;').replace(/getPointLightInfo\([^;]*;/,'$& if(directLight.visible)directLight.color*=bkWall(UNROLLED_LOOP_INDEX);').replace(/getSpotLightInfo\([^;]*;/,'$& if(directLight.visible)directLight.color*=bkWall(4);');
   f=FP+(o.skin||o.vm?FPC+'uniform float uDis;\n':'')+(o.arch?'varying float vHh;varying float vPeel;\n':'')+f.replace('#include <map_fragment>',FM).replace('#include <normal_fragment_maps>',FN2).replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(bkR,.05,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=BKMT(vL.x)?.85:0.;').replace('#include <emissivemap_fragment>',FG)
@@ -1309,7 +1312,11 @@ const EV=['ding','cloth','luggage','ring','squish','crystal','spring2'],EB=[[0x7
 const hush=e=>e.t>4&&e.st===0;
 // настоящие люстры ночью не горят. Фальшивая иногда светится, а иногда ничем не отличается
 const lampLit=e=>e.st!==0||e.dead||e.id%5<2;
-const PCOL=[0xc2622a,0x3f7a72,0xc99a3a,0x7a3f5a],PSK=[0xffffff,0xc98a66,0xf6d8c0,0xffffff];
+const PCOL=[0xc2622a,0x3f7a72,0xc99a3a,0x7a3f5a];
+// постояльцы: имя, кто такой, кожа рук, брюки, ширина и рост, плечи, голова
+const FACES=[['Лёва','студент, опоздал на поезд',0xdcae92,0x33475f,.97,1,.92,1.07],['Амара','джазовая певица',0x75452f,0x5e2a34,.93,.955,.84,1.08],['Инга','едет автостопом к морю',0xefc7ae,0x5b7186,.92,.965,.84,1.09],['Тимур','бывший боксёр',0xbf8a63,0x2b2724,1,.99,.96,1.06],['Аркадий','профессор на пенсии',0xe0b49c,0x5c4a35,.95,.97,.88,1.07],['Мэй','фотограф',0xefc9a4,0x25232b,.89,.93,.82,1.11],['Бруно','моряк в отпуске',0xe6ae96,0x3c4a35,1.07,1.03,.98,1.05],['Роза','живёт здесь с 1974-го',0xedc3b0,0x54385a,.97,.935,.86,1.10]];
+const faceOf=p=>p.fc==null?p.id&3:p.fc,_fc=(h,b)=>{const a=new THREE.Color(h),c=new THREE.Color(b);return a.setRGB(a.r/c.r,a.g/c.g,a.b/c.b)},skinT=(u,f)=>{u.uT2.value.copy(_fc(FACES[f][2],0xd3a286));u.uT3.value.copy(_fc(FACES[f][3],0xa9adb2))};
+let MYF=store.get('face',-1);if(!(MYF>=0&&MYF<FACES.length)){MYF=Math.random()*FACES.length|0;store.set('face',MYF)}
 const ENS=new Map(),PLS=new Map();
 const CR3={},POOL=ET.map(()=>[]);
 async function loadChars(){const[j,b]=await Promise.all([fetch('chars.json?v='+VER).then(r=>r.json()),fetch('chars.bin?v='+VER).then(r=>r.arrayBuffer())]),dv=new DataView(b);CR3.par=j.par;if(j.tex&&j.tex.length)await loadCharTex(j.tex);for(const p of j.parts){const n=p.n,P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),Cc=new Float32Array(n*3),A=new Float32Array(n*4),SI=new Uint16Array(n*4),SW=new Float32Array(n*4),lt=[];for(let i=0;i<256;i++)lt[i]=Math.pow(i/255,2.2);
@@ -1318,7 +1325,7 @@ async function loadChars(){const[j,b]=await Promise.all([fetch('chars.json?v='+V
 const BNI={hips:0,spine:1,chest:2,neck:3,head:4,la:5,lf:6,lh:7,ra:8,rf:9,rh:10,lt:11,ls:12,lft:13,rt:14,rs:15,rft:16};
 class Rig{
  constructor(name,extra){const D=CR3[name],J=D.j;this.name=name;this.mat=bkMat({skin:1});this.u=this.mat.userData.u;this.u.uCM.value=D.m;this.b=J.map(()=>new THREE.Bone());J.forEach((p,i)=>{const q=CR3.par[i];this.b[i].rotation.order='XYZ';if(q<0){this.b[i].position.set(...p);this.hip=p}else{this.b[i].position.set(p[0]-J[q][0],p[1]-J[q][1],p[2]-J[q][2]);this.b[q].add(this.b[i])}});
-  this.g=new THREE.Group();this.sk=new THREE.Skeleton(this.b,J.map(p=>new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2])));const add=n=>{const m=new THREE.SkinnedMesh(CR3[n].g,this.mat);m.frustumCulled=false;m.castShadow=m.receiveShadow=SET.q>0;m.bind(this.sk,new THREE.Matrix4());this.g.add(m);return m};this.g.add(this.b[0]);add(name);if(extra)add(extra);
+  this.g=new THREE.Group();this.sk=new THREE.Skeleton(this.b,J.map(p=>new THREE.Matrix4().makeTranslation(-p[0],-p[1],-p[2])));const add=(n,mt)=>{const m=new THREE.SkinnedMesh(CR3[n].g,mt||this.mat);m.frustumCulled=false;m.castShadow=m.receiveShadow=SET.q>0;m.bind(this.sk,new THREE.Matrix4());this.g.add(m);return m};this.g.add(this.b[0]);add(name);if(extra){const mt=bkMat({skin:1}),q=mt.userData.u;q.uCM.value=CR3[extra].m;q.uDis=this.u.uDis;q.uGl=this.u.uGl;add(extra,mt)}
   this.L1=J[11][1]-J[12][1];this.L2=J[12][1]-J[13][1];this.p=new Float32Array(17*3);this.t=new Float32Array(17*3);this.hy=0;this.hz=0;scene.add(this.g)}
  s(b,x,y=0,z=0){const i=BNI[b]*3;this.t[i]=x;this.t[i+1]=y;this.t[i+2]=z}
  a(b,x,y=0,z=0){const i=BNI[b]*3;this.t[i]+=x;this.t[i+1]+=y;this.t[i+2]+=z}
@@ -1383,7 +1390,7 @@ function initActors(){const mk=(k,f)=>{const g=new Geo();f(g);PROP[k]=furn('p_'+
  clkM=inst(PROP.clock,matObj,8,{cs:1,col:0});initVM()}
 const VMK=['driver','drill','club','bar','spike','shock','gun','food','kit','snap','clock','coffee','mask','mkey'],TWK=['driver','club','bar','spike','shock','mkey'],GDK=['clock','snap','clock','coffee','mask'];
 const TOOLK=p=>p.slot===5?GDK[p.gd|0]:p.slot===2?'gun':p.slot===3?'food':p.slot===4?'kit':p.slot===1?TWK[p.tw|0]||'driver':(p.tl?'drill':'driver');
-function heroRig(p){const r=new Rig('hero','hair'+(p.id&3));r.u.uTint.value.set(PCOL[p.id&3]);const m=(par,k)=>{const o=new THREE.Mesh(PROP[k],r.mat);o.castShadow=SET.q>0;o.visible=false;par.add(o);return o};r.tool={};for(const k of VMK){const o=m(r.b[10],k);o.position.set(0,-.055,.0);o.rotation.x=k==='gun'||k==='drill'?PI/2+.0:PI/2;o.position.x=.012;if(k==='gun'||k==='drill'){o.rotation.set(-PI/2,PI,0);o.rotation.set(PI/2,0,0)}r.tool[k]=o}
+function heroRig(p){const F=faceOf(p),r=new Rig('hero','head'+F);r.u.uTint.value.set(PCOL[p.id&3]);skinT(r.u,F);{const f=FACES[F];r.g.scale.set(f[4],f[5],f[4]);r.b[5].position.x*=f[6];r.b[8].position.x*=f[6];r.b[4].scale.setScalar(f[7]);r.b[4].position.y+=.010}const m=(par,k)=>{const o=new THREE.Mesh(PROP[k],r.mat);o.castShadow=SET.q>0;o.visible=false;par.add(o);return o};r.tool={};for(const k of VMK){const o=m(r.b[10],k);o.position.set(0,-.055,.0);o.rotation.x=k==='gun'||k==='drill'?PI/2+.0:PI/2;o.position.x=.012;if(k==='gun'||k==='drill'){o.rotation.set(-PI/2,PI,0);o.rotation.set(PI/2,0,0)}r.tool[k]=o}
  r.torch=m(r.b[7],'torch');r.torch.position.set(-.012,-.055,0);r.torch.rotation.x=PI/2;r.flash=m(r.b[7],'flash');r.flash.position.set(-.012,-.055,.0);r.flash.rotation.x=PI;r.mask=m(r.b[4],'mask');r.mask.position.set(0,.09,.125);r.mask.rotation.y=0;return r}
 const _v3=()=>_v3.a||(_v3.a=new THREE.Vector3());
 // в маске силуэты видны сквозь стены: белый шум по форме тела
@@ -1411,7 +1418,7 @@ function nameTag(txt,col){const cv=document.createElement('canvas'),x=cv.getCont
 
 // ---------- Руки от первого лица ----------
 let vm,vR,vL,vmT={},vmCur=null,vmLt=0;
-function initVM(){vm=new THREE.Group();cam.add(vm);matVM.userData.u.uTint.value.set(PCOL[0]);const mk=(g,p)=>{const m=new THREE.Mesh(g,matVM);m.frustumCulled=false;m.renderOrder=3;p.add(m);return m};vR=new THREE.Group();vL=new THREE.Group();vm.add(vR,vL);mk(CR3.vmr.g,vR);(vm.lh=mk(CR3.vmr.g,vL)).scale.x=-1;vm.lh.rotation.order='YXZ';matVM.userData.u.uCM.value=CR3.vmr.m;for(const k of[...VMK,'plan']){vmT[k]=mk(PROP[k],vR);vmT[k].visible=false}vmT.torch=mk(PROP.torch,vL);vmT.flash=mk(PROP.flash,vL);vmT.flash.rotation.x=-PI/2;vR.rotation.order=vL.rotation.order='YXZ'}
+function initVM(){vm=new THREE.Group();cam.add(vm);matVM.userData.u.uTint.value.set(PCOL[0]);skinT(matVM.userData.u,MYF);const mk=(g,p)=>{const m=new THREE.Mesh(g,matVM);m.frustumCulled=false;m.renderOrder=3;p.add(m);return m};vR=new THREE.Group();vL=new THREE.Group();vm.add(vR,vL);mk(CR3.vmr.g,vR);(vm.lh=mk(CR3.vmr.g,vL)).scale.x=-1;vm.lh.rotation.order='YXZ';matVM.userData.u.uCM.value=CR3.vmr.m;for(const k of[...VMK,'plan']){vmT[k]=mk(PROP[k],vR);vmT[k].visible=false}vmT.torch=mk(PROP.torch,vL);vmT.flash=mk(PROP.flash,vL);vmT.flash.rotation.x=-PI/2;vR.rotation.order=vL.rotation.order='YXZ'}
 const VMA=new THREE.Vector3(),VMB=new THREE.Vector3(),VME=new THREE.Euler();
 const FOODK={food:1,kit:1,snap:1,clock:1,coffee:1,mask:1};
 const VS={px:0,py:0,lx:0,ly:0,land:0};
@@ -1595,7 +1602,9 @@ function hostHi(rec,m){if(m.v!==VER){rec.w.send({t:'no',r:'У вас разны�
  for(const[pid,r]of NET.conns)if(r.nonce===m.nonce){NET.conns.delete(pid);r.pid=-1;try{r.c.close()}catch(e){}bcast({t:'pl-',id:pid})}
  let pid=1;while(pid<PMAX&&NET.conns.has(pid))pid++;if(pid>=PMAX){rec.w.send({t:'no',r:'Комната заполнена: уже 4 игрока.'});return}
  let key=m.uid||m.nonce;const used=new Set([(ACC&&ACC.uid)||'host']);for(const r of NET.conns.values())used.add(r.key);while(used.has(key))key+='#';rec.pid=pid;rec.login=String(m.login||'').toLowerCase();rec.nonce=m.nonce;rec.key=key;NET.conns.set(pid,rec);const nick=String(m.nick||'Гость').slice(0,18);
- const sp=spawnFor(pid);rec.w.send({t:'init',you:pid,w:worldPack(),pl:[...PLS.values()].map(p=>[p.id,p.nick]),me:W.pool[key]||null,sp});bcast({t:'pl+',id:pid,nick},pid);uiNet()}
+ const fc=freeFace(m.fc,pid);const sp=spawnFor(pid);rec.w.send({t:'init',you:pid,w:worldPack(),fc,pl:[...PLS.values()].map(p=>[p.id,p.nick,p.fc]),me:W.pool[key]||null,sp});bcast({t:'pl+',id:pid,nick,fc},pid);uiNet()}
+// у каждого в комнате своё лицо: занятое не выдаём, берём соседнее
+function freeFace(w,pid){w=w>=0&&w<FACES.length?w|0:pid;const u=new Set();for(const p of PLS.values())if(p.id!==pid)u.add(faceOf(p));for(let i=0;i<FACES.length;i++){const f=(w+i*3)%FACES.length;if(!u.has(f))return f}return w}
 function spawnFor(pid){for(const p of W.builds.values())if(p.k==='bed'&&p.by===pid)return[p.x+.9,p.y,p.z];if(PLS.has(0)){const h=PLS.get(0);for(let i=0;i<14;i++){const a=i*2.4,x=h.x+Math.cos(a)*(1.4+i*.14),z=h.z+Math.sin(a)*(1.4+i*.14);if(freeAt(x,z,h.y))return[x,h.y,z]}return[h.x,h.y,h.z]}return START.slice()}
 function freeAt(x,z,y=0,r=.4){for(const b of near(x,z,r))if(b.y1>y+.4&&b.y0<y+1.7&&x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1)return false;return true}
 function worldPack(){return{gv:W.gv,old:[...W.old],tvx:[...W.tvx],ex:W.extra,seed:W.seed,day:W.day,tod:r2(W.tod*1000)/1000,night:W.night,sale:W.sale|0,rm:[...W.removed],lt:[...W.looted],dr:[...W.doors],bd:[...W.builds.values()].map(packP),chest:W.chest,got:W.got,frag:W.frag,open:W.open,exT:W.exT||0,won:W.won,bags:[...W.bags.values()]}}
@@ -1778,7 +1787,7 @@ async function netJoin(code,re){code=String(code||'').trim().toUpperCase();if(!/
  const p=NET.peer=new Peer(peerOpts());let got=0;const fail=t=>{if(NET.peer!==p||got)return;if(re&&Date.now()-NET.t0<45000){setTimeout(()=>{if(NET.peer===p)netJoin(code,1)},2500);return}try{p.destroy()}catch(e){}NET.peer=null;NET.isHost=true;if(G.on)leaveWorld(t);else menuMsg(t)};
  p.on('error',e=>fail(e.type==='peer-unavailable'?'Комната не найдена. Проверь код и что хост сейчас в игре.':'Нет связи с сервером комнат. Попробуй ещё раз.'));
  p.on('open',()=>{const c=p.connect('nebesp70-'+code,{reliable:true,serialization:'json'}),st={};const w=wrapConn(c);const tm=setTimeout(()=>fail('Комната не отвечает. Возможно, сети не соединяются напрямую.'),20000);
-  c.on('open',()=>{NET.hc=w;w.send({t:'hi',v:VER,nick:myNick(),uid:ACC?ACC.uid:'',login:ACC?ACC.login:'',nonce:NONCE})});
+  c.on('open',()=>{NET.hc=w;w.send({t:'hi',v:VER,nick:myNick(),fc:MYF,uid:ACC?ACC.uid:'',login:ACC?ACC.login:'',nonce:NONCE})});
   c.on('data',m=>{try{m=unChunk(st,m);if(!m)return;if(m.t==='init'){got=1;clearTimeout(tm);NET.on=true}if(m.t==='no'){clearTimeout(tm);fail(m.r);return}cliRecv(m)}catch(e){console.warn(e)}});
   c.on('close',()=>{if(NET.hc!==w||NET.peer!==p)return;NET.hc=null;if(G.on){NET.t0=Date.now();toast('Связь с хостом прервалась. Подключаюсь снова…',1);got=0;netJoin(code,1)}})})}
 
@@ -1892,12 +1901,12 @@ const myNick=()=>ACC?(ACC.nick||ACC.login):store.get('nick','Посетител�
 
 // ---------- События от хоста ----------
 function pName(id){const p=PLS.get(id);return p?p.nick:'Кто-то'}
-function addPl(id,nick){const o=PLS.get(id);if(o)delPl(id);const p={id,nick,x:ME.x,y:ME.y,z:ME.z,yaw:0,pit:0,rx:ME.x,ry:ME.y,rz:ME.z,ryaw:0,hp:100,slot:0};if(id!==ME.id){p.tag=nameTag(nick,PCOL[id&3]);scene.add(p.tag);p.y=-50}PLS.set(id,p);return p}
+function addPl(id,nick,fc){const o=PLS.get(id);if(o)delPl(id);const p={id,nick,fc:fc==null?id===ME.id?MYF:undefined:fc,x:ME.x,y:ME.y,z:ME.z,yaw:0,pit:0,rx:ME.x,ry:ME.y,rz:ME.z,ryaw:0,hp:100,slot:0};if(id!==ME.id){p.tag=nameTag(nick,PCOL[id&3]);scene.add(p.tag);p.y=-50}PLS.set(id,p);return p}
 function freeAll(){for(const c of W.ch.values())archFree(c)}
 function delPl(id){const p=PLS.get(id);if(p&&p.tag)scene.remove(p.tag);if(p&&p.rig)scene.remove(p.rig.g);PLS.delete(id)}
 function cliRecv(m){switch(m.t){
- case'init':{for(const id of[...PLS.keys()])delPl(id);ENS.clear();ME.id=m.you;const re=G.on;freeAll();worldLoad(m.w);if(!re){resetMe();if(m.me)loadMe(m.me);[ME.x,ME.y,ME.z]=m.sp;}for(const[id,n]of m.pl)if(id!==ME.id)addPl(id,n);addPl(ME.id,myNick());if(!re)enterWorld();else toast('Снова на связи');break}
- case'pl+':addPl(m.id,m.nick);toast(m.nick+' заселяется в отель');sfx('take');uiDirty=1;break;
+ case'init':{for(const id of[...PLS.keys()])delPl(id);ENS.clear();ME.id=m.you;const re=G.on;freeAll();worldLoad(m.w);if(!re){resetMe();if(m.me)loadMe(m.me);[ME.x,ME.y,ME.z]=m.sp;}for(const[id,n,f]of m.pl)if(id!==ME.id)addPl(id,n,f);addPl(ME.id,myNick(),m.fc);if(!re)enterWorld();else toast('Снова на связи');break}
+ case'pl+':addPl(m.id,m.nick,m.fc);toast(m.nick+' заселяется в отель');sfx('take');uiDirty=1;break;
  case'pl-':toast(pName(m.id)+' выходит из игры');delPl(m.id);uiDirty=1;break;
  case's':W.tod=m.T;for(const q of m.P){if(q[0]===ME.id)continue;const p=PLS.get(q[0]);if(!p)continue;[,p.x,p.y,p.z,p.yaw,p.pit]=q;const f=q[6];p.lt=(f&1)|((f>>7)&1)<<1;p.wk=f>>9&1;if(f&256&&!(p.sw>.3))p.sw=1;p.cr=f>>1&1;p.hid=f>>2&1;p.dn=f>>3&1;p.dead=f>>4&1;p.hp=q[7];p.slot=q[8]&7;p.tw=q[8]>>3&7;p.gd=q[8]>>6&7;p.mk=q[8]>>9&1}
   {const S=new Set();for(const q of m.E){S.add(q[0]);let e=ENS.get(q[0]);if(!e){e={id:q[0],t:q[1],rx:q[2],ry:q[3],rz:q[4],ryaw:q[5],hp:1};ENS.set(e.id,e)}if(e.dead)continue;e.x=q[2];e.y=q[3];e.z=q[4];e.yaw=q[5];e.st=q[6];e.ac=q[7]|0}for(const e of ENS.values())if(!e.dead&&!S.has(e.id))ENS.delete(e.id)}break;
@@ -2124,7 +2133,7 @@ function loadMe(d){Object.assign(ME,{msk:d.msk||0,ord:d.ord||null,sh:d.sh|0,inv:
 function saveWorld(){if(!G.on)return;if(!NET.isHost){toHost({t:'iv',d:packMe()});return}const d={v:VER,ts:Date.now(),w:worldPack(),me:packMe(),pool:W.pool,uid:UID};if(!store.set('w'+G.slot,d)&&!G.sf){G.sf=1;toast('Не удалось сохранить: память браузера заполнена',1)}}
 function startWorld(slot,online,seed){G.slot=slot;netClose();NET.isHost=true;ME.id=0;for(const id of[...PLS.keys()])delPl(id);ENS.clear();OH.clear();LURE.clear();RD.dying.length=0;freeAll();FLD.clear();resetMe();const s=seed?null:store.get('w'+slot,null);if(s&&s.w){{const q=s.me&&s.me.pos,z=s.me&&s.me.spawn;worldLoad(s.w,[q,z])}UID=s.uid||1e5;W.pool=s.pool||{};loadMe(s.me);if(s.me.pos)[ME.x,ME.y,ME.z]=s.me.pos}else{worldReset(seed||(Math.random()*2147483647|0));W.pool={};UID=1;dayK=1}
  addPl(0,myNick());const p=PLS.get(0);p.x=ME.x;p.y=ME.y;p.z=ME.z;p.hp=100;enterWorld();if(online)netOpen();if(!s)setTimeout(()=>{if(G.on)banner('Отель «Янтарь»','День 1. Парадная дверь захлопнулась')},700)}
-function enterWorld(){G.on=true;ME.menu=0;LFx.update(ME.x,ME.z,99);while(LFx.q.length)LFx.update(ME.x,ME.z,99);matVM.userData.u.uTint.value.set(PCOL[ME.id&3]);dayK=W.night?0:1;G.ui='';G.t=0;RD.dirty=RD.bdirty=1;$('menu').classList.remove('on');$('hud').classList.add('on');document.body.classList.add('play');closePanel();unstick();uiDirty=1;auStart();lockMouse()}
+function enterWorld(){G.on=true;ME.menu=0;LFx.update(ME.x,ME.z,99);while(LFx.q.length)LFx.update(ME.x,ME.z,99);matVM.userData.u.uTint.value.set(PCOL[ME.id&3]);skinT(matVM.userData.u,faceOf(PLS.get(ME.id)||{fc:MYF}));dayK=W.night?0:1;G.ui='';G.t=0;RD.dirty=RD.bdirty=1;$('menu').classList.remove('on');$('hud').classList.add('on');document.body.classList.add('play');closePanel();unstick();uiDirty=1;auStart();lockMouse()}
 function leaveWorld(msg){if(G.on){saveWorld();if(!NET.isHost&&NET.hc)try{NET.hc.send({t:'bye'})}catch(e){}}G.on=false;G.ui='';setTimeout(netClose,60);for(const id of[...PLS.keys()])delPl(id);ENS.clear();W.night=0;try{document.exitPointerLock()}catch(e){}document.body.classList.remove('play');$('hud').classList.remove('on');$('slit').classList.remove('on');$('dead').classList.remove('on');$('win').classList.remove('on');closePanel();ME.dead=ME.hid=ME.dn=0;setTimeout(()=>{freeAll();menuWorld();showMenu();if(msg)menuMsg(msg)},80)}
 
 // ===== Панель хозяина: только для логина null_zxc. Всё включается и выключается =====
@@ -2273,9 +2282,10 @@ function showWin(d){try{document.exitPointerLock()}catch(e){}ME.hp=100;$('win').
 let MM='main',FRL=null;
 function menuMsg(t){const e=$('mm');if(e)e.textContent=t||'';MMS=t||''}let MMS='';
 function showMenu(k){MM=k||'main';$('menu').classList.add('on');let h='';
- if(MM==='main'){const K=(m,c,t,d,p)=>'<button class="kt '+c+'" onclick="'+m+'"><span>'+t+(d?'<small>'+d+'</small>':'')+'</span>'+(PICS[p]?pic(p,c.includes('sm')?34:62):'')+'</button>';h='<div class="mb">'+K("BK.menu('worlds')",'k1','Играть','Один или с друзьями, до 4 человек','torch')+K("BK.menu('join')",'k2','Войти к другу','По коду или из списка друзей','m_phone')+'<div class="kr">'+K("BK.menu('help')",'sm','Как играть','','mkey')+K("BK.menu('set')",'sm','Настройки','','driver')+K('BK.home()','sm','В лаунчер','','m_keys')+'</div></div>'}
+ if(MM==='main'){const K=(m,c,t,d,p)=>'<button class="kt '+c+'" onclick="'+m+'"><span>'+t+(d?'<small>'+d+'</small>':'')+'</span>'+(PICS[p]?pic(p,c.includes('sm')?34:62):'')+'</button>';h='<div class="mb">'+K("BK.menu('worlds')",'k1','Играть','Один или с друзьями, до 4 человек','torch')+K("BK.menu('join')",'k2','Войти к другу','По коду или из списка друзей','m_phone')+'<div class="kr">'+K("BK.menu('face')",'sm','Персонаж','','')+K("BK.menu('help')",'sm','Как играть','','mkey')+K("BK.menu('set')",'sm','Настройки','','driver')+K('BK.home()','sm','В лаунчер','','m_keys')+'</div></div>'}
  else if(MM==='worlds'){h='<h2>Выбери номер</h2><div class="wl">'+[0,1,2].map(i=>{const s=store.get('w'+i,null);return s?'<div class="wc"><b class="no">10'+(i+1)+'</b><span>'+(s.w.night?'ночь ':'день ')+s.w.day+' · построек '+s.w.bd.length+' · ключ '+(s.w.frag|0)+'/5</span><div class="row"><button class="pri" onclick="BK.start('+i+',0)">Один</button><button class="pri" onclick="BK.start('+i+',1)">С друзьями</button><button class="red" onclick="BK.wipe('+i+',this)">Стереть</button></div></div>':'<div class="wc e"><b class="no">10'+(i+1)+'</b><span>номер свободен</span><div class="row"><button class="pri" onclick="BK.start('+i+',0)">Новый, один</button><button class="pri" onclick="BK.start('+i+',1)">Новый, с друзьями</button></div></div>'}).join('')+'</div>'}
  else if(MM==='join'){h='<h2>Войти к другу</h2><div class="row"><input id="jc" maxlength="5" placeholder="КОД" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="pri" onclick="BK.join()">Войти</button></div><div id="frl">'+friendsH()+'</div>';frProbe()}
+ else if(MM==='face')h='<h2>Кто заселяется?</h2><div class="fcs">'+FACES.map((f,i)=>'<button class="'+(i===MYF?'on':'')+'" aria-pressed="'+(i===MYF)+'" onclick="BK.face('+i+')"><i style="background-position:'+(i/(FACES.length-1)*100).toFixed(3)+'% 0"></i><b>'+f[0]+'</b></button>').join('')+'</div><p class="fcd"><b>'+FACES[MYF][0]+'</b>, '+FACES[MYF][1]+'</p>';
  else if(MM==='set')h='<h2>Настройки</h2>'+setBlock()+(ACC?'':'<label class="nk">Имя<input maxlength="18" value="'+esc(myNick())+'" oninput="BK.nick(this.value)"></label>');
  else if(MM==='help')h='<h2>Как играть</h2><ol class="help"><li><b>Днём</b> обыскивай номера и залы, разбирай мебель: кровати и шторы дают ткань, шкафы — доски, техника — железо и провода.</li><li><b>До 20:00</b> выбери комнату, заколоти двери и разведи огонь. Нужны баррикады, факелы на стойках и раскладушка.</li><li><b>Ночью</b> света нет совсем. Держи факел или фонарик и слушай: портье звенит, носильщик топает, простыня шуршит и задувает факелы. Если сидеть тихо и без света, они теряют след.</li><li><b>Шкаф</b> — короткая передышка: там быстро возвращаются силы, и почти все проходят мимо. Но Портье слышит дыхание, и чем дольше сидишь, тем издалека. Он ломает шкаф за несколько ударов.</li><li><b>Хитрости</b> (слот 6): вспышка слепит, будильник уводит ночных на звон, кофе даёт бежать без устали. Если ночью сам включился телевизор с помехами, собери у него маску: в ней видно врагов сквозь стены. На базе помогают радио-приманка, провод под током и звонок.</li><li><b>Не верь вещам.</b> Ночью кресло в коридоре может встать, а люстра упасть с потолка и пойти за тобой.</li><li><b>Не стой долго у стены,</b> даже днём. Заскреблось и трясётся пол — отойди. Схватили руки — быстро жми '+(TOUCH?'на экран':'E')+', пока не вырвешься. Рядом с костром или факелом на стойке стены спят.</li><li><b>Чем дальше от лобби,</b> тем страннее залы и вещи в них.</li><li><b>Найди пять сейфов</b>, собери ключ, запусти генератор у парадного входа и продержись 70 секунд.</li></ol>'+(TOUCH?'<p class="hint">Левая половина экрана — ходьба (тяни дальше, чтобы бежать), правая — обзор.</p>':'<p class="hint">WASD — ходьба, Shift — бег, C — присесть, E — действие, G — факел, F — фонарик, Q — спрятаться, B — стройка, R — повернуть, X — снести, V — камера, Tab — каталог, Z — метка, T — чат.</p>');
  $('menu').className='on mm-'+MM;$('mbody').innerHTML=h+(MM!=='main'?'<button class="back" onclick="BK.menu(\'main\')">Назад</button>':'')+'<div id="mm" role="status">'+esc(MMS)+'</div>'}
@@ -2304,7 +2314,7 @@ window.BK={ad:adAct,adm:()=>{G.ui='';openPanel('adm')},close:closePanel,craft:id
   // внесённое уже списано, поэтому хосту отдаём, а обратно ждём только взятое
   const put={},get={};for(const q in d)d[q]>0?put[q]=d[q]:get[q]=d[q];if(Object.keys(put).length)toHost({t:'ch',d:put});if(Object.keys(get).length)toHost({t:'ch',d:get});uiDirty=1},
  rot:()=>{roSet(scrW()>scrH()?2:1);sfx('ui')},set:(k,v)=>{if(k==='rot'){roSet(v);if(G.on)drawPanel();else showMenu('set');sfx('ui');return}SET[k]=v;store.set('set',SET);if(k==='fov')resize();if(k==='q'){if(G.on)saveWorld();toast('Графика сменится после перезахода в игру');if(!G.on)setTimeout(()=>location.reload(),150);else drawPanel()}if(k==='tp')ME.tp=v;if(k==='voice'||k==='tp'){if(G.on)drawPanel();else showMenu('set')}sfx('ui')},
- menu:k=>{auStart();sfx('ui');MMS='';showMenu(k)},home:goHome,start:(i,o)=>{auStart();startWorld(i,o)},wipe:(i,b)=>{if(b.dataset.s){store.del('w'+i);showMenu('worlds')}else{b.dataset.s=1;b.textContent='Точно?'}},join:c=>{auStart();netJoin(c||$('jc').value)},nick:v=>store.set('nick',v.replace(/[<>]/g,'').trim()||'Посетитель'),
+ menu:k=>{auStart();sfx('ui');MMS='';showMenu(k)},home:goHome,face:i=>{MYF=i;store.set('face',i);const p=PLS.get(1);if(!G.on&&p){if(p.rig)scene.remove(p.rig.g);p.rig=null;p.fc=i;menuPals()}skinT(matVM.userData.u,i);sfx('take');showMenu('face')},start:(i,o)=>{auStart();startWorld(i,o)},wipe:(i,b)=>{if(b.dataset.s){store.del('w'+i);showMenu('worlds')}else{b.dataset.s=1;b.textContent='Точно?'}},join:c=>{auStart();netJoin(c||$('jc').value)},nick:v=>store.set('nick',v.replace(/[<>]/g,'').trim()||'Посетитель'),
  G,W,ME,NET,B,KEY,PLS,ENS,HOLD,SET};
 
 // ---------- Главный цикл ----------
@@ -2313,12 +2323,14 @@ function sim(dt){// хост: шаги по 50 мс
  acc+=dt;let n=0;while(acc>=.05&&n<8){acc-=.05;n++;if(!((G.ui==='pause'||G.ui==='adm')&&PLS.size<2)&&G.ui!=='win')hostTick(.05)}if(n>=8)acc=0;accN+=dt;if(accN>.083){accN=0;snapshot()}}
 function sendMe(dt){accP+=dt;if(accP<.08)return;accP=0;const f=(ME.lt&1)|(ME.cr|0)<<1|(ME.hid|0)<<2|(ME.dn?8:0)|(ME.dead?16:0)|(ME.run?32:0)|(ME.sf>0||AD.gh?64:0)|(ME.lt>>1&1)<<7|(ME.up.slip?256:0);toHost({t:'p',x:r2(ME.x),y:r2(ME.y),z:r2(ME.z),a:r2(ME.yaw),b:r2(ME.pit),f,h:Math.round(ME.hp),s:ME.slot|wepI()<<3|gadI()<<6|(ME.mkOn?512:0)});const p=PLS.get(ME.id);if(p&&!NET.isHost){p.x=ME.x;p.y=ME.y;p.z=ME.z}}
 // меню: лобби отеля, гости у стойки, свет то горит, то гаснет
-const MN={t:0};
-function menuWorld(){worldReset(70197);dayK=1;RD.dirty=RD.bdirty=1;RD.vh='';ME.menu=1;for(const id of[...PLS.keys()])delPl(id);ME.id=-1;const S=[[12.55,15.35,.30,1],[13.75,15.9,.02,2],[14.85,15.2,-.34,0]];S.forEach(([x,z,a,l],i)=>{const p={id:i,nick:'',x,y:0,z,yaw:a+PI,pit:0,rx:x,ry:0,rz:z,ryaw:a+PI,slot:i===1?1:0,tw:i===1?2:i===2?3:1,tl:0,ml:l};PLS.set(i,p)});for(const o of chunk(0,0).objs)if(o.y<1.6&&!MD[o.m].wall&&Math.abs(o.x-13.7)<2.6&&o.z>13.6&&o.z<21)W.removed.add(o.key);LFx.update(HC,HC,99);while(LFx.q.length)LFx.update(HC,HC,99)}
+const MN={t:0,z:0};
+// двое рядом всегда не похожи на тебя и друг на друга
+function menuPals(){const a=PLS.get(0),b=PLS.get(2),L=[...FACES.keys()].filter(i=>i!==MYF),set=(p,f)=>{if(p&&p.fc!==f){if(p.rig)scene.remove(p.rig.g);p.rig=null;p.fc=f}};if(a.fc==null||a.fc===MYF)set(a,L.filter(i=>i!==b.fc)[Math.random()*(L.length-1)|0]);if(b.fc==null||b.fc===MYF)set(b,L.filter(i=>i!==a.fc)[Math.random()*(L.length-1)|0])}
+function menuWorld(){worldReset(70197);dayK=1;RD.dirty=RD.bdirty=1;RD.vh='';ME.menu=1;for(const id of[...PLS.keys()])delPl(id);ME.id=-1;const S=[[12.55,15.35,.30,1],[13.75,15.9,.02,2],[14.85,15.2,-.34,0]];S.forEach(([x,z,a,l],i)=>{const p={id:i,nick:'',x,y:0,z,yaw:a+PI,pit:0,rx:x,ry:0,rz:z,ryaw:a+PI,slot:i===1?1:0,tw:i===1?2:i===2?3:1,tl:0,ml:l,fc:i===1?MYF:null};PLS.set(i,p)});menuPals();for(const o of chunk(0,0).objs)if(o.y<1.6&&!MD[o.m].wall&&Math.abs(o.x-13.7)<2.6&&o.z>13.6&&o.z<21)W.removed.add(o.key);LFx.update(HC,HC,99);while(LFx.q.length)LFx.update(HC,HC,99)}
 function menuCam(dt,now){MN.t+=dt;const c=MN.t%34,n=c>9?1:0;if(n!==W.night){W.night=n;document.body.classList.toggle('mnt',!!n);for(const p of PLS.values())p.lt=n?p.ml:0;if(!n)for(const e of ENS.values())e.dead=e.dead||.01;if(n&&!ENS.size){const mk=(t,x,z)=>{const id=9000+ENS.size;ENS.set(id,{id,t,x,y:0,z,yaw:PI,rx:x,ry:0,rz:z,ryaw:PI,st:1,hp:9})};mk(0,11.4,8.2);mk(3,16.6,7.2);mk(1,14.4,6.2)}}
  for(const e of ENS.values())if(e.id>=9000&&!e.dead){e.z=Math.min(e.z+dt*.17,e.t===3?11.3:12.2);e.yaw=Math.atan2(-(13.7-e.x),-(17-e.z))}
  for(const p of PLS.values()){const t=MN.t*.35+p.id*2.1;p.yaw=(p.y0==null?p.y0=p.yaw:p.y0)+Math.sin(t)*.10+(n&&Math.sin(MN.t*.22+p.id)>.86?1.1:0);p.pit=Math.sin(t*1.3)*.05}
- const pt=scrW()<scrH(),a=Math.sin(MN.t*.07)*.20,R=(pt?4.4:3.5)+Math.sin(MN.t*.05)*.25;cam.position.set(13.7+Math.sin(a)*R,1.42+Math.sin(MN.t*.13)*.07,15.5+Math.cos(a)*R);const f=pt?58:46;if(Math.abs(cam.fov-f)>.05){cam.fov=f;cam.updateProjectionMatrix()}cam.rotation.set(pt?-.10:-.035,a+(pt?0:Math.min(.36,.165*cam.aspect)),0)}
+ MN.z+=((MM==='face'?1:0)-MN.z)*Math.min(1,dt*4);const Z=MN.z*MN.z*(3-2*MN.z),pt=scrW()<scrH(),a=Math.sin(MN.t*.07)*.20*(1-Z*.6),R=lerp((pt?4.4:3.5)+Math.sin(MN.t*.05)*.25,pt?2.7:2.15,Z);cam.position.set(13.7+Math.sin(a)*R,lerp(1.42+Math.sin(MN.t*.13)*.07,pt?1.22:1.5,Z),15.5+Z*.4+Math.cos(a)*R);const f=pt?58:46;if(Math.abs(cam.fov-f)>.05){cam.fov=f;cam.updateProjectionMatrix()}cam.rotation.set(pt?-.10:-.035,a+(pt?0:Math.min(.36,.165*cam.aspect)),0)}
 const camV=[0,0,0];
 function step(dt,now){G.t+=dt;ME.tpk=G.on?ME.tpk+((ME.tp&&!ME.hid?1:0)-ME.tpk)*Math.min(1,dt*9):0;if(ME.tpk<.02&&!ME.tp)ME.tpk=0;
  if(G.on){const paused=(G.ui==='pause'||G.ui==='adm')&&NET.isHost&&PLS.size<2;
