@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Border Builders</title>
+<meta name="claude:search" content="Border Builders is a map-making sandbox game in Russian. It generates a random polygon continent with rivers and mountains; the player paints or outlines jagged state borders, names states, founds colonies shown with stripes, has an alliances mode that groups states into coloured blocs, switches to a geography mode to mark and name continents and seas, designs or uploads flags, saves maps, and picks a light, medium or complex polygon style, adds years so borders morph smoothly in a timelapse. Looks like a colourful political atlas. Also: mapping simulator, country map maker, alternate history timeline, редактор карт, границы государств, маппинг.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;700&family=Tektur:wght@500;700&display=swap">
+<style>
+/* VOICE game, a hands-on toy for mapping fans
+   IDEA a school political atlas you can redraw
+   PICTURE the map itself, full screen, made of broken-line polygons
+   COLOUR atlas sea blue, parchment land, ink, vermilion for the live action
+   TYPE Tektur (angular Cyrillic, like the borders) + Golos Text
+   LAYOUT map fills the screen; tools dock below on a phone, beside on a laptop */
+:root{color-scheme:light dark;--sea:#58b4d4;--bg:light-dark(#ffffff,#11212c);--ink:light-dark(#13293a,#eef5f7);--soft:light-dark(#e4f1f6,#1e3544);--line:light-dark(#bcd5df,#34505f);--mute:light-dark(#4b6472,#a6bfca);--hot:#d93a22;--disp:Tektur,"Arial Narrow",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Golos Text",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:miter;stroke-linecap:square;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+header{display:flex;align-items:center;gap:2px;padding:4px 6px 4px 14px;background:var(--bg)}
+h1{font:700 17px/1 var(--disp);margin:0 auto 0 0;letter-spacing:-.01em}
+h1 span{display:block}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:6px}
+.ib:hover:not(:disabled){background:var(--soft)}
+@media(max-width:420px){header{gap:0;padding:4px 2px 4px 10px}header .ib{width:40px}h1{font-size:15px}}
+@media(max-width:440px){.inl h1{display:none}.inl header{justify-content:space-between}}
+a.ib{color:inherit}
+#bmode[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.geo #years{display:none}
+.ally #tools,.ally #opts{display:none}
+.ally .st{max-width:260px}
+.st .cnt{font-size:13px;font-weight:700;background:var(--bg);border-radius:9px;padding:1px 7px;flex:none}
+.mode{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:6px;background:var(--soft);min-height:62px}
+.mode[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mode b{display:block;font-size:17px}.mode small{font-size:14px;opacity:.8}
+#stage{position:relative;background:var(--sea);overflow:hidden}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
+#opts{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;pointer-events:none}
+#opts>*{pointer-events:auto}
+.chip{min-height:44px;padding:0 10px;border-radius:6px;background:var(--bg);display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;white-space:nowrap}
+.chip input[type=range]{width:84px}
+.chip input[type=checkbox]{width:20px;height:20px;accent-color:var(--hot);margin:0}
+.go{background:var(--hot);color:#fff}
+#toast{position:absolute;top:10px;right:10px;max-width:min(250px,60%);background:#13293a;color:#fff;border-radius:6px;padding:9px 13px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+#ofit{position:absolute;right:10px;top:10px;display:none;box-shadow:0 1px 4px #0003}
+.playing #ofit{display:inline-flex}
+.playing #toast{top:64px}
+#recdot{position:absolute;top:12px;right:12px;background:var(--hot);color:#fff;border-radius:6px;padding:6px 11px;font-size:14px;font-weight:700}
+</style>
+<div id="app">
+<header>
+ <a class="ib" id="lbk" hidden href="../../" aria-label="В лаунчер" title="В лаунчер"><svg class="i" viewBox="0 0 24 24"><path d="M10 5 3 12l7 7M3 12h18"/></svg></a>
+ <h1><span>Border</span><span>Builders</span></h1>
+ <button class="ib" id="undo" aria-label="Отменить"><svg class="i" viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M5 10h9l5 4v5"/></svg></button>
+ <button class="ib" id="redo" aria-label="Вернуть"><svg class="i" viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M19 10h-9l-5 4v5"/></svg></button>
+ <button class="ib" id="bmode" aria-label="Режим карты" aria-pressed="false"></button>
+ <button class="ib" id="bnew" aria-label="Новая карта"><svg class="i" viewBox="0 0 24 24"><path d="m4 9 5-5 6 1 5 5-1 7-6 3-7-2ZM12 8.500v7M8.500 12h7"/></svg></button>
+ <button class="ib" id="bsave" aria-label="Сохранить карту"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4ZM8 4v5h7V4M8 20v-7h8v7"/></svg></button>
+ <button class="ib" id="bmaps" aria-label="Мои карты и экспорт"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3Z"/></svg></button>
+ <button class="ib" id="bset" aria-label="Настройки"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h9M18 7h3M3 17h3M12 17h9M12 4h6v6h-6ZM6 14h6v6H6Z"/></svg></button>
+</header>
+<main id="stage">
+ <canvas id="map" aria-label="Карта континента"></canvas>
+ <div id="opts">
+  <label class="chip" id="osize">Размер <input type="range" id="size" min="0" max="5" step="1" value="2"></label>
+  <label class="chip" id="oguard"><input type="checkbox" id="guard">Беречь соседей</label>
+  <button class="chip" id="ogaps">Закрыть щели</button>
+  <button class="chip" id="oclear">Сбросить</button>
+  <button class="chip go" id="oclose">Замкнуть контур</button>
+ </div>
+ <button class="chip" id="ofit">Вся карта</button>
+ <div id="toast" role="status"></div>
+ <div id="recdot" hidden>Идёт запись</div>
+</main>
+<style>
+#dock{background:var(--bg);display:grid;gap:6px;padding:6px 0 8px;position:relative}
+.row{display:flex;gap:6px;overflow-x:auto;padding:0 8px;scrollbar-width:none;align-items:center}
+.row::-webkit-scrollbar{display:none}
+.row>*{flex:none}
+#play{width:48px;height:44px;border-radius:6px;background:var(--hot);color:#fff;display:grid;place-items:center}
+#play svg{width:22px;height:22px;fill:currentColor}
+.yr{height:44px;min-width:46px;padding:0 11px;border-radius:6px;background:var(--soft);font:500 17px/1 var(--disp)}
+.yr[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.add{height:44px;padding:0 13px;border-radius:6px;border:2px dashed var(--line);font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
+.st{height:48px;padding:0 12px 0 8px;border-radius:6px;background:var(--soft);display:flex;align-items:center;gap:9px;font-size:15px;font-weight:500;border:2px solid transparent;max-width:210px}
+.st[aria-pressed=true]{border-color:var(--ink);background:var(--bg)}
+.st canvas,.st .none{width:39px;height:26px;border-radius:2px;flex:none;box-shadow:0 0 0 1px #0004}
+.st .none{background:#f3e6bd}
+.st .none.gray{background:#b3b9bf}
+.st .rg{width:39px;height:26px;border-radius:3px;flex:none;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 1px #0004}
+.st .rg svg{width:18px;height:18px;filter:drop-shadow(0 0 1px #0008)}
+.st b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st i{width:12px;height:12px;flex:none;border-radius:2px}
+.st svg{width:18px;height:18px;flex:none}
+#tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:0 8px}
+#tools button{height:54px;border-radius:6px;display:grid;place-items:center;align-content:center;gap:3px;font-size:13px;line-height:1}
+#tools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#states h2{display:none}
+.playing #states,.playing #tools,.playing #opts{display:none}
+@media(min-width:900px){
+ #app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}
+ header{grid-column:2;grid-row:1}
+ #stage{grid-column:1;grid-row:1/3}
+ #dock{grid-column:2;grid-row:2;align-content:start;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden;gap:12px}
+ #tools{order:-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #years{flex-wrap:wrap;max-height:200px;overflow-y:auto}
+ #states{flex-direction:column;align-items:stretch;overflow-y:auto;min-height:0}
+ .st{max-width:none}
+}
+</style>
+<section id="dock">
+ <div class="row" id="years"></div>
+ <div class="row" id="states"></div>
+ <div id="tools"></div>
+</section>
+</div>
+<style>
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:66%;background:var(--bg);border-top:3px solid var(--ink);z-index:5;display:flex;flex-direction:column}
+.sheet>div:first-child{display:flex;align-items:center;gap:8px;padding:8px 8px 4px 16px}
+.sheet h2{font:700 21px/1.1 var(--disp);margin:0 auto 0 0}
+.sb{overflow-y:auto;padding:6px 16px 18px;display:grid;gap:14px;align-content:start}
+.stk{display:grid;gap:14px}
+.sb label.f{display:grid;gap:5px;font-size:15px;font-weight:500}
+.sb input[type=text],.sb input[type=number],.sb select{height:46px;border:2px solid var(--line);background:var(--bg);border-radius:6px;padding:0 12px;font-size:16px;width:100%}
+input[type=range]{accent-color:var(--hot);height:28px}
+.sb input[type=range]{width:100%}
+.bt{min-height:46px;padding:8px 15px;border-radius:6px;background:var(--soft);font-weight:500;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.bt.k{background:var(--ink);color:var(--bg)}
+.bt.go{background:var(--hot);color:#fff}
+.bts{display:flex;flex-wrap:wrap;gap:8px}
+.bts>*{flex:1 1 auto}
+.inl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg button,.slots button{min-height:46px;border-radius:6px;background:var(--soft);font-size:15px;font-weight:500;padding:4px 8px}
+.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg svg{margin:2px auto 3px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#fbig{width:100%;max-width:210px;aspect-ratio:3/2;border-radius:3px;box-shadow:0 0 0 2px var(--ink);display:block}
+.fl{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:14px;align-items:center}
+.fl div{display:grid;gap:8px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
+.g button{border-radius:4px;padding:3px;border:2px solid transparent;min-height:44px}
+.g canvas{width:100%;display:block;border-radius:2px;box-shadow:0 0 0 1px #0004}
+.g [aria-pressed=true]{border-color:var(--hot)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.slots button{display:grid;place-items:center;gap:4px;font-size:13px;border:2px solid transparent}
+.slots i{width:30px;height:16px;border-radius:2px;box-shadow:0 0 0 1px #0004}
+.slots [aria-pressed=true]{border-color:var(--ink)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.sw button,.sw label{height:40px;border-radius:5px;box-shadow:inset 0 0 0 1px #0003;position:relative;overflow:hidden}
+.sw [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.sw label{background:conic-gradient(#e33,#ec3,#3b4,#2bd,#43c,#d3a,#e33);cursor:pointer}
+.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--hot);margin:0;flex:none}
+.sb h3{font-size:15px;font-weight:700;margin:4px 0 -6px}
+.note{font-size:14px;color:var(--mute);margin:0}
+.mp{display:grid;grid-template-columns:96px minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.mp img{width:96px;height:64px;object-fit:cover;border-radius:4px;background:var(--sea);display:block}
+.mp button:first-child{display:contents;text-align:left}
+.mp b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp small{font-size:14px;color:var(--mute)}
+.mp .op{grid-column:1/3;display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;text-align:left}
+@media(min-width:900px){.sheet{left:auto;width:340px;top:0;max-height:none;border-top:0;border-left:3px solid var(--ink)}}
+</style>
+<section class="sheet" id="sheet" role="dialog" aria-labelledby="sht" hidden>
+ <div><h2 id="sht"></h2><button class="ib" id="shx" aria-label="Закрыть"><svg class="i" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+ <div class="sb" id="shb"></div>
+</section>
+<input type="file" id="ffile" accept="image/*" hidden><input type="file" id="jfile" accept=".json,application/json" hidden>
+<script>
+!function(t,s){"object"==typeof exports&&"undefined"!=typeof module?module.exports=s():"function"==typeof define&&define.amd?define(s):(t="undefined"!=typeof globalThis?globalThis:t||self).Delaunator=s()}(this,function(){"use strict";const t=11102230246251565e-32,s=134217729,i=(3+8*t)*t;function e(t,s,i,e,n){let h,r,l,o,a=s[0],f=e[0],c=0,u=0;f>a==f>-a?(h=a,a=s[++c]):(h=f,f=e[++u]);let _=0;if(c<t&&u<i)for(f>a==f>-a?(r=a+h,l=h-(r-a),a=s[++c]):(r=f+h,l=h-(r-f),f=e[++u]),h=r,0!==l&&(n[_++]=l);c<t&&u<i;)f>a==f>-a?(r=h+a,o=r-h,l=h-(r-o)+(a-o),a=s[++c]):(r=h+f,o=r-h,l=h-(r-o)+(f-o),f=e[++u]),h=r,0!==l&&(n[_++]=l);for(;c<t;)r=h+a,o=r-h,l=h-(r-o)+(a-o),a=s[++c],h=r,0!==l&&(n[_++]=l);for(;u<i;)r=h+f,o=r-h,l=h-(r-o)+(f-o),f=e[++u],h=r,0!==l&&(n[_++]=l);return 0===h&&0!==_||(n[_++]=h),_}function n(t){return new Float64Array(t)}const h=n(4),r=n(8),l=n(12),o=n(16),a=n(4);function f(t,n,f,c,u,_){const d=(n-_)*(f-u),g=(t-u)*(c-_),y=d-g,w=Math.abs(d+g);return Math.abs(y)>=33306690738754716e-32*w?y:-function(t,n,f,c,u,_,d){let g,y,w,b,A,k,x,M,S,p,T,z,U,m,K,L,v,F;const I=t-u,P=f-u,E=n-_,H=c-_;m=I*H,k=s*I,x=k-(k-I),M=I-x,k=s*H,S=k-(k-H),p=H-S,K=M*p-(m-x*S-M*S-x*p),L=E*P,k=s*E,x=k-(k-E),M=E-x,k=s*P,S=k-(k-P),p=P-S,v=M*p-(L-x*S-M*S-x*p),T=K-v,A=K-T,h[0]=K-(T+A)+(A-v),z=m+T,A=z-m,U=m-(z-A)+(T-A),T=U-L,A=U-T,h[1]=U-(T+A)+(A-L),F=z+T,A=F-z,h[2]=z-(F-A)+(T-A),h[3]=F;let N=function(t,s){let i=s[0];for(let e=1;e<t;e++)i+=s[e];return i}(4,h),j=22204460492503146e-32*d;if(N>=j||-N>=j)return N;if(A=t-I,g=t-(I+A)+(A-u),A=f-P,w=f-(P+A)+(A-u),A=n-E,y=n-(E+A)+(A-_),A=c-H,b=c-(H+A)+(A-_),0===g&&0===y&&0===w&&0===b)return N;if(j=11093356479670487e-47*d+i*Math.abs(N),N+=I*b+H*g-(E*w+P*y),N>=j||-N>=j)return N;m=g*H,k=s*g,x=k-(k-g),M=g-x,k=s*H,S=k-(k-H),p=H-S,K=M*p-(m-x*S-M*S-x*p),L=y*P,k=s*y,x=k-(k-y),M=y-x,k=s*P,S=k-(k-P),p=P-S,v=M*p-(L-x*S-M*S-x*p),T=K-v,A=K-T,a[0]=K-(T+A)+(A-v),z=m+T,A=z-m,U=m-(z-A)+(T-A),T=U-L,A=U-T,a[1]=U-(T+A)+(A-L),F=z+T,A=F-z,a[2]=z-(F-A)+(T-A),a[3]=F;const q=e(4,h,4,a,r);m=I*b,k=s*I,x=k-(k-I),M=I-x,k=s*b,S=k-(k-b),p=b-S,K=M*p-(m-x*S-M*S-x*p),L=E*w,k=s*E,x=k-(k-E),M=E-x,k=s*w,S=k-(k-w),p=w-S,v=M*p-(L-x*S-M*S-x*p),T=K-v,A=K-T,a[0]=K-(T+A)+(A-v),z=m+T,A=z-m,U=m-(z-A)+(T-A),T=U-L,A=U-T,a[1]=U-(T+A)+(A-L),F=z+T,A=F-z,a[2]=z-(F-A)+(T-A),a[3]=F;const D=e(q,r,4,a,l);m=g*b,k=s*g,x=k-(k-g),M=g-x,k=s*b,S=k-(k-b),p=b-S,K=M*p-(m-x*S-M*S-x*p),L=y*w,k=s*y,x=k-(k-y),M=y-x,k=s*w,S=k-(k-w),p=w-S,v=M*p-(L-x*S-M*S-x*p),T=K-v,A=K-T,a[0]=K-(T+A)+(A-v),z=m+T,A=z-m,U=m-(z-A)+(T-A),T=U-L,A=U-T,a[1]=U-(T+A)+(A-L),F=z+T,A=F-z,a[2]=z-(F-A)+(T-A),a[3]=F;const B=e(D,l,4,a,o);return o[B-1]}(t,n,f,c,u,_,w)}const c=Math.pow(2,-52),u=new Uint32Array(512);class _{static from(t,s=A,i=k){const e=t.length,n=new Float64Array(2*e);for(let h=0;h<e;h++){const e=t[h];n[2*h]=s(e),n[2*h+1]=i(e)}return new _(n)}constructor(t){const s=t.length>>1;if(s>0&&"number"!=typeof t[0])throw new Error("Expected coords to contain numbers.");this.coords=t;const i=Math.max(2*s-5,0);this._triangles=new Uint32Array(3*i),this._halfedges=new Int32Array(3*i),this._hashSize=Math.ceil(Math.sqrt(s)),this._hullPrev=new Uint32Array(s),this._hullNext=new Uint32Array(s),this._hullTri=new Uint32Array(s),this._hullHash=new Int32Array(this._hashSize),this._ids=new Uint32Array(s),this._dists=new Float64Array(s),this.trianglesLen=0,this._cx=0,this._cy=0,this._hullStart=0,this.hull=this._triangles,this.triangles=this._triangles,this.halfedges=this._halfedges,this.update()}update(){const{coords:t,_hullPrev:s,_hullNext:i,_hullTri:e,_hullHash:n}=this,h=t.length>>1;let r=1/0,l=1/0,o=-1/0,a=-1/0;for(let s=0;s<h;s++){const i=t[2*s],e=t[2*s+1];i<r&&(r=i),e<l&&(l=e),i>o&&(o=i),e>a&&(a=e),this._ids[s]=s}const u=(r+o)/2,_=(l+a)/2;let g=0,b=0,A=0;for(let s=0,i=1/0;s<h;s++){const e=d(u,_,t[2*s],t[2*s+1]);e<i&&(g=s,i=e)}const k=t[2*g],x=t[2*g+1];for(let s=0,i=1/0;s<h;s++){if(s===g)continue;const e=d(k,x,t[2*s],t[2*s+1]);e<i&&e>0&&(b=s,i=e)}let M=t[2*b],S=t[2*b+1],p=1/0;for(let s=0;s<h;s++){if(s===g||s===b)continue;const i=y(k,x,M,S,t[2*s],t[2*s+1]);i<p&&(A=s,p=i)}let T=t[2*A],z=t[2*A+1];if(p===1/0){for(let s=0;s<h;s++)this._dists[s]=t[2*s]-t[0]||t[2*s+1]-t[1];w(this._ids,this._dists,0,h-1);const s=new Uint32Array(h);let i=0;for(let t=0,e=-1/0;t<h;t++){const n=this._ids[t],h=this._dists[n];h>e&&(s[i++]=n,e=h)}return this.hull=s.subarray(0,i),this.triangles=new Uint32Array(0),void(this.halfedges=new Int32Array(0))}if(f(k,x,M,S,T,z)<0){const t=b,s=M,i=S;b=A,M=T,S=z,A=t,T=s,z=i}const U=function(t,s,i,e,n,h){const r=i-t,l=e-s,o=n-t,a=h-s,f=r*r+l*l,c=o*o+a*a,u=.5/(r*a-l*o);return{x:t+(a*f-l*c)*u,y:s+(r*c-o*f)*u}}(k,x,M,S,T,z);this._cx=U.x,this._cy=U.y;for(let s=0;s<h;s++)this._dists[s]=d(t[2*s],t[2*s+1],U.x,U.y);w(this._ids,this._dists,0,h-1),this._hullStart=g;let m=3;i[g]=s[A]=b,i[b]=s[g]=A,i[A]=s[b]=g,e[g]=0,e[b]=1,e[A]=2,n.fill(-1),n[this._hashKey(k,x)]=g,n[this._hashKey(M,S)]=b,n[this._hashKey(T,z)]=A,this.trianglesLen=0,this._addTriangle(g,b,A,-1,-1,-1);for(let h=0,r=0,l=0;h<this._ids.length;h++){const o=this._ids[h],a=t[2*o],u=t[2*o+1];if(h>0&&Math.abs(a-r)<=c&&Math.abs(u-l)<=c)continue;if(r=a,l=u,o===g||o===b||o===A)continue;let _=0;for(let t=0,s=this._hashKey(a,u);t<this._hashSize&&(_=n[(s+t)%this._hashSize],-1===_||_===i[_]);t++);_=s[_];let d,y=_;for(;d=i[y],f(a,u,t[2*y],t[2*y+1],t[2*d],t[2*d+1])>=0;)if(y=d,y===_){y=-1;break}if(-1===y)continue;let w=this._addTriangle(y,o,i[y],-1,-1,e[y]);e[o]=this._legalize(w+2),e[y]=w,m++;let k=i[y];for(;d=i[k],f(a,u,t[2*k],t[2*k+1],t[2*d],t[2*d+1])<0;)w=this._addTriangle(k,o,d,e[o],-1,e[k]),e[o]=this._legalize(w+2),i[k]=k,m--,k=d;if(y===_)for(;d=s[y],f(a,u,t[2*d],t[2*d+1],t[2*y],t[2*y+1])<0;)w=this._addTriangle(d,o,y,-1,e[y],e[d]),this._legalize(w+2),e[d]=w,i[y]=y,m--,y=d;this._hullStart=s[o]=y,i[y]=s[k]=o,i[o]=k,n[this._hashKey(a,u)]=o,n[this._hashKey(t[2*y],t[2*y+1])]=y}this.hull=new Uint32Array(m);for(let t=0,s=this._hullStart;t<m;t++)this.hull[t]=s,s=i[s];this.triangles=this._triangles.subarray(0,this.trianglesLen),this.halfedges=this._halfedges.subarray(0,this.trianglesLen)}_hashKey(t,s){return Math.floor(function(t,s){const i=t/(Math.abs(t)+Math.abs(s));return(s>0?3-i:1+i)/4}(t-this._cx,s-this._cy)*this._hashSize)%this._hashSize}_legalize(t){const{_triangles:s,_halfedges:i,coords:e}=this;let n=0,h=0;for(;;){const r=i[t],l=t-t%3;if(h=l+(t+2)%3,-1===r){if(0===n)break;t=u[--n];continue}const o=r-r%3,a=l+(t+1)%3,f=o+(r+2)%3,c=s[h],_=s[t],d=s[a],y=s[f];if(g(e[2*c],e[2*c+1],e[2*_],e[2*_+1],e[2*d],e[2*d+1],e[2*y],e[2*y+1])){s[t]=y,s[r]=c;const e=i[f];if(-1===e){let s=this._hullStart;do{if(this._hullTri[s]===f){this._hullTri[s]=t;break}s=this._hullPrev[s]}while(s!==this._hullStart)}this._link(t,e),this._link(r,i[h]),this._link(h,f);const l=o+(r+1)%3;n<u.length&&(u[n++]=l)}else{if(0===n)break;t=u[--n]}}return h}_link(t,s){this._halfedges[t]=s,-1!==s&&(this._halfedges[s]=t)}_addTriangle(t,s,i,e,n,h){const r=this.trianglesLen;return this._triangles[r]=t,this._triangles[r+1]=s,this._triangles[r+2]=i,this._link(r,e),this._link(r+1,n),this._link(r+2,h),this.trianglesLen+=3,r}}function d(t,s,i,e){const n=t-i,h=s-e;return n*n+h*h}function g(t,s,i,e,n,h,r,l){const o=t-r,a=s-l,f=i-r,c=e-l,u=n-r,_=h-l,d=f*f+c*c,g=u*u+_*_;return o*(c*g-d*_)-a*(f*g-d*u)+(o*o+a*a)*(f*_-c*u)<0}function y(t,s,i,e,n,h){const r=i-t,l=e-s,o=n-t,a=h-s,f=r*r+l*l,c=o*o+a*a,u=.5/(r*a-l*o),_=(a*f-l*c)*u,d=(r*c-o*f)*u;return _*_+d*d}function w(t,s,i,e){if(e-i<=20)for(let n=i+1;n<=e;n++){const e=t[n],h=s[e];let r=n-1;for(;r>=i&&s[t[r]]>h;)t[r+1]=t[r--];t[r+1]=e}else{let n=i+1,h=e;b(t,i+e>>1,n),s[t[i]]>s[t[e]]&&b(t,i,e),s[t[n]]>s[t[e]]&&b(t,n,e),s[t[i]]>s[t[n]]&&b(t,i,n);const r=t[n],l=s[r];for(;;){do{n++}while(s[t[n]]<l);do{h--}while(s[t[h]]>l);if(h<n)break;b(t,n,h)}t[i+1]=t[h],t[h]=r,e-n+1>=h-i?(w(t,s,n,e),w(t,s,i,h-1)):(w(t,s,i,h-1),w(t,s,n,e))}}function b(t,s,i){const e=t[s];t[s]=t[i],t[i]=e}function A(t){return t[0]}function k(t){return t[1]}return _});
+</script><script>
+{
+const $=s=>document.querySelector(s), TAU=Math.PI*2;
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a){if(n.startsWith('on'))e[n]=a[n];else if(n==='text')e.textContent=a[n];else if(n==='cls')e.className=a[n];else if(a[n]!==false&&a[n]!=null)e.setAttribute(n,a[n]===true?'':a[n])}e.append(...k.filter(x=>x!=null));return e};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+/* ---------- числа ---------- */
+const hash=(a,b,c)=>{let h=Math.imul(a,374761393)^Math.imul(b,668265263)^Math.imul(c,1274126177);h=Math.imul(h^(h>>>13),1103515245);h=Math.imul(h^(h>>>15),2246822519);return((h^(h>>>16))>>>0)/4294967296};
+const rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+const vnoise=(x,y,s)=>{const X=Math.floor(x),Y=Math.floor(y);let u=x-X,v=y-Y;u=u*u*(3-2*u);v=v*v*(3-2*v);return lerp(lerp(hash(X,Y,s),hash(X+1,Y,s),u),lerp(hash(X,Y+1,s),hash(X+1,Y+1,s),u),v)};
+const fbm=(x,y,s,o)=>{let a=.5,r=0,n=0;for(let i=0;i<o;i++){r+=a*vnoise(x,y,s+i*101);n+=a;a*=.52;x*=2.03;y*=2.03}return r/n};
+const R=Math.random, pick=a=>a[Math.floor(R()*a.length)], newSeed=()=>Math.floor(R()*1e9);
+class Heap{constructor(){this.k=[];this.v=[]}push(k,v){const K=this.k,V=this.v;let i=K.length;K.push(k);V.push(v);while(i){const p=(i-1)>>1;if(K[p]<=k)break;K[i]=K[p];V[i]=V[p];i=p}K[i]=k;V[i]=v}pop(){const K=this.k,V=this.v,r=V[0];this.top=K[0];const k=K.pop(),v=V.pop(),n=K.length;if(n){let i=0;for(;;){let c=2*i+1;if(c>=n)break;if(c+1<n&&K[c+1]<K[c])c++;if(K[c]>=k)break;K[i]=K[c];V[i]=V[c];i=c}K[i]=k;V[i]=v}return r}get size(){return this.k.length}}
+/* ---------- сетка полигонов ---------- */
+/* ключи хранятся в картах, не переименовывать: low Лёгкий, easy Средний, hard Сложный, mid только у самых первых карт */
+const WORLD=1000,DET={low:34,easy:21,mid:11.6,hard:7.6},DN={low:'Лёгкий полигон',easy:'Средний полигон',hard:'Сложный полигон'};
+let SP,COLS,ROWS,N=0,QD=1,M=null;
+function mesh(seed,det='mid'){
+  if(M&&M.seed===seed&&M.det===det)return;
+  SP=DET[det];COLS=Math.ceil(WORLD/SP)+1;ROWS=Math.ceil(WORLD/(SP*.87))+1;N=COLS*ROWS;QD=(11.6/SP)**2;
+  const px=new Float64Array(N),py=new Float64Array(N),co=new Float64Array(N*2);
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const i=r*COLS+c;px[i]=(c+(r&1)*.5)*SP+(hash(c,r,seed)-.5)*SP*.78;py[i]=r*SP*.87+(hash(c,r,seed+7)-.5)*SP*.78;co[2*i]=px[i];co[2*i+1]=py[i]}
+  const D=new Delaunator(co),T=D.triangles,H=D.halfedges,nt=T.length/3,nx=e=>e%3===2?e-2:e+1;
+  const vx=new Float64Array(nt),vy=new Float64Array(nt),mx=new Float64Array(T.length),my=new Float64Array(T.length);
+  for(let t=0;t<nt;t++){const a=T[3*t],b=T[3*t+1],c=T[3*t+2],dx=px[b]-px[a],dy=py[b]-py[a],ex=px[c]-px[a],ey=py[c]-py[a],bl=dx*dx+dy*dy,cl=ex*ex+ey*ey,d=.5/(dx*ey-dy*ex);vx[t]=px[a]+(ey*bl-dy*cl)*d;vy[t]=py[a]+(dx*cl-ex*bl)*d}
+  for(let e=0;e<T.length;e++)if(H[e]>e){const a=Math.floor(e/3),b=Math.floor(H[e]/3),j=det==='easy'||det==='low'?0:(hash(e,11,seed)-.5)*.5;mx[e]=(vx[a]+vx[b])/2-(vy[b]-vy[a])*j;my[e]=(vy[a]+vy[b])/2+(vx[b]-vx[a])*j}
+  const inc=new Int32Array(N).fill(-1);for(let e=0;e<H.length;e++){const p=T[nx(e)];if(H[e]===-1||inc[p]===-1)inc[p]=e}
+  const cs=new Int32Array(N+1),cv=[],cn=[],ce=[],cell=[];
+  for(let i=0;i<N;i++){cs[i]=cv.length;const v=[],n=[],ed=[];let e=inc[i],g=0;if(e!==-1){const e0=e;do{const o=nx(e);v.push(Math.floor(e/3));n.push(T[nx(o)]);ed.push(Math.min(o,H[o]));e=H[o]}while(e!==-1&&e!==e0&&++g<40);if(e===e0)for(let k=0;k<v.length;k++){cv.push(v[k]);cn.push(n[k]);ce.push(ed[k]);cell.push(i)}}}
+  cs[N]=cv.length;
+  const nS=cv.length,tw=new Int32Array(nS).fill(-1),nxs=new Int32Array(nS),prs=new Int32Array(nS),by=new Map();
+  for(let i=0;i<N;i++)for(let s=cs[i];s<cs[i+1];s++){nxs[s]=s+1<cs[i+1]?s+1:cs[i];prs[s]=s>cs[i]?s-1:cs[i+1]-1;const q=by.get(ce[s]);if(q!=null){tw[s]=q;tw[q]=s}else by.set(ce[s],s)}
+  const ok=new Uint8Array(N),mg=Math.max(26,SP*1.1);for(let i=0;i<N;i++){const x=px[i],y=py[i];ok[i]=cs[i+1]>cs[i]&&x>mg&&y>mg&&x<WORLD-mg&&y<WORLD-mg?1:0}
+  M={seed,det,SP,COLS,ROWS,px,py,vx,vy,mx,my,T,H,nt,cs,cv:Int32Array.from(cv),cn:Int32Array.from(cn),ce:Int32Array.from(ce),cell:Int32Array.from(cell),tw,nxs,prs,nS,ok};
+}
+const each=(i,f)=>{for(let s=M.cs[i];s<M.cs[i+1];s++)f(M.cn[s],s)};
+function nearest(x,y,m=M){const{SP,COLS,ROWS}=m,r0=Math.round(y/(SP*.87));let b=-1,bd=1e9;for(let r=r0-2;r<=r0+2;r++)if(r>=0&&r<ROWS){const c0=Math.round(x/SP);for(let c=c0-2;c<=c0+2;c++)if(c>=0&&c<COLS){const i=r*COLS+c,d=(m.px[i]-x)**2+(m.py[i]-y)**2;if(d<bd){bd=d;b=i}}}return bd<Math.max(900,SP*SP*1.6)?b:-1}
+function within(x,y,rad){const o=[],r0=Math.floor((y-rad)/(SP*.87))-1,r1=Math.ceil((y+rad)/(SP*.87))+1,c0=Math.floor((x-rad)/SP)-1,c1=Math.ceil((x+rad)/SP)+1;for(let r=Math.max(0,r0);r<=Math.min(ROWS-1,r1);r++)for(let c=Math.max(0,c0);c<=Math.min(COLS-1,c1);c++){const i=r*COLS+c;if((M.px[i]-x)**2+(M.py[i]-y)**2<=rad*rad)o.push(i)}const n=nearest(x,y);if(n>=0)o.push(n);return o}
+function comps(test){const id=new Int32Array(N).fill(-1),out=[];for(let i=0;i<N;i++)if(id[i]<0&&test(i)){const q=[i];id[i]=out.length;for(let h=0;h<q.length;h++)each(q[h],n=>{if(id[n]<0&&test(n)){id[n]=out.length;q.push(n)}});out.push(q)}return{id,out}}
+/* ---------- генератор континента ---------- */
+const TYPES={europe:'Как Европа',big:'Большой материк',two:'Два материка',arch:'Архипелаг'};
+function makeLand(seed,type,jag,size,det){
+  mesh(seed,det);const r=rng(seed^0x5bd1),rr=(a,b)=>a+(b-a)*r(),B=[];
+  const ring=(cx,cy,n,d0,d1,f)=>{const o=r()*TAU;for(let i=0;i<n;i++){const a=o+(i+rr(-.28,.28))/n*TAU,d=rr(d0,d1);f(cx+Math.cos(a)*d,cy+Math.sin(a)*d*.86,a)}};
+  if(type==='europe'){const cx=rr(470,540),cy=rr(460,540);B.push([cx,cy,rr(190,230),rr(130,165),rr(-.5,.5),1],[cx+rr(90,150),cy+rr(-70,70),rr(150,190),rr(130,160),rr(-.5,.5),1]);
+    ring(cx,cy,6,235,300,(x,y,a)=>B.push([x,y,rr(120,170),rr(42,70),a+rr(-.5,.5),.95]));ring(cx,cy,5,190,270,(x,y,a)=>B.push([x,y,rr(95,150),rr(24,42),a+rr(-.5,.5),-.95]));ring(cx,cy,6,330,430,(x,y)=>B.push([x,y,rr(28,66),rr(22,44),r()*3,.8]))}
+  else if(type==='big'){const cx=rr(470,530),cy=rr(470,530);B.push([cx,cy,rr(290,330),rr(230,280),rr(-.6,.6),1.05]);ring(cx,cy,4,260,330,(x,y,a)=>B.push([x,y,rr(110,150),rr(60,90),a+rr(-.6,.6),.8]));ring(cx,cy,4,240,310,(x,y,a)=>B.push([x,y,rr(100,150),rr(30,55),a+rr(-.4,.4),-.9]));B.push([cx+rr(-90,90),cy+rr(-70,70),rr(50,90),rr(22,40),r()*3,-1.1]);ring(cx,cy,3,400,450,(x,y)=>B.push([x,y,rr(30,60),rr(25,45),r()*3,.75]))}
+  else if(type==='two'){const a=rr(-.7,.7),s=r()<.5?1:-1;for(const q of[-1,1]){const x=500+q*rr(215,245)*Math.cos(a)*s,y=500+q*rr(215,245)*Math.sin(a);B.push([x,y,rr(130,165),rr(170,220),rr(-.5,.5),1]);ring(x,y,3,140,190,(X,Y,A)=>B.push([X,Y,rr(70,110),rr(30,50),A,.85]));ring(x,y,3,130,180,(X,Y,A)=>B.push([X,Y,rr(60,90),rr(18,30),A,-.9]))}for(let i=0;i<5;i++)B.push([rr(430,570),rr(200,800),rr(18,42),rr(16,34),r()*3,.75])}
+  else{for(let i=0;i<17;i++){const a=r()*TAU,d=Math.sqrt(r())*370;B.push([500+Math.cos(a)*d,500+Math.sin(a)*d,rr(50,125),rr(34,75),r()*3,rr(.75,1)])}}
+  const bl=B.map(b=>[b[0],b[1],b[2],b[3],Math.cos(b[4]),Math.sin(b[4]),b[5]]),H=new Float64Array(N),amp=.35+jag*.65;
+  const list=[];
+  for(let i=0;i<N;i++){if(!M.ok[i]){H[i]=-9;continue}
+    const X=M.px[i],Y=M.py[i],x=X+(fbm(X/120,Y/120,seed+31,3)-.5)*150*amp,y=Y+(fbm(X/120,Y/120,seed+57,3)-.5)*150*amp;let p=1,n=0;
+    for(const b of bl){const dx=x-b[0],dy=y-b[1],u=(dx*b[4]+dy*b[5])/b[2],v=(-dx*b[5]+dy*b[4])/b[3],d=Math.sqrt(u*u+v*v);let w=clamp((1.55-d)/1.25,0,1);w=w*w*(3-2*w)*b[6];if(w>0)p*=1-Math.min(w,.98);else n-=w}
+    const ed=Math.min(X,Y,WORLD-X,WORLD-Y);
+    H[i]=1-p-n*.75+(fbm(X/75,Y/75,seed+3,5)-.5)*amp*1.05-clamp((95-ed)/95,0,1)*.9;list.push(H[i])}
+  list.sort((a,b)=>b-a);const th=list[Math.floor(N*size)],land=new Uint8Array(N);for(let i=0;i<N;i++)land[i]=H[i]>th?1:0;
+  for(const q of comps(i=>land[i]).out)if(q.length<(det==='low'?1:Math.max(2,5*QD)))for(const i of q)land[i]=0;
+  for(const q of comps(i=>!land[i]).out)if(q.length<Math.max(2,9*QD)&&q.every(i=>M.ok[i]))for(const i of q)land[i]=1;
+  return land}
+/* рельеф и реки: только вид и естественные рубежи */
+let E=new Float32Array(0),rivE=new Uint8Array(0),RV=null;
+function relief(land,seed){
+  E=new Float32Array(N);const ds=SP/11.6;
+  const cd=new Int16Array(N),q=[];for(let i=0;i<N;i++){cd[i]=-1;if(!land[i]){cd[i]=0;q.push(i)}}for(let h=0;h<q.length;h++)each(q[h],n=>{if(cd[n]<0){cd[n]=cd[q[h]]+1;q.push(n)}});
+  for(let i=0;i<N;i++){if(!land[i]){E[i]=-.1;continue}const x=M.px[i],y=M.py[i],rg=1-Math.abs(2*fbm(x/210,y/210,seed+71,4)-1);E[i]=.05+clamp(cd[i]*ds/7,0,1)*(Math.pow(clamp((rg-.45)*1.82,0,1),3)*.95+fbm(x/60,y/60,seed+91,3)*.28)+Math.min(cd[i]*ds,14)*.008}
+  const sh=[[],[],[],[],[]],pk=[];
+  for(let i=0;i<N;i++)if(land[i]){let g=0,mxm=true;each(i,n=>{const dx=M.px[n]-M.px[i],dy=M.py[n]-M.py[i],e=land[n]?E[n]:.04;g+=(e-E[i])*(dx+dy)/SP/ds;if(e>E[i])mxm=false});g+=(hash(i,5,seed)-.5)*.16;sh[g<-.34?0:g<-.1?1:g<.1?2:g<.34?3:4].push(i);if(mxm&&E[i]>.5)pk.push(i)}
+  const P=sh.map(l=>{const p=new Path2D();for(const i of l)cellPath(p,i);return p});
+  const peaks=[];pk.sort((a,b)=>E[b]-E[a]);for(const i of pk)if(peaks.length<46&&peaks.every(p=>(p[0]-M.px[i])**2+(p[1]-M.py[i])**2>520))peaks.push([M.px[i],M.py[i],6+E[i]*7]);
+  const nt=M.nt,h=new Float32Array(nt),par=new Int32Array(nt).fill(-2),pe=new Int32Array(nt),fl=new Float32Array(nt),ord=[],hp=new Heap();rivE=new Uint8Array(M.T.length);
+  for(let t=0;t<nt;t++){let l=0,s=0;for(let k=0;k<3;k++){const c=M.T[3*t+k];s+=E[c];l+=land[c]}h[t]=s/3;if(l===0)par[t]=-3;else if(l<3){par[t]=-1;hp.push(h[t],t)}}
+  while(hp.size){const t=hp.pop(),top=hp.top;ord.push(t);for(let k=0;k<3;k++){const e=3*t+k,o=M.H[e];if(o<0)continue;const u=Math.floor(o/3);if(par[u]===-2){par[u]=t;pe[u]=Math.min(e,o);hp.push(Math.max(h[u],top+1e-4),u)}}}
+  const rp=[new Path2D(),new Path2D(),new Path2D()];
+  for(let k=ord.length-1;k>=0;k--){const t=ord[k];fl[t]+=1;const p=par[t];if(p>=0){fl[p]+=fl[t];if(fl[t]>34*QD){const b=fl[t]>190*QD?2:fl[t]>85*QD?1:0,e=pe[t];rivE[e]=1;rp[b].moveTo(M.vx[t],M.vy[t]);rp[b].lineTo(M.mx[e],M.my[e]);rp[b].lineTo(M.vx[p],M.vy[p])}}}
+  RV={P,peaks,rp}}
+function cellPath(p,i){const a=M.cs[i],b=M.cs[i+1];for(let s=a;s<b;s++){const v=M.cv[s],e=M.ce[s];s===a?p.moveTo(M.vx[v],M.vy[v]):p.lineTo(M.vx[v],M.vy[v]);p.lineTo(M.mx[e],M.my[e])}p.closePath()}
+/* контуры владений: общая ломаная без щелей */
+function outlines(arr){const seen=new Uint8Array(M.nS),P=new Map(),bb=new Map();
+  for(let s=0;s<M.nS;s++){const i=M.cell[s],g=arr[i];if(!g||seen[s]||arr[M.cn[s]]===g)continue;let p=P.get(g);if(!p){P.set(g,p=new Path2D());bb.set(g,[1e9,1e9,-1e9,-1e9])}const b=bb.get(g);let c=s,f=true,guard=0;
+    do{seen[c]=1;const v=M.cv[c],e=M.ce[c],x=M.vx[v],y=M.vy[v];f?p.moveTo(x,y):p.lineTo(x,y);f=false;p.lineTo(M.mx[e],M.my[e]);if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y;c=M.nxs[c];let z=0;while(arr[M.cn[c]]===g&&z++<12)c=M.nxs[M.tw[c]]}while(c!==s&&guard++<60000);p.closePath()}
+  return{P,bb}}
+const seg=(p,s)=>{const a=M.cv[s],b=M.cv[M.nxs[s]],e=M.ce[s];p.moveTo(M.vx[a],M.vy[a]);p.lineTo(M.mx[e],M.my[e]);p.lineTo(M.vx[b],M.vy[b])};
+function bordersOf(own,land,skip){const p=new Path2D();for(let s=0;s<M.nS;s++){const i=M.cell[s],n=M.cn[s];if(i<n&&land[i]&&land[n]&&own[i]!==own[n]&&!(skip&&(skip[i]||skip[n])))seg(p,s)}return p}
+function labelsOf(own){const d=new Int16Array(N).fill(-1),q=[],L=new Map();for(let i=0;i<N;i++)if(own[i]){let b=false;each(i,n=>{if(own[n]!==own[i])b=true});if(b){d[i]=0;q.push(i)}}
+  for(let h=0;h<q.length;h++)each(q[h],n=>{if(d[n]<0&&own[n]===own[q[h]]){d[n]=d[q[h]]+1;q.push(n)}});
+  const seen=new Uint8Array(N);for(let i=0;i<N;i++)if(own[i]&&!seen[i]){const g=own[i],c=[i];seen[i]=1;for(let h=0;h<c.length;h++)each(c[h],n=>{if(!seen[n]&&own[n]===g){seen[n]=1;c.push(n)}});const o=L.get(g);if(o&&o.n>=c.length){o.all+=c.length;continue}let x=0,y=0;for(const j of c){x+=M.px[j];y+=M.py[j]}x/=c.length;y/=c.length;let b=-1e9,bi=i;for(const j of c){const v=d[j]-Math.hypot(M.px[j]-x,M.py[j]-y)/SP*.3;if(v>b){b=v;bi=j}}L.set(g,{x:M.px[bi],y:M.py[bi],n:c.length,all:(o?o.all:0)+c.length})}
+  return L}
+/* ---------- плавный переход между годами ---------- */
+function transition(A,B,land){
+  const ch=new Uint8Array(N),cells=[];for(let i=0;i<N;i++)if(A[i]!==B[i]){ch[i]=1;cells.push(i)}
+  const fv=new Float32Array(M.nS),fc=new Float32Array(N),cid=new Int32Array(N).fill(-1),nV=M.nt,dist=new Float64Array(nV+N).fill(1e9);let k=0;
+  for(const i0 of cells)if(cid[i0]<0){const b=B[i0],c=[i0];cid[i0]=k;for(let h=0;h<c.length;h++)each(c[h],n=>{if(ch[n]&&cid[n]<0&&B[n]===b){cid[n]=k;c.push(n)}});
+    const hp=new Heap(),put=(n,d)=>{if(d<dist[n]-1e-6){dist[n]=d;hp.push(d,n)}};let any=false;
+    for(const i of c)each(i,(n,s)=>{if(cid[n]!==k&&land[n]&&A[n]===b){put(M.cv[s],0);put(M.cv[M.nxs[s]],0);any=true}});
+    if(!any){let x=0,y=0;for(const i of c){x+=M.px[i];y+=M.py[i]}x/=c.length;y/=c.length;let bi=c[0],bd=1e9;if(b){let nd=1e9,hx=x,hy=y;for(let i=0;i<N;i++)if(A[i]===b){const d=(M.px[i]-x)**2+(M.py[i]-y)**2;if(d<nd){nd=d;hx=M.px[i];hy=M.py[i]}}x=hx;y=hy}for(const i of c){const d=(M.px[i]-x)**2+(M.py[i]-y)**2;if(d<bd){bd=d;bi=i}}put(nV+bi,0)}
+    const X=n=>n<nV?M.vx[n]:M.px[n-nV],Y=n=>n<nV?M.vy[n]:M.py[n-nV],cost=(a,z)=>Math.hypot(X(a)-X(z),Y(a)-Y(z))*(.65+.7*hash(Math.min(a,z),Math.max(a,z),9));let mx=0;
+    while(hp.size){const n=hp.pop(),d=hp.top;if(d>dist[n])continue;if(d>mx)mx=d;if(n<nV)for(let t=0;t<3;t++){const i=M.T[3*n+t];if(cid[i]!==k)continue;put(nV+i,d+cost(n,nV+i));for(let s=M.cs[i];s<M.cs[i+1];s++)if(M.cv[s]===n){const a=M.cv[M.nxs[s]],z=M.cv[M.prs[s]];put(a,d+cost(n,a));put(z,d+cost(n,z))}}else each(n-nV,(m,s)=>{const v=M.cv[s];put(v,d+cost(n,v))})}
+    mx=(mx||1)*1.001;for(const i of c){fc[i]=dist[nV+i]/mx;each(i,(n,s)=>{fv[s]=dist[M.cv[s]]/mx})}
+    for(const i of c){dist[nV+i]=1e9;each(i,(n,s)=>{dist[M.cv[s]]=1e9})}k++}
+  const oa=outlines(A),ob=outlines(B);
+  return{A,B,ch,cells,fv,fc,oa,ob,la:labelsOf(A),lb:labelsOf(B),st:bordersOf(A,land,ch),land}}
+function morph(T,t){
+  const G=new Map(),bd=new Path2D(),{A,B,fv,fc,ch,land}=T,gp=o=>{let p=G.get(o);if(!p)G.set(o,p=new Path2D());return p};
+  const PX=new Float64Array(64),PY=new Float64Array(64),PV=new Float64Array(64);
+  for(const i of T.cells){const p=gp(B[i]);let n=0,lo=fc[i],hi=fc[i];
+    for(let s=M.cs[i];s<M.cs[i+1];s++){const v=M.cv[s],e=M.ce[s],a=fv[s],m=(a+fv[M.nxs[s]])/2;PX[n]=M.vx[v];PY[n]=M.vy[v];PV[n++]=a;PX[n]=M.mx[e];PY[n]=M.my[e];PV[n++]=m;if(a<lo)lo=a;if(a>hi)hi=a}
+    if(hi<=t)cellPath(p,i);
+    else if(lo<t){const cx=M.px[i],cy=M.py[i],c=fc[i];
+      for(let k=0;k<n;k++){const j=(k+1)%n,xs=[cx,PX[k],PX[j]],ys=[cy,PY[k],PY[j]],vs=[c,PV[k],PV[j]],q=[],z=[];
+        for(let a=0;a<3;a++){const b=(a+1)%3,ia=vs[a]<=t,ib=vs[b]<=t;if(ia)q.push(xs[a],ys[a]);if(ia!==ib){const f=(t-vs[a])/(vs[b]-vs[a]),x=lerp(xs[a],xs[b],f),y=lerp(ys[a],ys[b],f);q.push(x,y);z.push(x,y)}}
+        if(q.length>4){p.moveTo(q[0],q[1]);for(let a=2;a<q.length;a+=2)p.lineTo(q[a],q[a+1]);p.closePath()}
+        if(z.length===4){bd.moveTo(z[0],z[1]);bd.lineTo(z[2],z[3])}}}
+    for(let s=M.cs[i];s<M.cs[i+1];s++){const o=M.cn[s];if(!land[o]||(ch[o]&&o<i))continue;
+      const v0=M.cv[s],v1=M.cv[M.nxs[s]],e=M.ce[s],a0=fv[s],a1=fv[M.nxs[s]],am=(a0+a1)/2;let b0=-1,b1=-1;if(ch[o]){const w=M.tw[s];b1=fv[w];b0=fv[M.nxs[w]]}const bm=(b0+b1)/2;
+      const half=(x0,y0,x1,y1,p0,p1,q0,q1)=>{const br=[0,1];if((p0<=t)!==(p1<=t))br.push((t-p0)/(p1-p0));if(ch[o]&&(q0<=t)!==(q1<=t))br.push((t-q0)/(q1-q0));br.sort((a,b)=>a-b);for(let k=0;k+1<br.length;k++){const f=br[k],g=br[k+1];if(g-f<1e-6)continue;const h=(f+g)/2,u=lerp(p0,p1,h)<=t?B[i]:A[i],w=ch[o]?(lerp(q0,q1,h)<=t?B[o]:A[o]):A[o];if(u!==w){bd.moveTo(lerp(x0,x1,f),lerp(y0,y1,f));bd.lineTo(lerp(x0,x1,g),lerp(y0,y1,g))}}};
+      half(M.vx[v0],M.vy[v0],M.mx[e],M.my[e],a0,am,b0,bm);half(M.mx[e],M.my[e],M.vx[v1],M.vy[v1],am,a1,bm,b1)}}
+  return{G,bd}}
+/* ---------- флаги ---------- */
+const FC=['#ffffff','#f4c20d','#f28c1b','#d62828','#8f1d2c','#e58fb0','#6f3aa8','#1f3f94','#1d7fd1','#74c3ea','#0e8c6d','#2f9e3f','#12572f','#8a5a2b','#8d979e','#15181c'];
+const SC=['#e4796b','#f0b04f','#f1d95c','#a9cb5b','#62b36f','#4fb7a5','#6f9fd8','#8f84d4','#c585cc','#ee9cb0','#c99a68','#d4c487','#8fc7a0','#b4575f','#d98a3d','#7d9b45','#3f8f8a','#5576b8','#9b5fa5','#b7a6dd','#f2c3a0','#99a9b5','#c4d98f','#cf6f97'];
+const rect=(c,x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)},poly=(c,p,f)=>{c.fillStyle=f;c.beginPath();for(let i=0;i<p.length;i+=2)i?c.lineTo(p[i],p[i+1]):c.moveTo(p[i],p[i+1]);c.closePath();c.fill()};
+const LAY=[
+ (c,w,h,a,b,d)=>{rect(c,0,0,w,h/3,a);rect(c,0,h/3,w,h/3,b);rect(c,0,h*2/3,w,h/3+1,d)},
+ (c,w,h,a,b,d)=>{rect(c,0,0,w/3,h,a);rect(c,w/3,0,w/3,h,b);rect(c,w*2/3,0,w/3+1,h,d)},
+ (c,w,h,a,b)=>{rect(c,0,0,w,h/2,a);rect(c,0,h/2,w,h/2,b)},
+ (c,w,h,a,b)=>{rect(c,0,0,w/2,h,a);rect(c,w/2,0,w/2,h,b)},
+ (c,w,h,a)=>rect(c,0,0,w,h,a),
+ (c,w,h,a,b,d)=>{rect(c,0,0,w,h,a);rect(c,w*.27,0,h*.28,h,b);rect(c,0,h*.36,w,h*.28,b);rect(c,w*.27+h*.07,0,h*.14,h,d);rect(c,0,h*.43,w,h*.14,d)},
+ (c,w,h,a,b)=>{rect(c,0,0,w,h,a);rect(c,w/2-h*.1,0,h*.2,h,b);rect(c,0,h*.4,w,h*.2,b)},
+ (c,w,h,a,b)=>{rect(c,0,0,w,h,a);c.strokeStyle=b;c.lineWidth=h*.2;c.beginPath();c.moveTo(-9,-6);c.lineTo(w+9,h+6);c.moveTo(w+9,-6);c.lineTo(-9,h+6);c.stroke()},
+ (c,w,h,a,b,d)=>{rect(c,0,0,w,h/2,a);rect(c,0,h/2,w,h/2,b);poly(c,[0,0,w*.42,h/2,0,h],d)},
+ (c,w,h,a,b,d)=>{LAY[0](c,w,h,a,b,a);poly(c,[0,0,w*.42,h/2,0,h],d)},
+ (c,w,h,a,b,d)=>{rect(c,0,0,w,h,a);poly(c,[w,0,w,h,0,h],b);poly(c,[0,h,0,h*.8,w*.87,0,w,0,w,h*.2,w*.13,h],d)},
+ (c,w,h,a,b,d)=>{rect(c,0,0,w,h,a);rect(c,0,0,w/2,h/2,b);rect(c,w/2,h/2,w/2,h/2,d)},
+ (c,w,h,a,b,d)=>{for(let i=0;i<9;i++)rect(c,0,h*i/9,w,h/9+1,i%2?b:a);rect(c,0,0,w*.42,h*5/9,d)},
+ (c,w,h,a,b)=>{rect(c,0,0,w,h,b);rect(c,h*.13,h*.13,w-h*.26,h*.74,a)},
+ (c,w,h,a,b,d)=>{rect(c,0,0,w*.3,h,a);rect(c,w*.3,0,w*.7,h/2,b);rect(c,w*.3,h/2,w*.7,h/2,d)},
+ (c,w,h,a,b,d)=>{rect(c,0,0,w,h*.25,a);rect(c,0,h*.25,w,h*.5,b);rect(c,0,h*.75,w,h*.25,d)}];
+const starP=(c,x,y,r,n,q,rot=-Math.PI/2)=>{c.beginPath();for(let i=0;i<n*2;i++){const R=i%2?r*q:r,a=rot+i*Math.PI/n;c.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}c.closePath();c.fill()};
+const disc=(c,x,y,r)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.fill()};
+const moon=(c,x,y,r)=>{c.beginPath();c.arc(x,y,r,.65,TAU-.65);c.arc(x+r*.36,y,r*.74,TAU-.95,.95,true);c.closePath();c.fill()};
+const EMB=[null,(c,r)=>starP(c,0,0,r,5,.382),(c,r)=>disc(c,0,0,r*.8),(c,r)=>moon(c,0,0,r*.9),(c,r)=>{moon(c,-r*.2,0,r*.85);starP(c,r*.55,0,r*.42,5,.382,Math.PI)},(c,r)=>{starP(c,0,0,r,12,.62);},
+ (c,r)=>{disc(c,0,0,r*.52);starP(c,0,0,r*1.02,16,.5)},(c,r)=>{c.fillRect(-r*.25,-r*.8,r*.5,r*1.6);c.fillRect(-r*.8,-r*.25,r*1.6,r*.5)},(c,r)=>{c.beginPath();c.moveTo(0,-r);c.lineTo(r*.7,0);c.lineTo(0,r);c.lineTo(-r*.7,0);c.fill()},
+ (c,r)=>{for(let i=0;i<8;i++){const a=i*TAU/8;starP(c,Math.cos(a)*r*.8,Math.sin(a)*r*.8,r*.24,5,.382)}},(c,r)=>{c.beginPath();c.moveTo(-r*.75,-r*.85);c.lineTo(r*.75,-r*.85);c.lineTo(r*.75,r*.1);c.quadraticCurveTo(r*.65,r*.7,0,r);c.quadraticCurveTo(-r*.65,r*.7,-r*.75,r*.1);c.fill()},
+ (c,r)=>{c.beginPath();c.moveTo(-r*.9,r*.6);c.lineTo(-r*.95,-r*.5);c.lineTo(-r*.45,0);c.lineTo(0,-r*.8);c.lineTo(r*.45,0);c.lineTo(r*.95,-r*.5);c.lineTo(r*.9,r*.6);c.fill()},(c,r)=>{c.beginPath();c.moveTo(-r,r*.65);c.lineTo(-r*.3,-r*.7);c.lineTo(r*.1,r*.05);c.lineTo(r*.4,-r*.35);c.lineTo(r,r*.65);c.fill()},
+ (c,r)=>{c.lineWidth=r*.26;c.strokeStyle=c.fillStyle;c.beginPath();c.arc(0,0,r*.7,0,TAU);c.stroke()},(c,r)=>{c.fillRect(-r*.1,r*.4,r*.2,r*.55);for(let i=0;i<3;i++){c.beginPath();c.moveTo(0,-r+i*r*.4);c.lineTo(r*(.4+i*.14),-r*.35+i*r*.4);c.lineTo(-r*(.4+i*.14),-r*.35+i*r*.4);c.fill()}},(c,r)=>starP(c,0,0,r,4,.3)];
+const EMN=['Без эмблемы','Звезда','Круг','Полумесяц','Полумесяц со звездой','Многолучевая звезда','Солнце','Крест','Ромб','Кольцо звёзд','Щит','Корона','Горы','Кольцо','Ель','Роза ветров'];
+function paintFlag(c,w,h,f){c.save();c.beginPath();c.rect(0,0,w,h);c.clip();LAY[f.l](c,w,h,...f.c);if(f.e){const p=f.p===1?[.21,.28]:f.p===2?[.2,.5]:[.5,.5];c.translate(w*p[0],h*p[1]);c.fillStyle=f.ec;EMB[f.e](c,h*f.s)}c.restore()}
+const FCACHE=new Map();
+function flagCv(f){const k=f.img||JSON.stringify(f);let v=FCACHE.get(k);if(!v){if(FCACHE.size>400)FCACHE.clear();v=el('canvas',{width:240,height:160});const c=v.getContext('2d');if(f.img){rect(c,0,0,240,160,'#ccd');const im=new Image();im.onload=()=>{c.drawImage(im,0,0,240,160);dirty=true;document.querySelectorAll('canvas[data-f]').forEach(x=>x._f===f&&blit(x,f))};im.src=f.img}else paintFlag(c,240,160,f);FCACHE.set(k,v)}return v}
+const blit=(cv,f)=>{cv._f=f;const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.drawImage(flagCv(f),0,0,cv.width,cv.height)};
+const flagEl=(f,w=78)=>{const c=el('canvas',{width:w,height:w*2/3,'data-f':1});blit(c,f);return c};
+function randFlag(){const s=[...FC.slice(1)].sort(()=>R()-.5),lt=R()<.6?'#ffffff':'#f4c20d',a=s.find(x=>x!==lt),d=s.find(x=>x!==lt&&x!==a),l=Math.floor(R()*LAY.length),e=l!==10&&l!==11&&(R()<.5||l===4)?1+Math.floor(R()*(EMB.length-1)):0;
+  const c=[a,lt,d],p=[12].includes(l)?1:[8,9,14].includes(l)?2:0;return{l,c,e,p,s:p?.17:.26,ec:p===1||p===2?lt:l===2||l===3?d:([0,1,5,6,7,9,15].includes(l)?a:lt)}}
+/* ---------- имена ---------- */
+const n1='Аст Нор Вел Кор Тар Мир Эль Дра Сер Гал Ород Фер Ост Бер Зар Кал Лор Вин Рад Тир Ар Бал Сол Хел Юр Эст Кар Дан Мор Лим Ист Гор'.split(' '),n2='а е о и ан ен ар ов ер ав ил ад ор'.split(' '),n3='рия вия ния лия гард мар ланд дор тия сия вен холм рос тан нор берг ран дия'.split(' ');
+const word=()=>pick(n1)+pick(n2)+pick(n3);
+const freshName=used=>{let w;do w=word();while(used.has(w));used.add(w);return w};
+/* ---------- игра ---------- */
+let G,mode='pol',sel=1,tool='brush',dirty=true,pathsDirty=true,view='color',P=null,undoS=[],redoS=[],saved=true;
+const own=()=>G.years[G.cur].own,byId=id=>G.states.find(s=>s.id===id);
+const uid=()=>Date.now().toString(36)+Math.floor(R()*1e6).toString(36);
+const snap=()=>({...G,alliances:G.alliances.map(a=>({...a})),regions:G.regions.map(r=>({...r})),states:G.states.map(s=>({...s})),years:G.years.map(y=>({...y}))});
+function begin(){undoS.push(snap());if(undoS.length>60)undoS.shift();redoS=[];saved=false;const y=G.years[G.cur];y.own=y.own.slice();G.land=G.land.slice();G.geo=G.geo.slice();btns()}
+function restore(g){const re=g.seed!==G.seed||g.det!==G.det,ld=g.land!==G.land;G=g;if(re)mesh(G.seed,G.det);if(re||ld)relief(G.land,G.seed);if(sel&&!byId(sel))sel=G.states[0]?.id||0;pathsDirty=dirty=true;if(re)fit();saved=false;ui()}
+const undo=()=>{stopPlay();if(undoS.length){redoS.push(snap());restore(undoS.pop());closeSheet()}},redo=()=>{stopPlay();if(redoS.length){undoS.push(snap());restore(redoS.pop());closeSheet()}};
+function addState(name,color,flag){let id=1;while(byId(id))id++;if(id>240){toast('Больше государств не поместится');return null}const usedC=new Set(G.states.map(s=>s.color)),usedN=new Set(G.states.map(s=>s.name)),free=SC.filter(c=>!usedC.has(c));const s={id,name:name||freshName(usedN),color:color||pick(free.length?free:SC),flag:flag||randFlag()};G.states.push(s);return s}
+function splitStates(n){const o=new Uint8Array(N);G.states=[];if(n){const L=[];for(let i=0;i<N;i++)if(G.land[i])L.push(i);const sd=[];for(let k=0;k<n;k++){let b=-1,bd=-1;for(let t=0;t<9;t++){const i=pick(L);let d=1e9;for(const j of sd)d=Math.min(d,(M.px[i]-M.px[j])**2+(M.py[i]-M.py[j])**2);if(d>bd&&!sd.includes(i)){bd=d;b=i}}if(b>=0)sd.push(b)}
+    const hp=new Heap(),D=new Float64Array(N).fill(1e9),str=[0];for(const i of sd){const s=addState();str[s.id]=.6+R()*.9;D[i]=0;o[i]=s.id;hp.push(0,i)}
+    while(hp.size){const i=hp.pop(),d=hp.top;if(d>D[i])continue;each(i,(m,s)=>{if(!G.land[m])return;const c=d+(1+E[m]*3.2+(rivE[M.ce[s]]?3:0)+R()*1.3)/str[o[i]];if(c<D[m]){D[m]=c;o[m]=o[i];hp.push(c,m)}})}
+    for(const q of comps(i=>G.land[i]&&!o[i]).out){let b=0,bd=1e9;const c=q[0];for(const j of L)if(o[j]){const d=(M.px[c]-M.px[j])**2+(M.py[c]-M.py[j])**2;if(d<bd){bd=d;b=o[j]}}for(const i of q)o[i]=b}}
+  return o}
+function evolve(src,c0,al0){const o=src.slice(),notes=[],cnt=new Map(),col={...(c0||{})};
+  {const cs=Object.keys(col).filter(k=>byId(+k));if(cs.length&&R()<.3){const k=pick(cs),p=byId(col[k]);delete col[k];notes.push(`${byId(+k).name} получает независимость от: ${p?p.name:'метрополии'}`)}}
+  const isCol=id=>!!col[id],hasCol=id=>Object.values(col).some(v=>+v===id);for(let i=0;i<N;i++)if(o[i])cnt.set(o[i],(cnt.get(o[i])||0)+1);
+  const hit=new Set(),wars=2+Math.floor(R()*2);for(let w=0,tr=0;w<wars&&tr<40;tr++){const fr=[];for(let s=0;s<M.nS;s++){const a=o[M.cell[s]],b=o[M.cn[s]];if(a&&b&&a!==b&&!hit.has(a)&&!hit.has(b)&&col[a]!==b&&col[b]!==a&&!(al0&&al0[a]&&al0[a]===al0[b]))fr.push(s)}if(!fr.length)break;const s=pick(fr),a=o[M.cell[s]],b=o[M.cn[s]];hit.add(a);hit.add(b);const nb=cnt.get(b),whole=nb<40*QD||R()<.15;if(whole&&R()<.45&&!isCol(a)&&!isCol(b)&&!hasCol(b)){col[b]=a;notes.push(`${byId(a).name} делает колонией: ${byId(b).name}`);w++;continue}const lim=whole?1e9:Math.max(1,Math.floor(nb*(.25+R()*.3))),hp=new Heap();hp.push(0,M.cn[s]);const seen=new Set([M.cn[s]]);let k=0;
+    while(hp.size&&k<lim){const i=hp.pop(),d=hp.top;o[i]=a;k++;each(i,(m,q)=>{if(o[m]===b&&!seen.has(m)){seen.add(m);hp.push(d+.6+R()*.9+E[m]*2+(rivE[M.ce[q]]?1.5:0),m)}})}
+    for(const c of comps(i=>o[i]===b&&src[i]===b).out)if(c.length<16*QD&&c.length<nb*.4&&c.some(i=>{let t=false;each(i,m=>{if(o[m]===a)t=true});return t}))for(const i of c)o[i]=a;
+    notes.push(`${byId(a).name} ${whole?'поглощает':'теснит'}: ${byId(b).name}`);w++}
+  return{o,col,note:notes.slice(0,2).join('; ')}}
+function newWorld(p,n){const land=makeLand(p.seed,p.type,p.jag,p.size,p.det);G={id:uid(),name:word(),...p,land,geo:new Uint8Array(N),regions:[],alliances:[],states:[],years:[],cur:0};relief(land,p.seed);autoGeo();selR=G.regions[0]?.id||0;G.years=[{y:1,note:'',own:splitStates(n),col:{},al:{}}];if(!n)addState();sel=G.states[0].id;pathsDirty=dirty=true}
+/* ---------- упаковка ---------- */
+const enc=(a,pr)=>{const o=[];let v=-1,n=0;for(let i=0;i<=N;i++){const x=i<N?(pr&&pr[i]===a[i]?255:a[i]):-2;if(x===v)n++;else{if(n)o.push(v.toString(36)+(n>1?'.'+n.toString(36):''));v=x;n=1}}return o.join(',')};
+const dec=(s,pr)=>{const a=new Uint8Array(N);let i=0;for(const r of String(s).split(',')){const[v,n]=r.split('.'),x=parseInt(v,36);let k=n?parseInt(n,36):1;while(k-->0&&i<N){a[i]=x===255?(pr?pr[i]:0):x;i++}}return a};
+const pack=()=>({v:1,id:G.id,name:G.name,seed:G.seed,type:G.type,jag:G.jag,size:G.size,det:G.det,land:enc(G.land),geo:enc(G.geo),regions:G.regions,alliances:G.alliances,cur:G.cur,states:G.states.map(s=>({id:s.id,name:s.name,color:s.color,flag:s.flag})),years:G.years.map((y,i)=>({y:y.y,note:y.note,col:y.col||{},al:y.al||{},own:enc(y.own,i?G.years[i-1].own:null)}))});
+const hex=(c,d)=>/^#[0-9a-f]{6}$/i.test(c)?c:d,num=(v,a,b,d)=>Number.isFinite(+v)?clamp(+v,a,b):d;
+function cleanFlag(f){if(f&&typeof f.img==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(f.img))return{img:f.img};if(!f||!Array.isArray(f.c))return randFlag();return{l:Math.floor(num(f.l,0,LAY.length-1,0)),c:[0,1,2].map(i=>hex(f.c[i],'#ffffff')),e:Math.floor(num(f.e,0,EMB.length-1,0)),p:Math.floor(num(f.p,0,2,0)),s:num(f.s,.08,.45,.26),ec:hex(f.ec,'#ffffff')}}
+function unpack(d){if(!d||d.v!==1||!Array.isArray(d.years)||!d.years.length||!Array.isArray(d.states))throw Error('bad');const seed=Math.floor(num(d.seed,0,4e9,1)),det=DET[d.det]?d.det:'mid';mesh(seed,det);const land=dec(d.land);for(let i=0;i<N;i++)if(!M.ok[i])land[i]=0;
+  const states=d.states.slice(0,240).map(s=>({id:Math.floor(num(s.id,1,240,1)),name:String(s.name||'').slice(0,40),color:hex(s.color,'#99a9b5'),flag:cleanFlag(s.flag)})),ids=new Set(states.map(s=>s.id));let pr=null;
+  const alliances=[],aid=new Set();if(Array.isArray(d.alliances))for(const q of d.alliances.slice(0,250)){const id=Math.floor(num(q&&q.id,1,250,0));if(!id||aid.has(id))continue;aid.add(id);alliances.push({id,name:String(q.name||'').slice(0,40),color:hex(q.color,'#d62828')})}
+  const years=d.years.map((y,i)=>{const o=dec(y.own,pr);const al={};if(y.al&&typeof y.al==='object')for(const k in y.al){const a=Math.floor(+k),b=Math.floor(+y.al[k]);if(ids.has(a)&&aid.has(b))al[a]=b}pr=o.slice();for(let k=0;k<N;k++)if(!land[k]||!ids.has(o[k]))o[k]=0;const col={};if(y.col&&typeof y.col==='object')for(const k in y.col){const a=Math.floor(+k),b=Math.floor(+y.col[k]);if(ids.has(a)&&ids.has(b)&&a!==b)col[a]=b}for(const k in col)if(col[col[k]])delete col[k];return{al,col,y:Math.floor(num(y.y,-99999,99999,i+1)),note:String(y.note||'').slice(0,90),own:o}});
+  const regions=[],rid=new Set();if(Array.isArray(d.regions))for(const q of d.regions.slice(0,250)){const id=Math.floor(num(q&&q.id,1,250,0));if(!id||rid.has(id))continue;rid.add(id);regions.push({id,kind:q.kind==='sea'?'sea':'land',name:String(q.name||'').slice(0,40),color:hex(q.color,q.kind==='sea'?'#3f93c6':'#e8b86d')})}
+  const geo=d.geo?dec(d.geo):new Uint8Array(N);for(let i=0;i<N;i++)if(!rid.has(geo[i]))geo[i]=0;
+  G={id:String(d.id||uid()).replace(/[^\w-]/g,'').slice(0,60)||uid(),name:String(d.name||'Карта').slice(0,40),seed,type:TYPES[d.type]?d.type:'europe',jag:num(d.jag,0,1,.5),size:num(d.size,.1,.6,.34),det,land,geo,regions,alliances,states,years,cur:Math.floor(num(d.cur,0,years.length-1,0))};selR=regions[0]?.id||0;relief(land,seed);sel=states[0]?.id||0;pathsDirty=dirty=true}
+/* ---------- рисование ---------- */
+const cv=$('#map'),cx=cv.getContext('2d');let VW=300,VH=300,DPR=1,cam={x:0,y:0,k:1},anim=null,play=null,poly0=[],hover=null;
+function bounds(){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(let i=0;i<N;i++)if(G.land[i]){a=Math.min(a,M.px[i]);b=Math.min(b,M.py[i]);c=Math.max(c,M.px[i]);d=Math.max(d,M.py[i])}return a<1e9?[a,b,c,d]:[200,200,800,800]}
+function fitCam(w,h,pt=64,pb=16){const[a,b,c,d]=bounds(),k=Math.min((w-28)/(c-a+20),(h-pt-pb)/(d-b+20));return{k,x:w/2-(a+c)/2*k,y:pt+(h-pt-pb)/2-(b+d)/2*k}}
+const fit=()=>{cam=fitCam(VW,VH,VH>300?66:20,VH>300&&!play?62:12);dirty=true};
+function buildPaths(){const o=own(),g=outlines(o);P={land:outlines(G.land).P.get(1)||new Path2D(),o:g,b:bordersOf(o,G.land),l:labelsOf(o)};
+  const ga=geoArr(),sa=new Uint8Array(N),la=new Uint8Array(N);for(let i=0;i<N;i++)if(ga[i])(G.land[i]?la:sa)[i]=ga[i];
+  const gb=(a,isL)=>{const p=new Path2D();for(let s=0;s<M.nS;s++){const i=M.cell[s],n=M.cn[s];if(i<n&&!!G.land[i]===isL&&!!G.land[n]===isL&&a[i]!==a[n]&&(isL||(a[i]&&a[n]))&&M.cs[n+1]>M.cs[n])seg(p,s)}return p};
+  {const am=effAl(G.years[G.cur]),o2=new Uint8Array(N);for(let i=0;i<N;i++)if(o[i])o2[i]=am.get(o[i])||0;P.a={m:am,o:outlines(o2),l:labelsOf(o2)}}
+  P.g={sea:outlines(sa),land:outlines(la),lb:gb(la,true),sb:gb(sa,false),l:labelsOf(ga)};pathsDirty=false}
+const curCol=()=>G.years[G.cur].col||{},parOf=(col,id)=>{const p=col&&col[id];return p&&byId(p)&&!(col[p])?p:0};
+const PAT=new Map();function hatch(c,col,k){const key=col+'|'+c.canvas.width;let p=PAT.get(key);if(!p){const q=el('canvas',{width:24,height:24}),x=q.getContext('2d');if(col){x.fillStyle=col;x.fillRect(0,0,24,24);x.fillStyle='rgba(255,255,255,.55)'}else x.fillStyle='rgba(255,255,255,.42)';for(const o of[-24,0,24]){x.beginPath();x.moveTo(o,24);x.lineTo(o+12,24);x.lineTo(o+36,0);x.lineTo(o+24,0);x.fill()}p=c.createPattern(q,'repeat');PAT.set(key,p)}try{p.setTransform(new DOMMatrix([.5/k,0,0,.5/k,0,0]))}catch{}return p}
+function fillAl(c,path,k,aid){const a=aid&&alById(aid),col=a?a.color:NEUTRAL;c.fillStyle=col;c.fill(path);c.strokeStyle=col;c.lineWidth=.7/k;c.stroke(path)}
+function fillAs(c,s,path,bb,k,pid){if(mode==='ally'&&P.a)return fillAl(c,path,k,P.a.m.get(s.id)||0);const p=pid&&byId(pid);if(!p)return fillState(c,s,path,bb,k);if(view==='flag'){fillState(c,p,path,bb,k);c.fillStyle=hatch(c,'',k);c.fill(path)}else{c.fillStyle=p.color;c.fill(path);c.strokeStyle=p.color;c.lineWidth=.7/k;c.stroke(path);c.fillStyle=hatch(c,'',k);c.fill(path)}}
+function fillMix(c,s,path,bb,k,T,t){if(mode==='ally'&&T.alA){const a=T.alA.get(s.id)||0,b=T.alB.get(s.id)||0;fillAl(c,path,k,a);if(a!==b){c.globalAlpha=t;fillAl(c,path,k,b);c.globalAlpha=1}return}const a=parOf(T.ca,s.id),b=parOf(T.cb,s.id);if(a===b)return fillAs(c,s,path,bb,k,a);fillAs(c,s,path,bb,k,a);c.globalAlpha=t;fillAs(c,s,path,bb,k,b);c.globalAlpha=1}
+function fillState(c,s,path,bb,k){if(view==='flag'&&bb){const w=bb[2]-bb[0],h=bb[3]-bb[1],f=Math.max(w/3,h/2);c.save();c.clip(path);c.drawImage(flagCv(s.flag),(bb[0]+bb[2])/2-f*1.5,(bb[1]+bb[3])/2-f,f*3,f*2);c.restore()}else{c.fillStyle=s.color;c.fill(path);c.strokeStyle=s.color;c.lineWidth=.7/k;c.stroke(path)}}
+function render(c,w,h,cm,dpr,T,t,badge){
+  c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#58b4d4';c.fillRect(0,0,w,h);c.save();c.translate(cm.x,cm.y);c.scale(cm.k,cm.k);c.lineJoin='round';c.lineCap='round';const k=cm.k,L=P.land;
+  const geoV=mode==='geo'&&!T&&P.g;if(geoV)for(const[g,p]of P.g.sea.P){const r=reg(g);if(r){c.fillStyle=r.color;c.fill(p);c.strokeStyle=r.color;c.lineWidth=1/k;c.stroke(p)}}
+  c.globalAlpha=geoV?.45:1;for(const[lw,col]of[[46,'#63bad8'],[28,'#78c6df'],[12,'#9bd7e8']]){c.lineWidth=lw;c.strokeStyle=col;c.stroke(L)}c.globalAlpha=1;
+  c.fillStyle='#f3e6bd';c.fill(L);let lab,bord;
+  if(geoV){for(const[g,p]of P.g.land.P){const r=reg(g);if(r){c.fillStyle=r.color;c.fill(p);c.strokeStyle=r.color;c.lineWidth=.7/k;c.stroke(p)}}bord=[];lab=[]}
+  else if(T){for(const[g,p]of T.oa.P){const s=byId(g);if(s){const a=T.oa.bb.get(g),b=T.ob.bb.get(g);fillMix(c,s,p,b?a.map((v,i)=>lerp(v,b[i],t)):a,k,T,t)}}
+    const m=morph(T,t);for(const[g,p]of m.G){if(!g){c.fillStyle=c.strokeStyle='#f3e6bd';c.lineWidth=.7/k;c.fill(p);c.stroke(p);continue}const s=byId(g);if(s){const a=T.oa.bb.get(g),b=T.ob.bb.get(g);fillMix(c,s,p,a?a.map((v,i)=>lerp(v,b[i],t)):b,k,T,t)}}
+    bord=[T.st,m.bd];lab=[];for(const s of G.states){const a=T.la.get(s.id),b=T.lb.get(s.id);if(a&&b&&Math.hypot(a.x-b.x,a.y-b.y)>SP*1.1*Math.sqrt(Math.min(a.n,b.n))+40){if(t<.5)lab.push([s,a,1-2*t]);else lab.push([s,b,2*t-1])}else if(a&&b)lab.push([s,{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),n:lerp(a.n,b.n,t)},1]);else if(a)lab.push([s,a,1-t]);else if(b)lab.push([s,b,t])}}
+  else{const cc=curCol();for(const[g,p]of P.o.P){const s=byId(g);if(s)fillAs(c,s,p,P.o.bb.get(g),k,parOf(cc,g))}bord=[P.b];lab=G.states.filter(s=>P.l.has(s.id)).map(s=>[s,P.l.get(s.id),1])}
+  if(RV){const a=view==='flag'?.5:1;['rgba(255,255,255,.26)','rgba(255,255,255,.12)',null,'rgba(20,40,60,.07)','rgba(20,40,60,.16)'].forEach((f,i)=>{if(f){c.globalAlpha=a;c.fillStyle=f;c.fill(RV.P[i])}});c.globalAlpha=1;
+    c.strokeStyle='#2f8fb8';[.9,1.6,2.5].forEach((lw,i)=>{c.lineWidth=lw;c.stroke(RV.rp[i])});
+    for(const[x,y,r]of RV.peaks){poly(c,[x-r*.8,y+r*.5,x,y-r*.6,x+r*.1,y+r*.5],'rgba(255,255,255,.75)');poly(c,[x+r*.8,y+r*.5,x,y-r*.6,x+r*.1,y+r*.5],'rgba(19,41,58,.5)')}}
+  const px=v=>v/k;if(!T&&mode==='pol'&&badge===1&&sel&&P.o.P.has(sel)&&!play){c.strokeStyle='#fff';c.lineWidth=px(6);c.stroke(P.o.P.get(sel))}
+  const allyV=mode==='ally';c.strokeStyle=allyV?'rgba(19,41,58,.4)':'#13293a';c.lineWidth=px(allyV?1.2:clamp(k*2.1,1.3,3));for(const b of bord)c.stroke(b);if(allyV&&!T&&P.a){if(badge===1&&selA&&P.a.o.P.has(selA)){c.strokeStyle='#fff';c.lineWidth=px(7);c.stroke(P.a.o.P.get(selA))}c.strokeStyle='#13293a';c.lineWidth=px(3);for(const p of P.a.o.P.values())c.stroke(p)}c.strokeStyle='#13293a';if(geoV){if(badge===1&&selR&&reg(selR)){const p=(reg(selR).kind==='land'?P.g.land:P.g.sea).P.get(selR);if(p){c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=px(5);c.stroke(p)}}c.setLineDash([px(7),px(5)]);c.strokeStyle='#13293a';c.lineWidth=px(2);c.stroke(P.g.lb);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=px(1.6);c.stroke(P.g.sb);c.setLineDash([]);c.strokeStyle='#13293a'}c.lineWidth=px(clamp(k*1.5,1,2.2));c.stroke(L);
+  c.restore();
+  lab.sort((a,b)=>b[1].n-a[1].n);const bx=[],hit=(r)=>bx.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+  if(badge)bx.push([0,0,badge===2?w*.45:geoV?250:170,badge===2?w*.09:62]);
+  if(mode==='ally'&&!T&&P.a)for(const[id,l]of[...P.a.l].sort((a,b)=>b[1].all-a[1].all)){const a=alById(id);if(!a||!a.name)continue;const nm=a.name.toUpperCase(),x=l.x*k+cm.x,y=l.y*k+cm.y,span=Math.sqrt(l.n)*SP*k;let fs=Math.min(span*1.15/(nm.length*.74),span*.2,26*Math.max(1,w/900));if(fs<10)continue;const tw=nm.length*fs*.74,rr=[x-tw/2,y-fs*.75,x+tw/2,y+fs*.75];if(hit(rr))continue;bx.push(rr);
+    c.font=`700 ${fs}px Tektur,sans-serif`;try{c.letterSpacing=(fs*.14).toFixed(1)+'px'}catch{}c.lineWidth=fs*.32;c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(nm,x,y);c.fillStyle='#13293a';c.fillText(nm,x,y);try{c.letterSpacing='0px'}catch{}}
+  for(const[s,l,a]of lab){const x=l.x*k+cm.x,y=l.y*k+cm.y,span=Math.sqrt(l.n)*SP*k,nm=s.name||' ';let fs=Math.min(span*.95/(nm.length*.62),span*.26,30*Math.max(1,w/900));const fh=clamp(fs*1.15,11,40*Math.max(1,w/900));let txt=fs>=9.500;if(span<15)continue;c.globalAlpha=a;
+    const tw=txt?nm.length*fs*.6:0,gap=txt?fs*.62:0;let r=[x-Math.max(tw,fh*1.5)/2,y-fh-(txt?0:-fh/2),x+Math.max(tw,fh*1.5)/2,y+(txt?fs*1.15:fh/2)];if(hit(r)){if(txt){txt=false;r=[x-fh*.75,y-fh/2,x+fh*.75,y+fh/2];if(hit(r))continue}else continue}bx.push(r);
+    const fy=txt?y-fh+gap*.1:y-fh/2;if(view!=='flag'){c.fillStyle='#13293a';c.fillRect(x-fh*.75-1.2,fy-1.2,fh*1.5+2.4,fh+2.4);const pf=byId(parOf(T?(t<.5?T.ca:T.cb):curCol(),s.id));c.drawImage(flagCv((pf||s).flag),x-fh*.75,fy,fh*1.5,fh)}
+    if(txt){c.font=`700 ${fs}px Tektur,"Golos Text",sans-serif`;c.strokeStyle='rgba(255,255,255,.82)';c.lineWidth=fs*.24;const ty=view==='flag'?y:y+fs*.62;c.strokeText(nm,x,ty);c.fillStyle='#13293a';c.fillText(nm,x,ty)}}
+  c.globalAlpha=1;
+  if(P.g&&(geoV||G.regions.some(r=>r.kind==='sea'))){const LL=[];for(const[id,l]of P.g.l){const r=reg(id);if(r&&r.name&&(geoV||r.kind==='sea'))LL.push([r,l])}LL.sort((a,b)=>(b[0].kind==='land')-(a[0].kind==='land')||b[1].all-a[1].all);
+    for(const[r,l]of LL){const sea=r.kind==='sea',nm=sea?r.name:r.name.toUpperCase(),x=l.x*k+cm.x,y=l.y*k+cm.y,span=Math.sqrt(l.n)*SP*k,ls=sea?0:.16;let fs=Math.min(span*1.05/(nm.length*(.6+ls)),span*(sea?.2:.24),(sea?20:28)*Math.max(1,w/900));if(!geoV)fs*=.85;if(fs<10)continue;
+      const tw=nm.length*fs*(.6+ls),rr=[x-tw/2,y-fs*.7,x+tw/2,y+fs*.7];if(hit(rr))continue;bx.push(rr);
+      c.font=sea?`italic 500 ${fs}px "Golos Text",sans-serif`:`700 ${fs}px Tektur,"Golos Text",sans-serif`;try{c.letterSpacing=ls?(fs*ls).toFixed(1)+'px':'0px'}catch{}
+      c.lineWidth=fs*.22;c.strokeStyle=sea?'rgba(255,255,255,.6)':'rgba(255,255,255,.85)';c.strokeText(nm,x,y);c.fillStyle=sea?'#0c4060':'#13293a';c.fillText(nm,x,y)}try{c.letterSpacing='0px'}catch{}}
+  c.save();c.translate(cm.x,cm.y);c.scale(k,k);c.lineCap='round';
+  if(poly0.length&&badge===1){c.strokeStyle='#d93a22';c.lineWidth=px(3);c.beginPath();poly0.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));if(hover)c.lineTo(hover[0],hover[1]);c.stroke();if(poly0.length<60)for(const p of poly0){c.fillStyle='#fff';c.beginPath();c.arc(p[0],p[1],px(p===poly0[0]?7:4),0,TAU);c.fill();c.lineWidth=px(2.5);c.stroke()}}
+  c.restore();
+  if(badge){const z=badge===2?w/620:1,Y=T?Math.round(lerp(T.y0,T.y1,t)):G.years[G.cur].y,note=T?(t>.15?T.note:''):G.years[G.cur].note;c.textAlign='left';c.lineWidth=5*z;c.strokeStyle='rgba(255,255,255,.85)';c.fillStyle='#13293a';const put=(s,f,X,YY)=>{c.font=f;c.strokeText(s,X,YY);c.fillText(s,X,YY)};put(geoV?'Материки и моря':'Год '+Y,`700 ${(geoV?22:30)*z}px Tektur,sans-serif`,13*z,25*z);put(mode==='ally'?'Альянсы: '+G.name:G.name,`500 ${15*z}px "Golos Text",sans-serif`,14*z,49*z);
+    if(mode==='ally'){const m=T?(t<.5?T.alA:T.alB):P.a&&P.a.m,ids=new Set(m?m.values():[]),L=G.alliances.filter(a=>ids.has(a.id)).slice(0,8);if(L.length&&G.states.some(s=>P.l.has(s.id)&&!(m&&m.get(s.id))))L.push({name:'Нейтральные',color:NEUTRAL});if(L.length){const rh=22*z,y0=h-(note&&(play||badge===2)?42:12)*z-L.length*rh;c.font=`700 ${14*z}px "Golos Text",sans-serif`;let mw=0;for(const a of L)mw=Math.max(mw,c.measureText(a.name).width);c.fillStyle='rgba(255,255,255,.88)';c.fillRect(8*z,y0-8*z,mw+46*z,L.length*rh+10*z);L.forEach((a,i)=>{const yy=y0+i*rh;c.fillStyle=a.color;c.fillRect(16*z,yy,16*z,14*z);c.strokeStyle='#13293a';c.lineWidth=1.5*z;c.strokeRect(16*z,yy,16*z,14*z);c.fillStyle='#13293a';c.textBaseline='top';c.fillText(a.name,40*z,yy)});c.textBaseline='middle'}}
+    if(note&&(play||badge===2)){let f=15*z;c.font=`700 ${f}px "Golos Text",sans-serif`;const m=c.measureText(note).width;if(m>w-28*z)f*=(w-28*z)/m;put(note,`700 ${f}px "Golos Text",sans-serif`,14*z,h-18*z)}}
+}
+function frame(now){requestAnimationFrame(frame);if(!G)return;if(pathsDirty){buildPaths();dirty=true}
+  if(anim){const t=clamp((now-anim.t0)/anim.d,0,1),e=t<.5?2*t*t:1-(-2*t+2)**2/2;render(cx,VW,VH,cam,DPR,anim.T,e,1);if(t>=1){const d=anim.done;anim=null;dirty=true;d&&d()}return}
+  if(dirty){dirty=false;render(cx,VW,VH,cam,DPR,null,0,1)}}
+function animate(to,d,done){const a=G.years[G.cur],b=G.years[to],T=transition(a.own,b.own,G.land);T.y0=a.y;T.y1=b.y;T.note=b.note;T.ca=a.col||{};T.cb=b.col||{};T.alA=effAl(a);T.alB=effAl(b);G.cur=to;pathsDirty=true;anim={T,d,t0:performance.now(),done};years()}
+const goYear=i=>{if(i===G.cur){sheetYear();return}stopPlay();anim=null;animate(i,650);ui()};
+let speed=1,tipShown=false;
+/* экран не гаснет во время истории (и всегда, если включено в настройках) */
+let keepOn=false,wl=null,nsv=null;try{keepOn=localStorage.getItem('bb.awake')==='1'}catch{}
+function syncAwake(){const want=(keepOn||!!play)&&!document.hidden;
+  if(!want){if(wl){wl.release().catch(()=>{});wl=null}if(nsv)nsv.pause();return}
+  if(!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(!(keepOn||play)){l.release();return}wl=l;l.addEventListener('release',()=>{if(wl===l)wl=null})},()=>{});
+  try{if(!nsv){const c=el('canvas',{width:16,height:16}),x=c.getContext('2d');setInterval(()=>{if(nsv&&!nsv.paused){x.fillStyle=Math.random()<.5?'#000':'#010101';x.fillRect(0,0,16,16)}},1000);nsv=el('video',{muted:true,playsinline:true,loop:true,'aria-hidden':'true'});nsv.muted=true;nsv.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';nsv.srcObject=c.captureStream(2);document.body.append(nsv)}nsv.play().catch(()=>{})}catch{}}
+document.addEventListener('visibilitychange',syncAwake);
+function startPlay(rec){if(G.years.length<2){toast('Добавь второй год, тогда границы начнут двигаться');return}closeSheet();anim=null;poly0=[];play={};document.body.classList.add('playing');syncAwake();if(!tipShown){tipShown=true;setTimeout(()=>toast('Карту можно двигать и приближать, история не остановится'),300)}if(rec||G.cur===G.years.length-1)G.cur=0;pathsDirty=dirty=true;years();requestAnimationFrame(()=>{resize();fit()});
+  const step=()=>{if(!play)return;if(G.cur>=G.years.length-1){play.tm=setTimeout(()=>{stopPlay()},rec?1300:700);return}play.tm=setTimeout(()=>{if(play)animate(G.cur+1,1900/speed,step)},650/speed)};step()}
+function stopPlay(){if(!play)return;clearTimeout(play.tm);const r=play.rec,z=play.zoomed;play=null;anim=null;document.body.classList.remove('playing');syncAwake();dirty=true;ui();requestAnimationFrame(()=>{resize();if(!z)fit()});if(r)r.stop()}
+/* ---------- инструменты ---------- */
+const TL={hand:['Рука','<path d="M12 3v18M3 12h18M12 3 9.500 5.500M12 3l2.500 2.500M12 21l-2.500-2.500M12 21l2.500-2.500M3 12l2.500-2.500M3 12l2.500 2.500M21 12l-2.500-2.500M21 12l-2.500 2.500"/>'],brush:['Кисть','<path d="m20 3-9 9 2 2 8-9ZM10 13l-5 2-1 6 6-2 2-4Z"/>'],line:['Контур','<path d="m5 8 7-4 8 6-3 9-9 1Z"/><path d="M5 8h.01M12 4h.01M20 10h.01M17 19h.01M8 20h.01" stroke-width="5"/>'],fill:['Заливка','<path d="m4 12 8-8 8 8-8 8ZM4 12h16M20 17v3"/>'],land:['Суша','<path d="m3 18 6-11 4 6 2-3 6 8Z"/>'],sea:['Море','<path d="m2 9 4-3 4 3 4-3 4 3 4-3M2 17l4-3 4 3 4-3 4 3 4-3"/>']};
+const HINT={brush:'Веди пальцем: красишь землю за выбранное государство',line:'Обведи землю пальцем или ставь точки по одной',fill:'Тап: вся область под пальцем перейдёт выбранному государству',hand:'Двигай карту. Тап по стране выбирает её',land:'Дорисуй сушу',sea:'Сотри сушу, появится море'};
+const HINTG={brush:'Красишь выбранный материк или море',line:'Обведи область: она станет выбранным материком или морем',fill:'Тап по острову или по воде: вся область станет выбранной',hand:'Двигай карту. Тап выбирает материк или море',land:HINT.land,sea:HINT.sea};
+function setTool(t){tool=t;poly0=[];dirty=true;toast((mode==='geo'?HINTG:HINT)[t]);ui()}
+const W2=(x,y)=>[(x-cam.x)/cam.k,(y-cam.y)/cam.k],brad=()=>[0,9,18,30,46,68][+$('#size').value]/cam.k;
+function assignGeo(list){const r=reg(selR),L=r&&r.kind==='land';let k=0;for(const i of list){if(M.cs[i+1]<=M.cs[i])continue;if(!r){if(G.geo[i]){G.geo[i]=0;k++}}else if(!!G.land[i]===L&&G.geo[i]!==selR){G.geo[i]=selR;k++}}return k}
+function assign(list){const o=own(),g=$('#guard').checked&&sel;let k=0;for(const i of list)if(G.land[i]&&o[i]!==sel&&!(g&&o[i])){o[i]=sel;k++}return k}
+function dab(x,y){const c=within(x,y,brad());if(tool==='brush')mode==='geo'?assignGeo(c):assign(c);else{const v=tool==='land'?1:0;for(const i of c)if(M.ok[i]&&G.land[i]!==v){G.land[i]=v;G.geo[i]=0;if(!v)for(const y of G.years)y.own[i]=0}}pathsDirty=true}
+function closePoly(){if(poly0.length<3){poly0=[];dirty=true;opts();return}begin();const p=poly0,c=[];for(let i=0;i<N;i++)if(mode==='geo'?M.cs[i+1]>M.cs[i]:G.land[i]){let q=false;const x=M.px[i],y=M.py[i];for(let a=0,b=p.length-1;a<p.length;b=a++)if((p[a][1]>y)!==(p[b][1]>y)&&x<(p[b][0]-p[a][0])*(y-p[a][1])/(p[b][1]-p[a][1])+p[a][0])q=!q;if(q)c.push(i)}const k=mode==='geo'?assignGeo(c):assign(c);poly0=[];hover=null;pathsDirty=true;if(!k){undoS.pop();toast(mode==='geo'?(reg(selR)?.kind==='sea'?'Внутри контура нет воды для этого моря':'Внутри контура нет суши для этого материка'):'Внутри контура нет свободной суши')}ui()}
+function bucketGeo(i){if(i<0||M.cs[i+1]<=M.cs[i])return;const r=reg(selR);if(r&&(r.kind==='land')!==!!G.land[i]){toast(r.kind==='land'?'Это вода. Выбери море в списке':'Это суша. Выбери материк в списке');return}if(G.geo[i]===selR)return;begin();const lv=G.land[i],v=G.geo[i],q=[i];G.geo[i]=selR;for(let h=0;h<q.length;h++)each(q[h],n=>{if(G.land[n]===lv&&G.geo[n]===v&&M.cs[n+1]>M.cs[n]){G.geo[n]=selR;q.push(n)}});pathsDirty=true;ui()}
+function bucket(i){if(mode==='geo')return bucketGeo(i);const o=own();if(i<0||!G.land[i]||o[i]===sel)return;if($('#guard').checked&&sel&&o[i]){toast('Это чужая земля. Сними «Беречь соседей»');return}begin();const p=own(),v=p[i],q=[i];p[i]=sel;for(let h=0;h<q.length;h++)each(q[h],n=>{if(G.land[n]&&p[n]===v){p[n]=sel;q.push(n)}});pathsDirty=true;ui()}
+function closeGaps(){const o=own(),add=[],gr=Math.max(2,Math.round(46/SP));const nr=i=>{const s=new Map(),q=[[i,0]],seen=new Set([i]);while(q.length){const[c,d]=q.shift();if(o[c]){if(!s.has(o[c]))s.set(o[c],d);continue}if(d<gr)each(c,n=>{if(G.land[n]&&!seen.has(n)){seen.add(n);q.push([n,d+1])}})}return s};
+  for(const q of comps(i=>G.land[i]&&!o[i]).out)for(const i of q){const s=nr(i);if(s.size>1||(q.length<14*QD&&s.size))add.push([i,s.keys().next().value])}
+  if(!add.length){toast('Щелей между соседями нет');return}begin();for(const[i,v]of add)own()[i]=v;pathsDirty=true;toast('Границы соседей сомкнуты');ui()}
+const ptr=new Map();let st=null,pinch=null;
+const pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+const endStroke=()=>{if(st&&st.began){if(tool!=='brush')relief(G.land,G.seed);pathsDirty=true;ui()}st=null};
+cv.onpointerdown=e=>{syncAwake();if(anim&&!play){anim=null;dirty=true}if(pathsDirty)buildPaths();try{cv.setPointerCapture(e.pointerId)}catch{}const p=pos(e);ptr.set(e.pointerId,p);if(ptr.size===2){if(st&&st.began){const quick=performance.now()-st.t<350;if(quick){const g=undoS.pop();G=g;pathsDirty=true;btns();st=null}else endStroke()}else{if(st&&st.free)poly0=st.keep;st=null}const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};return}if(ptr.size>2)return;
+  const w=W2(...p);st={p0:p,p,t:performance.now(),mode:e.button>0||play||mode==='ally'?'hand':tool,keep:poly0.slice()};if(['brush','land','sea'].includes(st.mode)){if(st.mode==='brush'&&(mode==='geo'?selR&&!reg(selR):sel&&!byId(sel)))return;begin();st.began=true;if(st.mode!=='brush')for(const y of G.years)y.own=y.own.slice();dab(...w)}};
+cv.onpointermove=e=>{const p=pos(e);if(!ptr.has(e.pointerId)){if(tool==='line'&&poly0.length&&e.pointerType==='mouse'){hover=W2(...p);dirty=true}return}ptr.set(e.pointerId,p);
+  if(ptr.size===2&&pinch){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];zoom(d/pinch.d,pinch.m[0],pinch.m[1]);cam.x+=m[0]-pinch.m[0];cam.y+=m[1]-pinch.m[1];pinch={d,m};dirty=true;return}
+  if(!st||ptr.size>1)return;const dx=p[0]-st.p[0],dy=p[1]-st.p[1],mv=Math.hypot(p[0]-st.p0[0],p[1]-st.p0[1]);if(mv>7)st.moved=true;
+  if(st.mode==='hand'){if(st.moved){cam.x+=dx;cam.y+=dy;dirty=true;if(play)play.zoomed=true}st.p=p}
+  else if(st.began){const n=Math.ceil(Math.hypot(dx,dy)/Math.max(4,brad()*cam.k*.5));for(let i=1;i<=n;i++)dab(...W2(lerp(st.p[0],p[0],i/n),lerp(st.p[1],p[1],i/n)));st.p=p}
+  else if(st.mode==='line'&&st.moved){if(!st.free){st.free=true;poly0.push(W2(...st.p0))}if(Math.hypot(dx,dy)>9){poly0.push(W2(...p));st.p=p;dirty=true}}};
+cv.onpointerup=cv.onpointercancel=e=>{const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(ptr.size<2&&pinch){pinch=null;st=null;return}if(!st||!p)return;const s=st;
+  if(s.began){endStroke();return}st=null;if(e.type==='pointercancel')return;const w=W2(...p);
+  if(play)return;if(s.mode==='line'){if(s.free){if(!s.keep.length)closePoly();else opts()}else{const f=poly0[0];if(f&&poly0.length>2&&Math.hypot(f[0]-w[0],f[1]-w[1])*cam.k<20)closePoly();else poly0.push(w)}dirty=true;opts()}
+  else if(!s.moved&&!play){const i=nearest(...w);if(mode==='ally'){if(i>=0&&G.land[i]&&own()[i])toggleAlly(own()[i]);return}if(s.mode==='fill')bucket(i);else if(s.mode==='hand'&&i>=0&&mode==='geo'){const v=G.geo[i];if(v&&reg(v)){if(selR===v)sheetRegion();else{selR=v;dirty=true;ui()}}}else if(s.mode==='hand'&&i>=0){const o=own()[i];if(G.land[i]&&o){if(sel===o)sheetState();else{sel=o;dirty=true;ui()}}}}};
+cv.oncontextmenu=e=>e.preventDefault();
+function zoom(f,x,y){const k=clamp(cam.k*f,.15,9);if(play)play.zoomed=true;f=k/cam.k;cam.x=x-(x-cam.x)*f;cam.y=y-(y-cam.y)*f;cam.k=k;dirty=true}
+cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);zoom(Math.exp(-e.deltaY*.0016),...p)},{passive:false});
+addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo()}else if(e.key==='Escape'){if(!$('#sheet').hidden)closeSheet();else{poly0=[];dirty=true;opts()}}});
+/* ---------- интерфейс ---------- */
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+const svg=d=>{const s=document.createElement('span');s.innerHTML=`<svg class="i" viewBox="0 0 24 24">${d}</svg>`;return s.firstChild};
+const btns=()=>{$('#undo').disabled=!undoS.length;$('#redo').disabled=!redoS.length};
+function opts(){const s=(q,v)=>$(q).hidden=!v;if(mode==='ally'){['#osize','#oguard','#ogaps','#oclear','#oclose'].forEach(q=>s(q,false));return}s('#osize',['brush','land','sea'].includes(tool));s('#oguard',mode!=='geo'&&['brush','fill','line'].includes(tool)&&!poly0.length);s('#ogaps',mode!=='geo'&&tool==='fill');s('#oclear',poly0.length>0);s('#oclose',poly0.length>2)}
+function years(){const y=$('#years'),pl=el('button',{id:'play','aria-label':play?'Остановить':'Проиграть историю',onclick:()=>play?stopPlay():startPlay()});pl.innerHTML=play?'<svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></svg>';const sl=y.scrollLeft;
+  y.replaceChildren(pl,...G.years.map((v,i)=>el('button',{cls:'yr',text:v.y,'aria-pressed':i===G.cur?'true':'false','aria-label':'Год '+v.y,onclick:()=>goYear(i)})),...(play?[]:[el('button',{cls:'add',text:'+ Год',onclick:()=>addYear(false)}),el('button',{cls:'add',text:'+ Год с войнами',onclick:()=>addYear(true)})]));y.scrollLeft=sl;const a=y.querySelector('.yr[aria-pressed=true]');if(a){const r=a.getBoundingClientRect(),b=y.getBoundingClientRect();if(r.right>b.right-40||r.left<b.left)y.scrollLeft+=r.left-b.left-b.width/2}}
+function addYear(war){begin();const c=G.years[G.cur],nx=G.years[G.cur+1];let y=c.y+1;if(nx&&nx.y<=y)for(let k=G.cur+1;k<G.years.length&&G.years[k].y<=y+(k-G.cur-1);k++)G.years[k].y++;let o=c.own.slice(),note='';if(war){const v=evolve(c.own,c.col,c.al);o=v.o;note=v.note;var nc=v.col;if(!note){undoS.pop();btns();toast('Для войны нужны хотя бы два соседа');return}}G.years.splice(G.cur+1,0,{y,note,own:o,col:war?nc:{...(c.col||{})},al:{...(c.al||{})}});if(war)animate(G.cur+1,1100);else{G.cur++;pathsDirty=true;toast('Год '+y+'. Теперь измени границы')}ui()}
+function ui(){btns();opts();years();$('#bmode').setAttribute('aria-pressed',mode!=='pol'?'true':'false');$('#bmode').replaceChildren(svg(MODES[mode][2]));$('#tools').replaceChildren(...Object.entries(TL).map(([k,[n,d]])=>el('button',{'aria-pressed':k===tool?'true':'false',onclick:()=>setTool(k)},svg(d),n)));
+  const s=$('#states'),sl=s.scrollLeft,top=s.scrollTop;s.replaceChildren(...G.states.map(x=>{const on=x.id===sel,i=el('i'),pp=byId(parOf(curCol(),x.id));i.style.background=pp?`repeating-linear-gradient(135deg,${pp.color} 0 3px,#fff 3px 5px)`:x.color;return el('button',{cls:'st','aria-pressed':on?'true':'false','data-id':x.id,onclick:()=>{if(sel===x.id)sheetState();else{sel=x.id;dirty=true;ui()}}},flagEl(x.flag),i,el('b',{text:x.name||'Без имени'}),on?svg('<path d="m4 20 1-5L16 4l4 4L9 19Z"/>'):null)}),
+    el('button',{cls:'st','aria-pressed':sel===0?'true':'false',onclick:()=>{sel=0;dirty=true;ui();toast('Кисть и заливка теперь стирают владения')}},el('span',{cls:'none'}),el('b',{text:'Ничья земля'})),el('button',{cls:'add',text:'+ Государство',onclick:()=>{begin();const n=addState();if(n){sel=n.id;ui();showSel();if(tool==='hand')setTool('brush');sheetState()}}}));s.scrollLeft=sl;s.scrollTop=top;if(mode==='geo')regionsRow();if(mode==='ally')allyRow();showSel()}
+function showSel(){const s=$('#states'),b=s.querySelector('[aria-pressed=true]');if(!b)return;const r=b.getBoundingClientRect(),q=s.getBoundingClientRect();if(r.left<q.left||r.right>q.right)s.scrollLeft+=r.left-q.left-12;if(r.top<q.top||r.bottom>q.bottom)s.scrollTop+=r.top-q.top-12}
+let onClose=null;
+function openSheet(t,...k){$('#sht').textContent=t;$('#shb').replaceChildren(...k);$('#sheet').hidden=false;$('#shb').scrollTop=0}
+function closeSheet(){if($('#sheet').hidden)return;$('#sheet').hidden=true;const f=onClose;onClose=null;f&&f()}
+$('#shx').onclick=closeSheet;
+const fld=(t,i)=>el('label',{cls:'f'},t,i);
+const armed=(b,txt,f)=>{const o=b.textContent;let on=false,tm;b.onclick=()=>{if(on){clearTimeout(tm);f();return}on=true;b.textContent=txt;b.classList.add('go');tm=setTimeout(()=>{on=false;b.textContent=o;b.classList.remove('go')},3000)};return b};
+/* государство и флаг */
+let slot=0;
+function sheetState(){const s0=byId(sel);if(!s0)return;anim=null;let started=false;const id=s0.id,touch=()=>{if(!started){begin();started=true}return byId(id)};
+  const upd=()=>{dirty=true;const s=byId(id),b=$(`#states [data-id="${id}"]`);if(b){blit(b.querySelector('canvas'),s.flag);b.querySelector('i').style.background=s.color;b.querySelector('b').textContent=s.name||'Без имени'}};
+  const set=f=>{const s=touch();s.flag=f;draw();upd()},cur=()=>{const f=byId(id).flag;return f.img?{l:4,c:['#1d7fd1','#ffffff','#d62828'],e:0,p:0,s:.26,ec:'#ffffff'}:f};
+  const name=el('input',{type:'text',id:'sname',maxlength:40,value:s0.name,oninput:e=>{touch().name=e.target.value;upd()}});
+  const big=el('canvas',{id:'fbig',width:240,height:160,'data-f':1}),cols=el('div',{cls:'sw'}),lay=el('div',{cls:'g'}),emb=el('div',{cls:'g'}),slots=el('div',{cls:'slots'}),pal=el('div',{cls:'sw'}),ex=el('div',{cls:'stk'});
+  const sws=(box,list,val,fn,nm)=>box.replaceChildren(...list.map(c=>{const b=el('button',{'aria-label':'Цвет '+c,'aria-pressed':c===val?'true':'false',onclick:()=>fn(c)});b.style.background=c;return b}),el('label',{'aria-label':'Свой цвет'},el('input',{type:'color',id:nm,value:val,onchange:e=>fn(e.target.value)})));
+  function draw(){const s=byId(id),f=cur();blit(big,s.flag);sws(cols,SC,s.color,c=>{touch().color=c;draw();upd()},'scol');
+    lay.replaceChildren(...LAY.map((_,i)=>el('button',{'aria-label':'Рисунок '+(i+1),'aria-pressed':!s.flag.img&&f.l===i?'true':'false',onclick:()=>set({...cur(),l:i})},flagEl({...f,l:i}))));
+    slots.replaceChildren(...['Цвет 1','Цвет 2','Цвет 3','Эмблема'].map((n,i)=>{const q=el('i');q.style.background=i<3?f.c[i]:f.ec;return el('button',{'aria-pressed':slot===i?'true':'false',onclick:()=>{slot=i;draw()}},q,n)}));
+    sws(pal,FC,slot<3?f.c[slot]:f.ec,c=>{const g=cur();if(slot<3){const a=[...g.c];a[slot]=c;set({...g,c:a})}else set({...g,ec:c})},'fcol');
+    emb.replaceChildren(...EMB.map((_,i)=>el('button',{'aria-label':EMN[i],title:EMN[i],'aria-pressed':!s.flag.img&&f.e===i?'true':'false',onclick:()=>set({...cur(),e:i})},flagEl({l:4,c:['#13293a','#fff','#fff'],e:i,ec:'#ffffff',s:.38,p:0}))));
+    ex.hidden=!f.e||!!s.flag.img;if(!ex.hidden)ex.replaceChildren(fld('Размер эмблемы',el('input',{type:'range',id:'esz',min:.1,max:.45,step:.01,value:f.s,oninput:e=>{const g={...cur(),s:+e.target.value};touch().flag=g;blit(big,g);upd()}})),(()=>{const d=el('div',{cls:'slots'});d.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';d.append(...['По центру','В углу','У древка'].map((n,i)=>el('button',{text:n,'aria-pressed':f.p===i?'true':'false',onclick:()=>set({...cur(),p:i})})));return d})())}
+  const cc=curCol(),myPar=parOf(cc,id),kids=G.states.filter(x=>parOf(cc,x.id)===id),yr=G.years[G.cur].y;
+  const setPar=v=>{touch();const old=(G.years[G.cur].col||{})[id]||0;for(let k=G.cur;k<G.years.length;k++){const y=G.years[k],now=(y.col||{})[id]||0;if(k>G.cur&&now!==old)break;const c={...(y.col||{})};if(v)c[id]=v;else delete c[id];y.col=c}pathsDirty=dirty=true;closeSheet();toast(v?`С ${yr} года это колония: ${byId(v).name}`:`С ${yr} года государство независимо`)};
+  const parents=G.states.filter(x=>x.id!==id&&!parOf(cc,x.id)),cs=el('select',{id:'scolony'},el('option',{value:0,text:'Независимое государство'}),...parents.map(x=>el('option',{value:x.id,text:'Колония: '+x.name,selected:x.id===myPar})));cs.onchange=()=>setPar(+cs.value);
+  const colBox=kids.length?el('p',{cls:'note',text:'Колонии: '+kids.map(x=>x.name).join(', ')+'. Чтобы сделать колонией это государство, сначала освободи их.'}):fld(`Статус с ${yr} года`,cs);
+  const newCol=myPar?null:el('button',{cls:'bt k',text:'Основать колонию',onclick:()=>{touch();const n=addState();if(!n)return;for(let k=G.cur;k<G.years.length;k++)G.years[k].col={...(G.years[k].col||{}),[n.id]:id};sel=n.id;pathsDirty=true;onClose=null;closeSheet();if(!['brush','line','fill'].includes(tool))tool='brush';ui();showSel();toast(`Колония «${n.name}». Закрась ей землю, например остров`)}});
+  const others=G.states.filter(x=>x.id!==id),selm=el('select',{id:'smerge'},...others.map(x=>el('option',{value:x.id,text:x.name})));
+  draw();openSheet('Государство',fld('Название',el('div',{cls:'inl'},name,el('button',{cls:'bt',text:'Случайное',onclick:()=>{const n=freshName(new Set(G.states.map(s=>s.name)));touch().name=n;name.value=n;upd()}}))),
+    el('div',{cls:'fl'},big,el('div',{},el('button',{cls:'bt k',text:'Случайный флаг',onclick:()=>set(randFlag())}),el('button',{cls:'bt',text:'Загрузить свой',onclick:()=>{flagDone=f=>{if(byId(id))set(f)};$('#ffile').click()}}))),
+    el('h3',{text:'Рисунок флага'}),lay,el('h3',{text:'Цвета флага'}),slots,pal,el('h3',{text:'Эмблема'}),emb,ex,el('h3',{text:'Колонии'}),colBox,newCol,el('h3',{text:'Цвет на карте'}),cols,
+    others.length?fld(`Присоединить в ${G.years[G.cur].y} году к`,el('div',{cls:'inl'},selm,el('button',{cls:'bt',text:'Объединить',onclick:()=>{touch();const o=own(),to=+selm.value;for(let i=0;i<N;i++)if(o[i]===id)o[i]=to;for(let k=G.cur;k<G.years.length;k++){const c={...(G.years[k].col||{})};delete c[id];for(const q in c)if(c[q]===id){if(c[to]||+q===to)delete c[q];else c[q]=to}G.years[k].col=c}sel=to;pathsDirty=true;closeSheet();toast('Земли объединены, общей границы больше нет');ui()}}))):null,
+    armed(el('button',{cls:'bt',text:'Удалить государство'}),'Точно удалить во всех годах?',()=>{touch();for(const y of G.years){y.own=y.own.slice();for(let i=0;i<N;i++)if(y.own[i]===id)y.own[i]=0}for(const y of G.years){const c={...(y.col||{})};delete c[id];for(const q in c)if(c[q]===id)delete c[q];y.col=c;const q2={...(y.al||{})};delete q2[id];y.al=q2}G.states=G.states.filter(x=>x.id!==id);sel=G.states[0]?.id||0;pathsDirty=true;closeSheet();ui()}));
+  onClose=()=>ui()}
+let flagDone=null;
+$('#ffile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!flagDone)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=el('canvas',{width:150,height:100}),x=c.getContext('2d'),k=Math.max(150/im.width,100/im.height);x.fillStyle='#fff';x.fillRect(0,0,150,100);x.imageSmoothingQuality='high';x.drawImage(im,75-im.width*k/2,50-im.height*k/2,im.width*k,im.height*k);URL.revokeObjectURL(u);flagDone({img:c.toDataURL('image/jpeg',.86)});toast('Флаг загружен')};im.onerror=()=>toast('Не получилось открыть картинку');im.src=u};
+/* смена дробности: та же карта на другой сетке */
+function convert(det){if(G.det===det)return;stopPlay();anim=null;poly0=[];undoS.push(snap());if(undoS.length>60)undoS.shift();redoS=[];saved=false;
+  const om=M,ol=G.land,auto=makeLand(G.seed,G.type,G.jag,G.size,G.det),same=auto.every((v,i)=>v===ol[i]);let land;
+  if(same)land=makeLand(G.seed,G.type,G.jag,G.size,det);else{mesh(G.seed,det);land=new Uint8Array(N);for(let i=0;i<N;i++)if(M.ok[i]){const j=nearest(M.px[i],M.py[i],om);land[i]=j>=0?ol[j]:0}}
+  const src=new Int32Array(N).fill(-1),q=[],w=om.SP*.9;for(let i=0;i<N;i++)if(land[i]){const x=M.px[i],y=M.py[i],j=nearest(x+(fbm(x/22,y/22,5,3)-.5)*w*2,y+(fbm(x/22,y/22,77,3)-.5)*w*2,om);if(j>=0&&ol[j]){src[i]=j;q.push(i)}}
+  for(let h=0;h<q.length;h++)each(q[h],n=>{if(land[n]&&src[n]<0){src[n]=src[q[h]];q.push(n)}});
+  G.land=land;G.det=det;G.years=G.years.map(y=>{const o=new Uint8Array(N);for(let i=0;i<N;i++)if(src[i]>=0)o[i]=y.own[src[i]];return{...y,own:o}});{const og=G.geo,isL=new Map(G.regions.map(r=>[r.id,r.kind==='land'])),ng=new Uint8Array(N);for(let i=0;i<N;i++){if(M.cs[i+1]<=M.cs[i])continue;let v=0;if(land[i]&&src[i]>=0)v=og[src[i]];else{const j=nearest(M.px[i],M.py[i],om);if(j>=0)v=og[j]}if(v&&isL.get(v)===!!land[i])ng[i]=v}G.geo=ng}
+  relief(land,G.seed);pathsDirty=dirty=true;ui()}
+const detSeg=(get,set)=>{const s=el('div',{cls:'seg s3'}),d=()=>s.replaceChildren(...Object.entries(DN).map(([k,n])=>el('button',{'aria-pressed':get()===k?'true':'false',onclick:()=>{set(k);d()}},detPic(k),n)));d();return s};
+const detPic=k=>{const s=svg(k==='low'?'<path d="M4 19 11 4l9 15Z"/>':k==='easy'?'<path d="M4 9 11 3l9 6-3 11H7Z"/>':'<path d="m4 9 2-1 0-2 3 0 2-3 2 2 3 0 1 3 3 1-1 3 1 2-3 2 0 3-3 0-2 1-2-1-3 1 0-3-2-1 1-3Z"/>');return s};
+function sheetSet(){stopPlay();const vw=el('div',{cls:'seg'}),dv=()=>vw.replaceChildren(...[['color','Цвета'],['flag','Флаги на карте']].map(([k,n])=>el('button',{text:n,'aria-pressed':view===k?'true':'false',onclick:()=>{view=k;dirty=true;dv()}})));dv();
+  openSheet('Настройки',el('h3',{text:'Полигоны'}),detSeg(()=>G.det,k=>{np.det=k;convert(k)}),el('p',{cls:'note',text:'Чем сложнее, тем мельче куски и больше граней у границ. Государства и годы при смене остаются.'}),el('h3',{text:'Вид государств'}),vw,el('label',{cls:'f'},el('span',{cls:'chk'},el('input',{type:'checkbox',id:'awake',checked:keepOn,onchange:e=>{keepOn=e.target.checked;try{localStorage.setItem('bb.awake',keepOn?'1':'0')}catch{}syncAwake()}}),'Не выключать экран, пока игра открыта')),el('p',{cls:'note',text:'Во время истории экран и так не гаснет.'}),
+    fld('Скорость истории',el('select',{id:'sspd',onchange:e=>speed=+e.target.value},...[[.5,'Медленно'],[1,'Обычно'],[2,'Быстро']].map(([v,n])=>el('option',{value:v,text:n,selected:speed===v})))))}
+/* ---------- география: материки и моря ---------- */
+function autoGeo(){const R2=[],geo=new Uint8Array(N),usedN=new Set(G.states.map(s=>s.name));let id=0;const wat=i=>!G.land[i]&&M.cs[i+1]>M.cs[i];
+  const lc=comps(i=>G.land[i]),tot=lc.out.reduce((a,q)=>a+q.length,0),big=lc.out.map((q,k)=>[q.length,k]).sort((a,b)=>b[0]-a[0]).filter(([n],j)=>j===0||n>=Math.max(25*QD,tot*.07)).slice(0,6);
+  big.forEach(([n,k],j)=>{id++;R2.push({id,kind:'land',name:freshName(usedN),color:LCOL[j%LCOL.length]});for(const i of lc.out[k])geo[i]=id});
+  {const q=[],sn=new Uint8Array(N);for(let i=0;i<N;i++)if(geo[i]){sn[i]=geo[i];q.push(i)}for(let h=0;h<q.length;h++)each(q[h],n=>{if(!sn[n]){sn[n]=sn[q[h]];q.push(n)}});for(let i=0;i<N;i++)if(G.land[i]&&!geo[i])geo[i]=sn[i]}
+  const cd=new Int16Array(N).fill(-1),qq=[];for(let i=0;i<N;i++)if(G.land[i]){cd[i]=0;qq.push(i)}for(let h=0;h<qq.length;h++)each(qq[h],n=>{if(cd[n]<0&&wat(n)){cd[n]=cd[qq[h]]+1;qq.push(n)}});
+  let sc=0;const sea=nm=>{id++;R2.push({id,kind:'sea',name:nm||seaName(usedN),color:nm?OCEAN:WCOL[sc++%WCOL.length]});return id};
+  for(const c of comps(wat).out){if(!c.some(i=>!M.ok[i])){if(c.length>=Math.max(2,3*QD)){const s=sea();for(const i of c)geo[i]=s}continue}
+    const near=Math.max(3,Math.round(85/SP)),cand=c.filter(i=>M.ok[i]&&cd[i]>=1&&cd[i]<=near),ns=clamp(Math.round(cand.length/(300*QD)),2,6),seeds=[];
+    for(let t=0;t<ns&&cand.length;t++){let b=-1,bd=-1;for(let k=0;k<80;k++){const i=pick(cand);let d=1e9;for(const j of seeds)d=Math.min(d,(M.px[i]-M.px[j])**2+(M.py[i]-M.py[j])**2);if(d>bd){bd=d;b=i}}if(b>=0&&(!seeds.length||bd>(160*160)))seeds.push(b)}
+    const hp=new Heap(),D=new Float64Array(N).fill(1e9);for(const s0 of seeds){const s=sea();geo[s0]=s;D[s0]=0;hp.push(0,s0)}
+    while(hp.size){const i=hp.pop(),d=hp.top;if(d>D[i])continue;each(i,n=>{if(!wat(n)||!M.ok[n]||cd[n]>near||cd[n]<1)return;const nd=d+1+hash(i,n,7)*.8;if(nd<D[n]){D[n]=nd;geo[n]=geo[i];hp.push(nd,n)}})}
+    const oc=sea(pick(n1)+'ийский океан');for(const i of c)if(!geo[i])geo[i]=oc}
+  G.regions=R2;G.geo=geo;selR=R2[0]?.id||0;pathsDirty=dirty=true}
+const LCOL=['#e8b86d','#a3c97f','#dc9a86','#c4abe0','#86c5bf','#e4d176','#c9a27c','#9fb7d6'],WCOL=['#3f8fc4','#6fc0d8','#2f6fa8','#4ab3b5','#5b86cf','#7bb3e0','#2b8aa8','#4f9ad0'],OCEAN='#58b4d4';
+const reg=id=>G.regions.find(r=>r.id===id);
+function geoArr(){const k=new Map(G.regions.map(r=>[r.id,r.kind==='land'])),a=new Uint8Array(N);for(let i=0;i<N;i++){const v=G.geo[i];if(v&&k.get(v)===!!G.land[i])a[i]=v}return a}
+const seaName=used=>{let w;do w=pick(n1)+pick(['ское','инское','анское','ийское','ерское'])+' море';while(used&&used.has(w));used&&used.add(w);return w};
+function addRegion(kind){let id=1;while(reg(id))id++;if(id>250){toast('Больше областей не поместится');return null}const pal=kind==='land'?LCOL:WCOL,used=new Set(G.regions.map(r=>r.color)),free=pal.filter(c=>!used.has(c)),names=new Set(G.regions.map(r=>r.name));const r={id,kind,name:kind==='land'?freshName(names):seaName(names),color:pick(free.length?free:pal)};G.regions.push(r);return r}
+let selR=0;
+function setMode(m){stopPlay();anim=null;poly0=[];hover=null;mode=m;document.body.classList.toggle('geo',m==='geo');document.body.classList.toggle('ally',m==='ally');closeSheet();if(m==='ally'){if(!alById(selA))selA=G.alliances[0]?.id||0;toast(G.alliances.length?'Выбери альянс внизу и тапай по странам: тап добавляет или убирает страну':'Нажми «+ Альянс» или «Случайные альянсы»')}else if(m==='geo'){if(!reg(selR))selR=G.regions[0]?.id||0;toast(G.regions.length?'Режим материков и морей. Политические границы скрыты':'Нажми «Разметить сами» или добавь материк')}else toast('Режим государств');pathsDirty=dirty=true;ui()}
+const RICON={land:'<path d="m3 18 6-11 4 6 2-3 6 8Z"/>',sea:'<path d="m2 10 4-3 4 3 4-3 4 3 4-3M2 17l4-3 4 3 4-3 4 3 4-3"/>'};
+function regionsRow(){const s=$('#states'),sl=s.scrollLeft,top=s.scrollTop,list=[...G.regions].sort((a,b)=>(a.kind===b.kind?0:a.kind==='land'?-1:1));
+  const auto=el('button',{cls:'add',text:'Разметить сами'});if(G.regions.length)armed(auto,'Заменить всю разметку?',doAuto);else auto.onclick=doAuto;
+  s.replaceChildren(...list.map(r=>{const on=r.id===selR,sw=el('span',{cls:'rg'},svg(RICON[r.kind]));sw.style.background=r.color;return el('button',{cls:'st','aria-pressed':on?'true':'false','data-id':'r'+r.id,onclick:()=>{if(selR===r.id)sheetRegion();else{selR=r.id;dirty=true;ui()}}},sw,el('b',{text:r.name||'Без имени'}),on?svg('<path d="m4 20 1-5L16 4l4 4L9 19Z"/>'):null)}),
+    el('button',{cls:'st','aria-pressed':selR===0?'true':'false',onclick:()=>{selR=0;dirty=true;ui();toast('Кисть и заливка теперь стирают разметку')}},el('span',{cls:'none'}),el('b',{text:'Без разметки'})),
+    el('button',{cls:'add',text:'+ Материк',onclick:()=>newRegion('land')}),el('button',{cls:'add',text:'+ Море',onclick:()=>newRegion('sea')}),auto);s.scrollLeft=sl;s.scrollTop=top}
+function doAuto(){begin();autoGeo();ui();toast('Готово: материки, моря и океан размечены')}
+function newRegion(kind){begin();const r=addRegion(kind);if(!r)return;selR=r.id;dirty=true;if(kind==='land'){tool='fill';toast(`Тапни по суше: остров станет частью материка «${r.name}»`)}else{if(tool!=='line')tool='brush';toast(`Закрась воду кистью или обведи контуром: «${r.name}»`)}ui();showSel()}
+function sheetRegion(){const r0=reg(selR);if(!r0)return;let st=false;const id=r0.id,touch=()=>{if(!st){begin();st=true}return reg(id)},upd=()=>{pathsDirty=dirty=true};
+  const name=el('input',{type:'text',id:'rname',maxlength:40,value:r0.name,oninput:e=>{touch().name=e.target.value;upd()}}),pal=r0.kind==='land'?LCOL:[OCEAN,...WCOL],box=el('div',{cls:'sw'});
+  const dr=()=>{const c=reg(id).color;box.replaceChildren(...pal.map(x=>{const b=el('button',{'aria-label':'Цвет '+x,'aria-pressed':x===c?'true':'false',onclick:()=>{touch().color=x;upd();dr()}});b.style.background=x;return b}),el('label',{'aria-label':'Свой цвет'},el('input',{type:'color',id:'rcol',value:c,onchange:e=>{touch().color=e.target.value;upd();dr()}})))};dr();
+  openSheet(r0.kind==='land'?'Материк':'Море',fld('Название',el('div',{cls:'inl'},name,el('button',{cls:'bt',text:'Случайное',onclick:()=>{const used=new Set(G.regions.map(x=>x.name)),n=r0.kind==='land'?freshName(used):seaName(used);touch().name=n;name.value=n;upd()}}))),
+    el('p',{cls:'note',text:r0.kind==='land'?'Можно назвать и частью света, например «Северная земля».':'Можно назвать и океаном, заливом или проливом.'}),el('h3',{text:'Цвет'}),box,
+    armed(el('button',{cls:'bt',text:r0.kind==='land'?'Удалить материк':'Удалить море'}),'Точно удалить?',()=>{touch();for(let i=0;i<N;i++)if(G.geo[i]===id)G.geo[i]=0;G.regions=G.regions.filter(x=>x.id!==id);selR=G.regions[0]?.id||0;upd();closeSheet();ui()}));onClose=()=>ui()}
+/* ---------- альянсы ---------- */
+const NEUTRAL='#b3b9bf';
+const ACOL=['#d62828','#1f5fbf','#2a9d4a','#f2a516','#7b3fb0','#16a3a3','#e0559a','#7a5a32'];
+const MODES={pol:['Государства','Границы, флаги, колонии и история по годам','<path d="M5 21V4h13l-2.500 4L18 12H5"/>'],ally:['Альянсы','Объединяй страны в союзы и блоки','<path d="M9 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM15 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/>'],geo:['Материки и моря','Природная карта без политики','<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM4 9h4l2 3-2 3 1 5M20 9h-5l-1 3 3 2-1 4M9 3.500l1 3 3 .500 1-3"/>']};
+let selA=0;const alById=id=>G.alliances.find(a=>a.id===id);
+function effAl(y){const m=new Map(),al=(y&&y.al)||{},col=(y&&y.col)||{};for(const s of G.states){let a=al[s.id];if(!a){const p=parOf(col,s.id);if(p)a=al[p]}if(a&&alById(+a))m.set(s.id,+a)}return m}
+function sheetMode(){openSheet('Режим карты',...Object.entries(MODES).map(([k,[n,d,ic]])=>el('button',{cls:'mode','aria-pressed':mode===k?'true':'false',onclick:()=>{closeSheet();if(mode!==k)setMode(k)}},svg(ic),el('span',{},el('b',{text:n}),el('small',{text:d})))))}
+const DIRS={N:['Северный','Северная','Северное'],S:['Южный','Южная','Южное'],W:['Западный','Западная','Западное'],E:['Восточный','Восточная','Восточное'],C:['Центральный','Центральная','Центральное']},NOUNS=[['союз',0],['пакт',0],['альянс',0],['блок',0],['лига',1],['антанта',1],['содружество',2]];
+function alName(dir,used){for(let t=0;t<40;t++){const d=dir||pick(Object.keys(DIRS)),[n,gnd]=pick(NOUNS),s=DIRS[d][gnd]+' '+n;if(!used.has(s)){used.add(s);return s}}return 'Альянс '+word()}
+function addAlly(dir){let id=1;while(alById(id))id++;if(id>250){toast('Больше альянсов не поместится');return null}const used=new Set(G.alliances.map(a=>a.color)),free=ACOL.filter(c=>!used.has(c)),a={id,name:alName(dir,new Set(G.alliances.map(a=>a.name))),color:free[0]||pick(ACOL)};G.alliances.push(a);return a}
+function setAl(sid,v){const old=(G.years[G.cur].al||{})[sid]||0;for(let k=G.cur;k<G.years.length;k++){const y=G.years[k],now=(y.al||{})[sid]||0;if(k>G.cur&&now!==old)break;const c={...(y.al||{})};if(v)c[sid]=v;else delete c[sid];y.al=c}}
+function toggleAlly(sid){const s=byId(sid);if(!s)return;const yr=G.years[G.cur],own0=(yr.al||{})[sid]||0,eff=effAl(yr).get(sid)||0;
+  if(!selA){if(!own0){toast(eff?'Это колония: она в альянсе вместе с метрополией':`${s.name} и так нейтральная`);return}}else if(!own0&&eff===selA){toast('Колония уже в этом альянсе вместе с метрополией');return}
+  const nv=selA&&own0!==selA?selA:0;begin();setAl(sid,nv);pathsDirty=dirty=true;ui();toast(nv?`${s.name} вступает: ${alById(nv).name}, с ${yr.y} года`:`${s.name} выходит из альянса и становится нейтральной с ${yr.y} года`)}
+function allyRow(){const s=$('#states'),sl=s.scrollLeft,top=s.scrollTop,m=effAl(G.years[G.cur]),cnt=new Map();for(const v of m.values())cnt.set(v,(cnt.get(v)||0)+1);
+  const rnd=el('button',{cls:'add',text:'Случайные альянсы'});if(G.alliances.length)armed(rnd,'Заменить все альянсы?',doRandAl);else rnd.onclick=doRandAl;
+  s.replaceChildren(...G.alliances.map(a=>{const on=a.id===selA,sw=el('span',{cls:'rg'},svg(MODES.ally[2]));sw.style.background=a.color;return el('button',{cls:'st','aria-pressed':on?'true':'false','data-id':'a'+a.id,onclick:()=>{if(selA===a.id)sheetAlly();else{selA=a.id;dirty=true;ui()}}},sw,el('b',{text:a.name||'Без имени'}),el('small',{cls:'cnt',text:String(cnt.get(a.id)||0)}),on?svg('<path d="m4 20 1-5L16 4l4 4L9 19Z"/>'):null)}),
+    el('button',{cls:'st','aria-pressed':selA===0?'true':'false',onclick:()=>{selA=0;dirty=true;ui();toast('Тап по стране сделает её нейтральной')}},el('span',{cls:'none gray'}),el('b',{text:'Нейтральные'})),
+    el('button',{cls:'add',text:'+ Альянс',onclick:()=>{begin();const a=addAlly();if(!a)return;selA=a.id;ui();showSel();toast(`Тапай по странам, чтобы добавить их: ${a.name}`)}}),rnd);s.scrollLeft=sl;s.scrollTop=top}
+function doRandAl(){begin();if(pathsDirty)buildPaths();G.alliances=[];for(const y of G.years)y.al={};const pts=G.states.filter(s=>P.l.has(s.id)).map(s=>({id:s.id,x:P.l.get(s.id).x,y:P.l.get(s.id).y,n:P.l.get(s.id).all}));
+  if(pts.length<3){toast('Нужно хотя бы три государства');ui();return}const k=clamp(Math.round(pts.length/3.5),2,4),seeds=[pick(pts)];while(seeds.length<k){let b=null,bd=-1;for(const p of pts){const d=Math.min(...seeds.map(q=>(q.x-p.x)**2+(q.y-p.y)**2));if(d>bd){bd=d;b=p}}seeds.push(b)}
+  const cx=pts.reduce((a,p)=>a+p.x,0)/pts.length,cy=pts.reduce((a,p)=>a+p.y,0)/pts.length,usedD=new Set(),al={};
+  for(const sd of seeds){const dx=sd.x-cx,dy=sd.y-cy;let d=Math.hypot(dx,dy)<90?'C':Math.abs(dx)>Math.abs(dy)?(dx<0?'W':'E'):(dy<0?'N':'S');if(usedD.has(d))d=null;else usedD.add(d);sd.a=addAlly(d).id}
+  for(const p of pts){let b=seeds[0],bd=1e18;for(const q of seeds){const d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<bd){bd=d;b=q}}if(p===b||R()<.78)al[p.id]=b.a}
+  for(let i=G.cur;i<G.years.length;i++)G.years[i].al={...al};selA=G.alliances[0].id;pathsDirty=dirty=true;ui();toast('Готово. Тапай по странам, чтобы поменять состав')}
+function sheetAlly(){const a0=alById(selA);if(!a0)return;let st=false;const id=a0.id,touch=()=>{if(!st){begin();st=true}return alById(id)},upd=()=>{pathsDirty=dirty=true};
+  const name=el('input',{type:'text',id:'aname',maxlength:40,value:a0.name,oninput:e=>{touch().name=e.target.value;upd()}}),box=el('div',{cls:'sw'});
+  const dr=()=>{const c=alById(id).color;box.replaceChildren(...ACOL.map(x=>{const b=el('button',{'aria-label':'Цвет '+x,'aria-pressed':x===c?'true':'false',onclick:()=>{touch().color=x;upd();dr()}});b.style.background=x;return b}),el('label',{'aria-label':'Свой цвет'},el('input',{type:'color',id:'acol',value:c,onchange:e=>{touch().color=e.target.value;upd();dr()}})))};dr();
+  const m=effAl(G.years[G.cur]),mem=G.states.filter(s=>m.get(s.id)===id).map(s=>s.name);
+  openSheet('Альянс',fld('Название',el('div',{cls:'inl'},name,el('button',{cls:'bt',text:'Случайное',onclick:()=>{const n=alName(null,new Set(G.alliances.map(x=>x.name)));touch().name=n;name.value=n;upd()}}))),el('h3',{text:'Цвет'}),box,
+    el('h3',{text:`Участники в ${G.years[G.cur].y} году`}),el('p',{cls:'note',text:mem.length?mem.join(', '):'Пока никого. Закрой окно и тапай по странам на карте.'}),
+    armed(el('button',{cls:'bt',text:'Распустить альянс'}),'Точно распустить во всех годах?',()=>{touch();for(const y of G.years){const c={...(y.al||{})};for(const q in c)if(c[q]===id)delete c[q];y.al=c}G.alliances=G.alliances.filter(x=>x.id!==id);selA=G.alliances[0]?.id||0;upd();closeSheet();ui()}));onClose=()=>ui()}
+/* новая карта */
+const np={det:'low',type:'europe',jag:.55,size:.34,n:0};
+function sheetNew(){stopPlay();anim=null;poly0=[];let did=false;const gen=()=>{const prev=snap(),ps=saved;newWorld({seed:newSeed(),type:np.type,jag:np.jag,size:np.size,det:np.det},np.n);if(!did)undoS.push(prev);redoS=[];did=true;saved=false;resize();const h=innerWidth<900?VH-Math.max(0,$('#sheet').offsetHeight-$('#dock').offsetHeight):VH;cam=fitCam(VW,Math.max(h,160),20,10);ui()};
+  const seg=el('div',{cls:'seg'}),ds=()=>seg.replaceChildren(...Object.entries(TYPES).map(([k,v])=>el('button',{text:v,'aria-pressed':np.type===k?'true':'false',onclick:()=>{np.type=k;ds();gen()}})));ds();
+  const out=el('output',{text:np.n||'нет, нарисую сам'}),rg=(id,a,b,s,v,f)=>el('input',{type:'range',id,min:a,max:b,step:s,value:v,onchange:f});
+  const ncount=rg('ncount',0,24,1,np.n,()=>{});ncount.oninput=e=>{np.n=+e.target.value;out.textContent=np.n||'нет, нарисую сам'};ncount.onchange=gen;
+  openSheet('Новая карта',el('button',{cls:'bt go',text:'Сгенерировать другую',onclick:gen}),seg,el('h3',{text:'Полигоны'}),detSeg(()=>np.det,k=>{np.det=k;gen()}),fld(el('span',{},'Государств сразу: ',out),ncount),fld('Сколько суши',rg('nsize',.16,.5,.02,np.size,e=>{np.size=+e.target.value;gen()})),fld('Изрезанность берегов',rg('njag',0,1,.05,np.jag,e=>{np.jag=+e.target.value;gen()})),el('button',{cls:'bt k',text:'Играть на этой карте',onclick:closeSheet}),el('p',{cls:'note',text:'Прежнюю карту вернёт кнопка отмены.'}));
+  onClose=()=>{fit();ui();if(did&&!np.n)setTool('line')};gen()}
+/* год */
+function sheetYear(){const i=G.cur,y=G.years[i];let st=false;const t=()=>{if(!st){begin();st=true}return G.years[G.cur]};
+  const num=el('input',{type:'number',id:'ynum',value:y.y,onchange:e=>{const v=Math.round(+e.target.value);if(!Number.isFinite(v)||G.years.some((q,k)=>k!==G.cur&&q.y===v)){toast('Такой год уже есть');e.target.value=G.years[G.cur].y;return}const c=t();c.y=v;G.years.sort((a,b)=>a.y-b.y);G.cur=G.years.indexOf(c);years();dirty=true}});
+  const sp=el('select',{id:'yspd',onchange:e=>speed=+e.target.value},...[[.5,'Медленно'],[1,'Обычно'],[2,'Быстро']].map(([v,n])=>el('option',{value:v,text:n,selected:speed===v})));
+  openSheet('Год '+y.y,fld('Номер года',num),fld('Что случилось (подпись в видео)',el('input',{type:'text',id:'ynote',maxlength:90,value:y.note,placeholder:'Например: война за острова',oninput:e=>{t().note=e.target.value}})),fld('Скорость истории',sp),
+    G.years.length>1?armed(el('button',{cls:'bt',text:'Удалить этот год'}),'Точно удалить год?',()=>{t();G.years.splice(G.cur,1);G.cur=Math.max(0,G.cur-1);pathsDirty=true;closeSheet();ui()}):null);onClose=()=>{dirty=true;ui()}}
+/* ---------- хранение ---------- */
+const LK='bb.maps',LD='bb.draft',lget=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')||{}}catch{return{}}},lset=o=>{try{localStorage.setItem(LK,JSON.stringify(o));return true}catch{return false}};
+let col=null,dl=null;
+async function push(d){await col.doc(d.id).set(d);const l=lget();delete l[d.id];lset(l)}
+(async()=>{try{const db=await window.claude?.use?.('db'),us=await window.claude?.use?.('user'),id=us&&await us.id();if(db&&id){col=db.collection('data/users/'+id);for(const d of Object.values(lget()))try{await push(d)}catch{}if($('#sht').textContent==='Мои карты'&&!$('#sheet').hidden)sheetMaps()}}catch{col=null}})();
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch{}})();
+function still(w,h,q){if(pathsDirty)buildPaths();const c=el('canvas',{width:w,height:h});render(c.getContext('2d'),w,h,fitCam(w,h,h*.03,h*.03),1,null,0,q);return c}
+let saving=false;
+async function save(){if(saving)return;saving=true;const d=JSON.parse(JSON.stringify({...pack(),updated:Date.now(),thumb:still(192,128,0).toDataURL('image/jpeg',.7)})),l=lget();l[d.id]=d;let ok=lset(l),cloud=false;if(col)try{await push(d);ok=cloud=true}catch(e){if(e&&e.code==='invalid_argument'&&!ok)toast('Карта слишком большая')}
+  saving=false;if(ok)saved=true;toast(ok?(cloud?`Карта «${G.name}» сохранена`:`Карта «${G.name}» сохранена на этом устройстве`):'Не получилось сохранить. Скачай файл карты');return ok}
+async function listMaps(){const m=new Map();if(col)try{const s=await col.get();for(const d of s.docs)m.set(d.id,d.data())}catch{}for(const d of Object.values(lget()))if(!m.has(d.id)||m.get(d.id).updated<d.updated)m.set(d.id,d);return[...m.values()].filter(d=>d&&d.v===1).sort((a,b)=>b.updated-a.updated)}
+function openMap(d){const prev=snap();try{unpack(d)}catch{G=prev;mesh(G.seed,G.det);relief(G.land,G.seed);pathsDirty=true;toast('Файл карты повреждён');return}undoS=[];redoS=[];stopPlay();anim=null;poly0=[];closeSheet();fit();ui();saved=true;toast(`Открыта карта «${G.name}»`)}
+async function give(filename,data){if(!dl){try{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=el('a',{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch{toast('Скачивание здесь недоступно')}return}try{await dl.save({filename,data})}catch(e){if(e&&e.code!=='declined')toast('Файл не скачался, попробуй ещё раз')}}
+const fname=()=>(G.name||'карта').replace(/[^\p{L}\d _-]/gu,'')||'карта';
+async function sheetMaps(){stopPlay();const box=el('div',{cls:'stk'});box.append(el('p',{cls:'note',text:'Загружаю список…'}));
+  const nm=el('input',{type:'text',id:'mname',maxlength:40,value:G.name,oninput:e=>{G.name=e.target.value;saved=false;dirty=true}});
+
+  openSheet('Мои карты',fld('Название карты',nm),el('div',{cls:'bts'},el('button',{cls:'bt go',text:'Сохранить',onclick:async()=>{await save();fill()}}),el('button',{cls:'bt',text:'Сохранить копию',onclick:async()=>{G.id=uid();G.name=(G.name+' 2').slice(0,40);nm.value=G.name;await save();fill()}})),el('h3',{text:'Сохранённые'}),box,el('h3',{text:'Поделиться'}),
+    el('div',{cls:'bts'},el('button',{cls:'bt',text:'Видео истории',onclick:record}),el('button',{cls:'bt',text:'Картинка',onclick:()=>still(1600,1600,2).toBlob(b=>give(fname()+'.png',b))}),el('button',{cls:'bt',text:'Файл карты',onclick:()=>give(fname()+'.json',JSON.stringify(pack()))}),el('button',{cls:'bt',text:'Открыть файл',onclick:()=>$('#jfile').click()})));
+  async function fill(){const l=await listMaps();box.replaceChildren(...(l.length?l.map(d=>{const im=el('img',{alt:''});if(/^data:image\/jpeg;base64,/.test(d.thumb||''))im.src=d.thumb;const del=el('button',{cls:'bt',text:'Удалить'});armed(del,'Точно?',async()=>{const o=lget();delete o[d.id];lset(o);if(col)try{await col.doc(d.id).delete()}catch{toast('Не удалилось, попробуй ещё раз')}fill()});return el('div',{cls:'mp'},el('button',{cls:'op',onclick:()=>openMap(d)},im,el('span',{},el('b',{text:d.name||'Карта'}),el('small',{text:`Стран: ${(d.states||[]).length}, лет: ${(d.years||[]).length}`}))),del)}):[el('p',{cls:'note',text:'Пока пусто. Нажми «Сохранить», и карта появится здесь.'})]))}
+  onClose=()=>{dirty=true;ui()};fill()}
+$('#jfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{openMap(JSON.parse(await f.text()))}catch{toast('Это не файл карты Border Builders')}};
+function record(){if(G.years.length<2){toast('Для видео нужно хотя бы два года');return}const mt=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));if(!mt||!cv.captureStream){toast('Здесь видео не записать. Запусти историю и сними экран');return}
+  startPlay(true);$('#recdot').hidden=false;setTimeout(()=>{if(!play){$('#recdot').hidden=true;return}const ch=[],str=cv.captureStream(30);let r;try{r=new MediaRecorder(str,{mimeType:mt,videoBitsPerSecond:8e6})}catch{$('#recdot').hidden=true;toast('Видео не записалось');return}r.ondataavailable=e=>e.data.size&&ch.push(e.data);r.onstop=()=>{$('#recdot').hidden=true;const b=new Blob(ch,{type:mt.split(';')[0]}),n=fname()+(mt.includes('mp4')?'.mp4':'.webm');openSheet('Видео готово',el('button',{cls:'bt go',text:'Скачать видео',onclick:()=>give(n,b)}))};r.start(500);play.rec=r;dirty=true},260)}
+$('#undo').onclick=undo;$('#redo').onclick=redo;$('#bnew').onclick=sheetNew;$('#bsave').onclick=save;$('#bmaps').onclick=sheetMaps;$('#bset').onclick=sheetSet;$('#bmode').onclick=sheetMode;
+$('#ogaps').onclick=closeGaps;$('#ofit').onclick=()=>{fit();if(play)play.zoomed=false};$('#oclear').onclick=()=>{poly0=[];hover=null;dirty=true;opts()};$('#oclose').onclick=closePoly;
+/* ---------- запуск ---------- */
+{const inL=/github\.io$/.test(location.hostname)||!!window.__TAURI_INTERNALS__||/\/games\/[^/]+\/(index\.html)?$/.test(location.pathname);if(inL){document.body.classList.add('inl');const b=$('#lbk');b.hidden=false;let h='../../';try{h=localStorage.getItem('lat.home')||h}catch{}b.href=h;b.onclick=e=>{if(window.__TAURI_INTERNALS__&&localStorage.getItem('lat.app')==='1'){e.preventDefault();location.href=h+'?closewin=1';return}if(window.opener&&!window.opener.closed){e.preventDefault();try{window.opener.focus()}catch{}window.close()}}}}
+function resize(){const w=$('#stage').clientWidth,h=$('#stage').clientHeight;if(!w||!h)return;const dpr=Math.min(devicePixelRatio||1,2);if(w===VW&&h===VH&&dpr===DPR)return;cam.x+=(w-VW)/2;cam.y+=(h-VH)/2;VW=w;VH=h;DPR=dpr;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);dirty=true}
+let first=true;const ro=new ResizeObserver(()=>{resize();if(first&&G){first=false;fit()}if(G&&!anim){if(pathsDirty)buildPaths();render(cx,VW,VH,cam,DPR,null,0,1)}});
+const draft=()=>{if(G)try{localStorage.setItem(LD,JSON.stringify(pack()))}catch{}};
+setInterval(()=>{if(!saved&&!st&&!play)draft()},5000);addEventListener('pagehide',draft);document.addEventListener('visibilitychange',()=>document.hidden&&draft());
+function start(data){let ok=false;for(const d of[data?.map,(()=>{try{return JSON.parse(localStorage.getItem(LD))}catch{return null}})()])if(!ok&&d)try{unpack(d);ok=true}catch{}
+  if(!ok){newWorld({seed:DEMO,type:'europe',jag:.55,size:.34,det:'low'},9);for(let i=0;i<3;i++){const v=evolve(G.years[i].own,G.years[i].col,G.years[i].al);G.years.push({y:i+2,note:v.note,own:v.o,col:v.col,al:{...(G.years[i].al||{})}})}G.cur=0;toast('Это пример. Нажми красную кнопку или начни новую карту')}
+  ro.observe($('#stage'));resize();fit();ui();requestAnimationFrame(frame);document.fonts?.load('700 20px Tektur','Год').then(()=>dirty=true,()=>{})}
+const DEMO=4242;
+window.__bb={refresh(){pathsDirty=dirty=true},get G(){return G},get M(){return M},transition,morph,newWorld,fit,get P(){return P},set view(v){view=v;dirty=true}};
+const hot=window.claude?.hot;try{hot?.snapshot?.(()=>({map:pack()}))}catch{}
+if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+}
+</script></body></html>

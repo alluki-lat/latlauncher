@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 123
+    "version": 124
   },
   "games": [
     {
@@ -77,6 +77,23 @@
         "null_zxc",
         "stariy_bog",
         "salat"
+      ]
+    },
+    {
+      "id": "border-builders",
+      "title": "Border Builders",
+      "tagline": "Генератор континентов: рисуй границы, флаги, колонии и альянсы, смотри историю по годам",
+      "author": "null_zxc",
+      "path": "games/border-builders/index.html",
+      "version": 1,
+      "updated": "2026-12-25",
+      "color": "#d93a22",
+      "notes": [
+        "Новая игра: три вида полигонов, материки и моря, колонии, альянсы, видео истории"
+      ],
+      "icon": "games/border-builders/icon.jpg",
+      "only": [
+        "null_zxc"
       ]
     }
   ]
