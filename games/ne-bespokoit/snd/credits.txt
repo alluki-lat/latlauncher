@@ -1,0 +1,11 @@
+Don't Disturb: звук
+
+Музыка написана для этой игры. Инструменты сыграны на записях из свободных библиотек:
+VSCO 2 Community Edition (Versilian Studios), VCSL (Versilian Studios), Virtuosity Drums (Versilian Studios, Karoryfer Samples), Meatbass (Karoryfer Samples). CC0.
+
+Звуки собраны из записей:
+"Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Записи обрезаны, смешаны и обработаны.
+Kenney (kenney.nl): Impact Sounds, RPG Audio, Interface Sounds. CC0.
+rubberduck (opengameart.org): наборы CC0 SFX. CC0.
+Ben Burnes / Abstraction: Toolbox Rummaging, Fans and Drones, Organic Wooshes, Electromagnetic Sounds. CC0.
+SFX Kit by Wyzowl. CC0.
