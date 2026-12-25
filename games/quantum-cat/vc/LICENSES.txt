@@ -1,6 +1,7 @@
 Бесплатный голос ИИ в игре «Жив или ИИ» собран из открытых частей:
-- ref.onnx, head.onnx, gen.onnx — OpenVoice V2 tone colour converter, (c) 2023 MyShell.ai, MIT. ONNX: github.com/kubataba/sayfable-models (openvoice-v2), веса сжаты в int8.
-- dmitri.onnx — Piper voice ru_RU-dmitri-medium (int8), датасет CC0: github.com/rhasspy/piper, github.com/k2-fsa/sherpa-onnx.
+- ref.onnx, head2.onnx, gen.onnx — OpenVoice V2 tone colour converter, (c) 2023 MyShell.ai, MIT. ONNX: github.com/kubataba/sayfable-models (openvoice-v2), веса сжаты в int8.
+- sdp/ste/sve/svo.onnx, svoice.bin, suni.bin — Supertonic 3 (int8), (c) 2025 Supertone Inc., из пакета sherpa-onnx-supertonic-3-tts-int8-2026-05-11 (в нём лицензия MIT): github.com/supertone-inc/supertonic, github.com/k2-fsa/sherpa-onnx.
+- dmitri.onnx (лёгкий режим) — Piper voice ru_RU-dmitri-medium (int8), датасет CC0: github.com/rhasspy/piper, github.com/k2-fsa/sherpa-onnx.
 - es.wasm, es.gz, часть worker.js — eSpeak NG через espeak-phonemizer 0.2.0, GPL-3.0: github.com/espeak-ng/espeak-ng, npmjs.com/package/espeak-phonemizer.
 - ort.wasm, часть worker.js — ONNX Runtime Web, (c) Microsoft, MIT. fflate, MIT.
 Исходники сборки: tools/quantum-cat в этом репозитории.
