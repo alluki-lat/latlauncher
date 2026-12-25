@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 126
+    "version": 127
   },
   "games": [
     {
@@ -53,8 +53,8 @@
       "tagline": "Закрытая игра",
       "author": "null_zxc",
       "path": "games/ski-resort/index.html",
-      "version": 14,
-      "updated": "2026-12-19",
+      "version": 15,
+      "updated": "2026-12-25",
       "color": "#2f6fc4",
       "only": [
         "null_zxc"
@@ -67,7 +67,7 @@
       "tagline": "Закрытая игра",
       "author": "null_zxc",
       "path": "games/dolomiti/index.html",
-      "version": 1,
+      "version": 2,
       "updated": "2026-12-25",
       "color": "#ff5a14",
       "only": [
