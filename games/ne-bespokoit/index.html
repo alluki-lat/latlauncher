@@ -2236,6 +2236,8 @@ const RN={w:'Доски',c:'Ткань',m:'Железо',e:'Провода',nail
 const UPN={driver:'Отвёртка',club:'Ножка стола',spike:'Дубина с гвоздями',axe:'Пожарный топор',shock:'Шокер из фена',gun:'Степлер',bar:'Лом',drill:'Дрель',flash:'Фонарик',mask:'Маска белого шума',pack:'Большой рюкзак',vest:'Стёганая подкладка',slip:'Мягкие тапочки'};
 for(const k in UPN)RN['u_'+k]=UPN[k];
 const CRG=[['tool','Инструменты'],['wep','Оружие'],['gad','Хитрости'],['lit','Свет'],['use','Полезное'],['amm','Расходники']];
+// степлер: урон в тело и в голову. Слабее топора вблизи, зато издалека и без усталости
+const GUND=[14,21];
 const CR=[
  {g:'tool',id:'bar',n:'Лом',d:'Мебель разбирается в 1,5 раза быстрее. Драться им нельзя',cost:{m:18,c:6},once:1,wb:1},
  {g:'tool',id:'drill',n:'Дрель',d:'Мебель разбирается вдвое быстрее',cost:{m:22,e:18},once:1,wb:1},
@@ -2243,6 +2245,7 @@ const CR=[
  {g:'wep',id:'spike',n:'Дубина с гвоздями',d:'Урон 31. Делают из ножки стола',cost:{w:8,m:16},once:1,need:'club'},
  {g:'wep',id:'axe',n:'Пожарный топор',d:'Урон 38. Сильнее вблизи ничего нет',cost:{m:28,w:10},once:1,wb:1},
  {g:'wep',id:'shock',n:'Шокер из фена',d:'Урон 18 и оглушает. Тратит заряд батарейки',cost:{e:22,m:10},once:1,wb:1,give:{bat:1}},
+ {g:'wep',id:'gun',n:'Степлер',d:'Бьёт издалека. Урон '+GUND[0]+', в голову '+GUND[1]+'. Скобы — во вкладке «Расходники»',cost:{m:32,e:16,w:12},once:1,wb:1,give:{nails:12}},
  {g:'gad',id:'snap',n:'Фотовспышка',d:'Слепит всех перед тобой на 4 секунды. Будит фальшивую мебель',cost:{e:6,m:3},give:{snap:1}},
  {g:'gad',id:'clock',n:'Будильник',d:'Брось подальше: 12 секунд звенит и уводит ночных',cost:{e:4,m:5},give:{clock:1}},
  {g:'gad',id:'coffee',n:'Крепкий кофе',d:'45 секунд бег не тратит силы',cook:1,cost:{},give:{coffee:1},sv:1},
@@ -2255,8 +2258,7 @@ const CR=[
  {g:'use',id:'pack',n:'Большой рюкзак',d:'Носишь 250 каждого ресурса, а не 100',cost:{c:34,m:6},once:1},
  {g:'use',id:'vest',n:'Стёганая подкладка',d:'Урон по тебе меньше на 35%',cost:{c:40,m:14},once:1,wb:1},
  {g:'amm',id:'batc',n:'Батарейки',d:'Полный заряд фонарика или шокера',cost:{m:2,e:6},give:{bat:1}},
- {g:'amm',id:'nails',n:'Скобы, 20 шт.',d:'Заряды для степлера',cost:{m:7},give:{nails:20},wb:1},
- {g:'amm',id:'gun',n:'Степлер',d:'Стреляет скобами. Урон 26. Берётся в ячейку оружия',cost:{m:32,e:16,w:12},once:1,wb:1,give:{nails:12}}];
+ {g:'amm',id:'nails',n:'Скобы, 20 шт.',d:'Заряды для степлера',cost:{m:7},give:{nails:20},wb:1}];
 const crC=id=>lootTxt(CR.find(c=>c.id===id).cost);
 // чем бьёт рука: кулаки, ножка, топор, дубина с гвоздями, шокер, мастер-ключ
 const WPN=[[9,.45],[24,.5],[38,.48],[31,.5],[18,.58],[999,.34]];
@@ -2498,7 +2500,7 @@ function attack(){if(ME.gb||ME.cd>0||ME.dead||ME.dn||ME.hid)return;if(AD.br){if(
  if(ME.slot===0&&!AD.wp){if(brk())return;ME.cd=.45;ME.sw=ME.swp=1;sfx('swing');for(const q of ENS.values())if(!q.dead&&Math.hypot(q.rx-ME.x,q.rz-ME.z)<3.4){if(G.t-(G.tlT||-99)>6){G.tlT=G.t;toast('Инструмент врагам не вредит. Возьми оружие: '+(TOUCH?'вторая ячейка':kn('2')),1)}break}return}
  const e=[ME.x,eyeY(),ME.z],d=dirV();
  if(ME.slot===2){if(!ME.up.gun){toast('Степлер делают на верстаке');return}if(!(ME.inv.nails>0)){sfx('click');toast('Скобы кончились');ME.cd=.4;return}ME.inv.nails--;uiDirty=1;ME.cd=.3;ME.sw=ME.swp=1;G.shk=.05;const h=ray(e[0],e[1],e[2],d[0],d[1],d[2],38,b=>!b.see);let best=h.t,en=null;for(const q of ENS.values()){if(q.dead)continue;const T0=ET[q.t],hb=HBX(q),dx=hb[0]-e[0],dz=hb[2]-e[2],L=dx*d[0]+dz*d[2],m=d[0]*d[0]+d[2]*d[2];if(m<.01)continue;const t=L/m;if(t<0||t>best)continue;const px=e[0]+d[0]*t-hb[0],pz=e[2]+d[2]*t-hb[2],y=e[1]+d[1]*t-hb[1];if(px*px+pz*pz<(T0.r+.16)**2&&y>-.1&&y<hb[3]+.2){best=t;en=q;en._hy=q.t>6&&q.t!==9&&q.t!==11?0:y/T0.h}}
-  const b=[e[0]+d[0]*best,e[1]+d[1]*best,e[2]+d[2]*best],c=Math.cos(ME.yaw),s=Math.sin(ME.yaw),a=[e[0]+c*.12-s*.4,e[1]-.1,e[2]-s*.12-c*.4];tracer(...a,...b);sfx('shot');toHost({t:'sh',a:a.map(r2),b:b.map(r2)});if(en){const hs=en._hy>.82;toHost({t:'ht',e:en.id,k:AD.wp?1:0,d:hs?42:26,x:r2(d[0]*.35),z:r2(d[2]*.35)});hitMark(hs)}else if(best<38)burst(...b,0xc3c8cd,3,1.4,.03);return}
+  const b=[e[0]+d[0]*best,e[1]+d[1]*best,e[2]+d[2]*best],c=Math.cos(ME.yaw),s=Math.sin(ME.yaw),a=[e[0]+c*.12-s*.4,e[1]-.1,e[2]-s*.12-c*.4];tracer(...a,...b);sfx('shot');toHost({t:'sh',a:a.map(r2),b:b.map(r2)});if(en){const hs=en._hy>.82;toHost({t:'ht',e:en.id,k:AD.wp?1:0,d:GUND[hs?1:0],x:r2(d[0]*.35),z:r2(d[2]*.35)});hitMark(hs)}else if(best<38)burst(...b,0xc3c8cd,3,1.4,.03);return}
  let wi=ME.slot===1?wepI():0;if(wi===4){if(ME.bat<=0){if(ME.inv.bat>0){ME.inv.bat--;ME.bat=100;sfx('click')}else{ME.wp=0;wi=wepB();toast('Батарейки сели, шокер молчит',1)}uiDirty=1}}if(wi===5){ME.cd=WPN[5][1];ME.sw=ME.swp=1;G.shk=.25;sfx('swing');toHost({t:'sh'});const L=[];for(const q of ENS.values()){if(q.dead)continue;const dx=q.rx-e[0],dz=q.rz-e[2],l=Math.hypot(dx,dz);if(l<5&&Math.abs(q.ry-ME.y)<3.2&&(l<1||(dx*-Math.sin(ME.yaw)+dz*-Math.cos(ME.yaw))/l>.5)&&!walled(ME.x,ME.z,q.rx,q.rz,Math.min(ME.y,1)))L.push(q)}if(L.length)setTimeout(()=>{for(const q of L){toHost({t:'ht',e:q.id,k:1,d:1e6,x:r2(-Math.sin(ME.yaw)),z:r2(-Math.cos(ME.yaw))});burst(q.rx,q.ry+1.2,q.rz,0xffd070,14,4,.03,{em:2,l:.5})}sfx('zap');MUZ.push({x:L[0].rx,y:1.5,z:L[0].rz,l:.2,I:300,R:12});hitMark(1)},110);return}
  const w=WPN[wi];const weak=ME.st<7;ME.st=Math.max(0,ME.st-7);ME.cd=w[1]*(weak?1.5:1);ME.sw=ME.swp=1;sfx('swing');toHost({t:'sh'});let en=null,bd=2.55;for(const q of ENS.values()){if(q.dead)continue;const hb=HBX(q),dx=hb[0]-e[0],dz=hb[2]-e[2],l=Math.hypot(dx,dz)-ET[q.t].r*.7;if(l<bd&&Math.abs(hb[1]-ME.y)<2.4){const c=(dx*-Math.sin(ME.yaw)+dz*-Math.cos(ME.yaw))/(Math.hypot(dx,dz)||1);if(c>.72&&!walled(ME.x,ME.z,q.rx,q.rz,ME.y)){bd=l;en=q}}}
  if(en&&wi===4)ME.bat=Math.max(0,ME.bat-5);if(en)setTimeout(()=>{toHost({t:'ht',e:en.id,s:wi===4?1:0,d:w[0]*(weak?.5:1)*(ME.vy<-1?1.4:1),x:r2(-Math.sin(ME.yaw)),z:r2(-Math.cos(ME.yaw))});G.shk=.1;hitMark()},110)}
