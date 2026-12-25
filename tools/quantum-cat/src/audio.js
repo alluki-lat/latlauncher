@@ -17,7 +17,7 @@ const WK = `class C extends AudioWorkletProcessor{process(i){const c=i[0][0];if(
 export async function openMic() {
   if (MIC.on) return true; ac();
   try { MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
-  catch (e) { MIC.err = e && e.name === 'NotFoundError' ? 'Микрофон не найден.' : 'Нет доступа к микрофону. Разреши его в настройках сайта и нажми ещё раз.'; return false; }
+  catch (e) { MIC.err = e && e.name === 'NotFoundError' ? 'Микрофон не найден.' : /Android/i.test(navigator.userAgent) ? 'Микрофон закрыт. Настройки телефона → Приложения → Chrome → Разрешения → Микрофон, потом перезапусти игру.' : /iPad|iPhone|Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? 'Микрофон закрыт. Нажми «аА» в адресной строке → Настройки веб-сайта → Микрофон → Разрешить.' : 'Нет доступа к микрофону. Разреши его в настройках сайта и нажми ещё раз.'; return false; }
   const src = AC.createMediaStreamSource(MIC.stream); MIC.an = AC.createAnalyser(); MIC.an.fftSize = 1024; src.connect(MIC.an);
   const u = URL.createObjectURL(new Blob([WK], { type: 'text/javascript' })); await AC.audioWorklet.addModule(u); const n = new AudioWorkletNode(AC, 'cap', { numberOfOutputs: 1 }); src.connect(n); const z = AC.createGain(); z.gain.value = 0; n.connect(z); z.connect(AC.destination);
   n.port.onmessage = e => { const c = e.data; if (MIC.rec) MIC.rec.push(c); else { MIC.pre.push(c); if (MIC.pre.length > AC.sampleRate * .18 / 128) MIC.pre.shift(); } };

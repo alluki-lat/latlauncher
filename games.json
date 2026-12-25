@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 134
+    "version": 135
   },
   "games": [
     {
@@ -118,11 +118,11 @@
       "tagline": "Ранний доступ. Кот в коробке: живой друг или ИИ с его голосом? На двоих, с голосовым чатом",
       "author": "null_zxc",
       "path": "games/quantum-cat/index.html",
-      "version": 4,
+      "version": 5,
       "updated": "2026-12-25",
       "color": "#d3a468",
       "notes": [
-        "Починил загрузку на iPad, графика на планшетах легче"
+        "Загрузка на iPad больше не зависает, полный экран на планшетах, подсказка, как включить микрофон"
       ],
       "icon": "games/quantum-cat/icon.jpg",
       "only": [

@@ -131,7 +131,7 @@ function calTick(dt) { const c = CB; if (!c || c.st !== 'rec' || c.busy) return;
 let sent = 0; function sendReady(v) { toHost({ t: 'rdy', v: !!v, lib: !!LIB, notes: ME.notes }); if (LIB && G && G.clone && !sent && !NET.bot) { sent = 1; toHost({ t: 'smp', a: LIB.long }); } }
 
 // ================= ИНТЕРФЕЙС =================
-let tT = 0; function toast(t) { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(tT); tT = setTimeout(() => e.className = '', 3400); }
+let tT = 0; function toast(t) { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(tT); tT = setTimeout(() => e.className = '', 2600 + t.length * 45); }
 const BB = {}; function bubble(who, t) { const e = $(who === 'box' ? '#bb' : who ? '#b1' : '#b0'); e.textContent = t; e.classList.add('on'); clearTimeout(BB[who]); BB[who] = setTimeout(() => e.classList.remove('on'), 2600 + t.length * 60); }
 function go(s) { scr = s; ui(true); }
 const coatPick = () => `<div class="coats" role="radiogroup" aria-label="Окрас">${COATS.map((c, i) => `<button class="coat ${ME.coat === i ? 'on' : ''}" role="radio" aria-checked="${ME.coat === i}" data-a="coat" data-i="${i}" title="${c.n}" aria-label="${c.n}" style="--c:${c.c};--e:${c.eye[0]}"><i></i><i></i></button>`).join('')}</div>`;
