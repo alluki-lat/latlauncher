@@ -1,0 +1,21 @@
+{
+  "name": "qc",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/golos-text": "^6.0.0",
+    "@fontsource/shantell-sans": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "peer": "^1.0.2",
+    "peerjs": "^1.5.4",
+    "three": "^0.160.0",
+    "ws": "^8.23.4"
+  }
+}

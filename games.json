@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 130
+    "version": 131
   },
   "games": [
     {
@@ -111,6 +111,24 @@
         "null_zxc"
       ],
       "closed": true
+    },
+    {
+      "id": "quantum-cat",
+      "title": "Жив или ИИ",
+      "tagline": "Ранний доступ. Кот в коробке: живой друг или ИИ с его голосом? На двоих, с голосовым чатом",
+      "author": "null_zxc",
+      "path": "games/quantum-cat/index.html",
+      "version": 1,
+      "updated": "2026-12-25",
+      "color": "#d3a468",
+      "notes": [
+        "Новая игра: тест голоса, коробка 50 на 50, 14 модификаторов, тренировка с ботом"
+      ],
+      "icon": "games/quantum-cat/icon.jpg",
+      "only": [
+        "null_zxc",
+        "stariy_bog"
+      ]
     }
   ]
 }
