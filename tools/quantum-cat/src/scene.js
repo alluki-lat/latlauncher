@@ -151,9 +151,9 @@ function kraft(x, w, h, base = '#c8985c') {
 const paw = (x, px, py, r) => { x.beginPath(); x.ellipse(px, py + r * .35, r * .62, r * .5, 0, 0, TAU); x.fill(); for (const [a, b] of [[-.72, -.25], [-.27, -.62], [.27, -.62], [.72, -.25]]) { x.beginPath(); x.ellipse(px + a * r, py + b * r, r * .23, r * .3, a * .5, 0, TAU); x.fill(); } };
 
 export function createScene(canvas) {
-  const mob = Math.min(screen.width, screen.height) < 700 || /Android|iPhone|iPad/i.test(navigator.userAgent); SHELLS = mob ? 11 : 18;
+  const pad = /iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1), mob = pad || Math.min(screen.width, screen.height) < 700 || /Android|iPhone/i.test(navigator.userAgent); SHELLS = pad ? 13 : mob ? 11 : 18;
   const R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
-  let PR = Math.min(devicePixelRatio || 1, mob ? 1.6 : 1.75); R.setPixelRatio(PR);
+  let PR = Math.min(devicePixelRatio || 1, pad ? 1.5 : mob ? 1.6 : 1.75); R.setPixelRatio(PR);
   const S = new T.Scene(); S.background = new T.Color('#0d1a18'); S.fog = new T.Fog('#0d1a18', 11, 22); const cam = new T.PerspectiveCamera(34, 1, .1, 60);
   loadGeo();
   // свет

@@ -21,8 +21,10 @@ export async function openMic() {
   const src = AC.createMediaStreamSource(MIC.stream); MIC.an = AC.createAnalyser(); MIC.an.fftSize = 1024; src.connect(MIC.an);
   const u = URL.createObjectURL(new Blob([WK], { type: 'text/javascript' })); await AC.audioWorklet.addModule(u); const n = new AudioWorkletNode(AC, 'cap', { numberOfOutputs: 1 }); src.connect(n); const z = AC.createGain(); z.gain.value = 0; n.connect(z); z.connect(AC.destination);
   n.port.onmessage = e => { const c = e.data; if (MIC.rec) MIC.rec.push(c); else { MIC.pre.push(c); if (MIC.pre.length > AC.sampleRate * .18 / 128) MIC.pre.shift(); } };
-  MIC.live = MIC.stream.clone(); MIC.live.getTracks().forEach(t => t.enabled = false); MIC.on = true; return true;
+  // один поток микрофона: в живой чат он идёт через заслонку, а не через копию (так надёжнее в Safari)
+  const d = AC.createMediaStreamDestination(); MIC.gate = AC.createGain(); MIC.gate.gain.value = 0; src.connect(MIC.gate); MIC.gate.connect(d); MIC.live = d.stream; MIC.src = src; MIC.node = n; AC.resume().catch(() => {}); MIC.on = true; return true;
 }
+let gOn = false; export function micGate(on) { if (!MIC.gate || gOn === on) return; gOn = on; MIC.gate.gain.setTargetAtTime(on ? 1 : 0, AC.currentTime, .012); }
 export const micLevel = () => MIC.on ? anLevel(MIC.an) : 0;
 export function recStart() { MIC.rec = MIC.pre.slice(); MIC.pre = []; }
 export async function recStop() { const r = MIC.rec; MIC.rec = null; if (!r || !r.length) return new Float32Array(0); let n = 0; for (const c of r) n += c.length; const f = new Float32Array(n); n = 0; for (const c of r) { f.set(c, n); n += c.length; } return resample(f, AC.sampleRate, SR); }

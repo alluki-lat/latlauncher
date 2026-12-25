@@ -6,7 +6,7 @@ async function tok() { const a = read(); if (!a) throw 0; if (a.it && a.exp - 60
 export async function access(deny) {
   if (!AX.hosted) return true; let g = ''; try { g = localStorage.getItem('lat.gate'); } catch (e) {}
   if (!AX.acc || !(AX.acc.verified || AX.acc.admin) || g !== GATE) { location.replace(AX.home); return false; }
-  AX.allow = ['null_zxc']; try { const j = await (await fetch(AX.home + 'games.json?t=' + Date.now(), { cache: 'no-store' })).json(), e = j.games.find(x => x.id === ID); if (e) AX.allow = e.only && e.only.length ? e.only.map(x => String(x).toLowerCase()) : null; } catch (e) {}
+  AX.allow = ['null_zxc']; try { const ab = new AbortController(), tm = setTimeout(() => ab.abort(), 7000), j = await (await fetch(AX.home + 'games.json?t=' + Date.now(), { cache: 'no-store', signal: ab.signal })).json(), e = j.games.find(x => x.id === ID); clearTimeout(tm); if (e) AX.allow = e.only && e.only.length ? e.only.map(x => String(x).toLowerCase()) : null; } catch (e) {}
   if (!AX.allow) return true; if (!AX.allow.includes(AX.login())) { deny(); return false; }
   // логин из браузера сверяем с базой
   (async () => { const r = await fetch(DOC + '/users/' + AX.acc.uid, { headers: { Authorization: 'Bearer ' + await tok() } }); if (!r.ok) return; const d = await r.json(), l = String(((d.fields || {}).login || {}).stringValue || '').toLowerCase(); if (l && !AX.allow.includes(l)) deny(); })().catch(() => {});
