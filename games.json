@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 124
+    "version": 125
   },
   "games": [
     {
@@ -56,6 +56,19 @@
       "version": 14,
       "updated": "2026-12-19",
       "color": "#2f6fc4",
+      "only": [
+        "null_zxc"
+      ]
+    },
+    {
+      "id": "dolomiti",
+      "title": "Dolomiti Sandbox",
+      "tagline": "Закрытая игра",
+      "author": "null_zxc",
+      "path": "games/dolomiti/index.html",
+      "version": 1,
+      "updated": "2026-12-25",
+      "color": "#ff5a14",
       "only": [
         "null_zxc"
       ]
