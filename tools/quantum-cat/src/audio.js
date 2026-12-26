@@ -75,14 +75,14 @@ export const SFX = {
 };
 
 // ---------- ElevenLabs ----------
-const EU = 'https://api.elevenlabs.io/v1/'; export const EL = { key: '', models: ['eleven_v4_turbo', 'eleven_v3_conversational', 'eleven_flash_v2_5'], mi: 0 };
+const EU = 'https://api.elevenlabs.io/v1/'; export const EL = { key: '', models: ['eleven_v4', 'eleven_v4_turbo', 'eleven_flash_v2_5'], mi: 0 };
 async function elErr(r) { let m = ''; try { const j = await r.json(), d = j.detail; m = d ? (typeof d === 'string' ? d : d.message || (d[0] && d[0].msg) || '') : ''; } catch (e) {} if (r.status === 401) return /permission/i.test(m) ? 'Ключу ElevenLabs не хватает прав: включи Text to Speech и Voices.' : 'Ключ ElevenLabs не подошёл.'; if (/subscription|upgrade|instant voice cloning|can_not_use/i.test(m)) return 'На этом тарифе ElevenLabs нет копирования голоса: нужен Starter или выше.'; if (/quota|credits/i.test(m)) return 'На ElevenLabs закончились кредиты.'; if (r.status === 429) return 'ElevenLabs перегружен, попробуй ещё раз.'; return 'ElevenLabs: ' + (m || 'ошибка ' + r.status).slice(0, 140); }
-export async function elClone(name, list) { const f = new FormData(); f.append('name', name.slice(0, 40)); f.append('description', 'Кот в коробке: временный клон на одну партию'); list.forEach((x, i) => f.append('files', wav(x), 'v' + i + '.wav')); const r = await fetch(EU + 'voices/add', { method: 'POST', headers: { 'xi-api-key': EL.key }, body: f }); if (!r.ok) throw new Error(await elErr(r)); return (await r.json()).voice_id; }
+export async function elClone(name, list) { const f = new FormData(); f.append('name', name.slice(0, 40)); f.append('description', 'Клон для игры «Жив или ИИ»'); list.forEach((x, i) => f.append('files', wav(x), 'v' + i + '.wav')); const r = await fetch(EU + 'voices/add', { method: 'POST', headers: { 'xi-api-key': EL.key }, body: f }); if (!r.ok) throw new Error(await elErr(r)); return (await r.json()).voice_id; }
 export const elDel = id => fetch(EU + 'voices/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'xi-api-key': EL.key }, keepalive: true });
 export async function elSay(voice, text, tn) {
   for (;;) { const model = EL.models[EL.mi], tags = !/flash/.test(model), body = { text: (tags ? tn > 0 ? '[excited] ' : tn < 0 ? '[serious] ' : '' : '') + text, model_id: model, voice_settings: { stability: .45, similarity_boost: .85 } }; if (!tags) body.language_code = 'ru';
     const r = await fetch(EU + 'text-to-speech/' + encodeURIComponent(voice) + '?output_format=pcm_24000', { method: 'POST', headers: { 'xi-api-key': EL.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (r.ok) { let a = await r.arrayBuffer(); if (a.byteLength % 2) a = a.slice(0, a.byteLength - 1); return pitch(toF32(a), tn * 2); } if ([400, 404, 422].includes(r.status) && EL.mi < EL.models.length - 1) { EL.mi++; continue; } throw new Error(await elErr(r)); }
+    if (r.ok) { let a = await r.arrayBuffer(); if (a.byteLength % 2) a = a.slice(0, a.byteLength - 1); return pitch(toF32(a), tn * 2); } const why = await r.clone().text().catch(() => ''); if (/voice_not_found|voice_does_not_exist|voice with .* not found/i.test(why)) throw new Error('NOVOICE'); if ([400, 404, 422].includes(r.status) && EL.mi < EL.models.length - 1) { EL.mi++; continue; } throw new Error(await elErr(r)); }
 }
 // ---------- Gemini: сам придумывает ответ ----------
 export const GM = { key: '', models: ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-flash-lite-latest'], mi: 0 };

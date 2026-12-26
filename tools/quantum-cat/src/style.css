@@ -35,3 +35,4 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-act
 .labp{display:grid;gap:7px;background:#efdcb4;border-radius:11px;padding:12px 14px}.labp b{font:700 17px var(--mk)}.labp small,.mut2{font-size:14px;color:#5c4022}.card .seg{justify-content:flex-start;flex-wrap:wrap}.card .seg button{background:#efdcb4;min-height:44px;padding:0 14px}.card .seg button.on{background:var(--ink)}
 #panel.menu .mbtn{gap:8px}
 .card .b:not(.hot){background:var(--k2)}.labp b{display:block}.labp b::first-letter{text-transform:uppercase}
+.labp input:not([type=checkbox]){min-height:46px}
