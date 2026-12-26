@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><!--nozoom--><style>html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><script>(function(){try{var c="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no",f=function(k){var v=k?c.replace("initial-scale=1,","initial-scale=1.0,"):c,L=document.querySelectorAll("meta[name=viewport]");if(!L.length){var m=document.createElement("meta");m.name="viewport";(document.head||document.documentElement).appendChild(m);L=[m]}for(var i=0;i<L.length;i++)if(L[i].getAttribute("content")!==v)L[i].setAttribute("content",v)};f();document.addEventListener("DOMContentLoaded",function(){f()});addEventListener("load",function(){f()});var vv=window.visualViewport,t=0;if(vv){var g=function(){if(!t&&Math.abs(vv.scale-1)>.01){t=1;f(1);setTimeout(function(){f();t=0},80)}};vv.addEventListener("resize",g);addEventListener("pageshow",g);addEventListener("load",g);setInterval(g,1500)}var p=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});var D=document,E=D.documentElement,u=navigator.userAgent,n=navigator.maxTouchPoints||0,tb=/iPad/.test(u)||(navigator.platform==="MacIntel"&&n>1)||(/Android/.test(u)&&!/Mobile/.test(u)),sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone,rq=E.requestFullscreen||E.webkitRequestFullscreen;window.LATFS=!!(tb&&!sa&&rq&&(D.fullscreenEnabled||D.webkitFullscreenEnabled));var io=/iPad|iPhone/.test(u)||navigator.platform==="MacIntel",M=io?"Полный экран здесь недоступен. Открой сайт в Safari → «Поделиться» → «На экран «Домой»» и запускай с иконки — будет без панели браузера.":"Полный экран здесь недоступен. В меню браузера выбери «Добавить на главный экран» и запускай с иконки.",T=function(){try{if(sessionStorage.getItem("lat.fsx")||localStorage.getItem("lat.a2hs")==="1"||localStorage.getItem("lat.fs")==="0")return;sessionStorage.setItem("lat.fsx","1")}catch(x){}var b=D.createElement("div");b.textContent=M;b.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:min(560px,90vw);background:#16202df0;color:#e3e7ea;border:1px solid #2f5a80;border-radius:8px;padding:10px 16px;font:14px/1.4 system-ui,sans-serif;z-index:2147483647;text-align:center;pointer-events:none;box-shadow:0 8px 30px #000a";(D.body||E).appendChild(b);setTimeout(function(){b.remove()},8000)};if(tb&&!sa&&!LATFS){var w=function(){D.removeEventListener("touchend",w,true);T()};D.addEventListener("touchend",w,true)}if(LATFS){var d=0,fl=0,r=function(){d=0;if(++fl>=2)T()},go=function(e){if(d)return;try{if(localStorage.getItem("lat.fs")==="0")return}catch(x){}if(D.fullscreenElement||D.webkitFullscreenElement){d=1;return}var o=e.target;if(o&&o.closest&&o.closest("input,textarea,select,[contenteditable],[data-nofs],button[data-id]"))return;d=1;try{var q=rq.call(E);if(q&&q.catch)q.catch(r)}catch(x){r()}};D.addEventListener("touchend",go,true);D.addEventListener("click",go,true);D.addEventListener("fullscreenerror",r);D.addEventListener("webkitfullscreenerror",r)}}catch(e){}})()</script>
-<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#1d1410"><title>Don't Disturb</title><link rel="icon" href="icon.jpg"><link rel="preload" as="image" href="ui/logo0.webp"><link rel="preload" as="image" href="ui/logo1.webp"><link rel="preload" as="font" type="font/woff2" crossorigin href="ui/dela-cyr.woff2">
 <style>
 @font-face{font-family:"Dela Gothic One";src:url(ui/dela-cyr.woff2) format("woff2");font-weight:400;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
@@ -916,13 +916,13 @@ function foodLoot(o){const m=MD[o.m],R=rng(hash(o.c.cx,o.c.cz,o.i+70+W.day*13,W.
 // ---------- Постройки игроков ----------
 const eK=(x,z,l,r)=>(x+2048)+(z+2048)*4096+l*16777216+r*67108864,fK=(x,z,l)=>(x+2048)+(z+2048)*4096+l*16777216;
 const BD={
- wall:{n:'Баррикада',d:'Доски: закрывает проём или делит зал',cost:{w:9},hp:620,t:'e'},
- win:{n:'Бойница',d:'Стена с щелью: можно стрелять',cost:{w:9},hp:520,t:'e'},
- door:{n:'Своя дверь',d:'Открывают только люди',cost:{w:10,m:3},hp:540,t:'e',nc:9},
- steel:{n:'Железный щит',d:'Втрое крепче досок',cost:{m:16,w:4},hp:1800,t:'e',nc:26},
- sdoor:{n:'Железная дверь',d:'Втрое крепче своей двери, открывают только люди',cost:{m:24,w:4,e:2},hp:1700,t:'e',nc:22},
- swin:{n:'Стальная бойница',d:'Стреляй в щель, пока они ломают сталь',cost:{m:21,w:4},hp:1500,t:'e',nc:22},
- bars:{n:'Решётка',d:'Видно и простреливается насквозь',cost:{m:12},hp:900,t:'e',nc:14},
+ wall:{n:'Баррикада',d:'Доски: закрывает проём или делит зал',cost:{w:9},hp:820,t:'e'},
+ win:{n:'Бойница',d:'Стена с щелью: можно стрелять',cost:{w:9},hp:690,t:'e'},
+ door:{n:'Своя дверь',d:'Открывают только люди',cost:{w:10,m:3},hp:710,t:'e',nc:9},
+ steel:{n:'Железный щит',d:'Втрое крепче досок',cost:{m:16,w:4},hp:2350,t:'e',nc:26},
+ sdoor:{n:'Железная дверь',d:'Втрое крепче своей двери, открывают только люди',cost:{m:24,w:4,e:2},hp:2200,t:'e',nc:22},
+ swin:{n:'Стальная бойница',d:'Стреляй в щель, пока они ломают сталь',cost:{m:21,w:4},hp:1950,t:'e',nc:22},
+ bars:{n:'Решётка',d:'Видно и простреливается насквозь',cost:{m:12},hp:1180,t:'e',nc:14},
  torch:{n:'Факел на стойке',d:'Горит всю ночь',cost:{w:5,c:3},hp:30,t:'p',s:[.3,.3,1.6],burn:300,li:{y:1.55,c:[1,.52,.2],i:2.5,R:7.5}},
  fire:{n:'Костёр',d:'Самый яркий свет, греет и лечит рядом',cost:{w:14,m:4},hp:90,t:'p',s:[.9,.9,.5],burn:420,li:{y:.75,c:[1,.48,.17],i:4,R:9.5}},
  lamp:{n:'Прожектор',d:'На батарее. Ночные в его свете идут медленно',cost:{m:9,c:3,e:9},hp:50,t:'p',s:[.4,.4,1.9],li:{y:1.75,c:[1,.86,.62],i:4.6,R:9.5}},
@@ -1005,29 +1005,30 @@ function navOf(c){if(c.nav)return c.nav;const n=new Uint8Array(CH*CH),ax=c.ox,az
   if(b.z1-b.z0<1-2*p)for(let z=Math.max(1,Math.ceil(b.z0-az-p-.5));z<=Math.min(CH-1,Math.floor(b.z0-az-p+.5));z++)if(b.z0-az-p>z-.5&&b.z1-az+p<z+.5)for(let x=x0;x<=x1;x++)n.ez[z*CH+x]=v===2?34:4}
  return c.nav=n}
 const FN=64;
-class Field{constructor(){this.d=new Uint16Array(FN*FN*3);this.g=new Uint8Array(FN*FN*3);this.bx=new Uint8Array(FN*FN);this.bz=new Uint8Array(FN*FN);this.x0=0;this.z0=0;this.L=1}
- build(px,py,pz){const x0=this.x0=Math.floor(px)-FN/2,z0=this.z0=Math.floor(pz)-FN/2,N=FN,N2=N*N;const g=this.g,d=this.d;d.fill(65535);
+class Field{constructor(){this.d=new Uint16Array(FN*FN*3);this.g=new Uint8Array(FN*FN*3);/* сколько построек-стен на пути */this.w=new Uint8Array(FN*FN*3);this.bx=new Uint8Array(FN*FN);this.bz=new Uint8Array(FN*FN);this.x0=0;this.z0=0;this.L=1}
+ build(px,py,pz){const x0=this.x0=Math.floor(px)-FN/2,z0=this.z0=Math.floor(pz)-FN/2,N=FN,N2=N*N;const g=this.g,d=this.d,w=this.w;d.fill(65535);
   const hasF=W.floors.size>0,L=this.L=hasF?3:1;
   const bx=this.bx,bz=this.bz;for(let cz=cOf(z0);cz<=cOf(z0+N-1);cz++)for(let cx=cOf(x0);cx<=cOf(x0+N-1);cx++){const c=chunk(cx,cz),n=navOf(c),a0=Math.max(0,c.ox-x0),a1=Math.min(N,c.ox+CH-x0),b0=Math.max(0,c.oz-z0),b1=Math.min(N,c.oz+CH-z0);
    for(let z=b0;z<b1;z++)for(let x=a0;x<a1;x++){const q=(z+z0-c.oz)*CH+x+x0-c.ox,v=n[q],i=z*N+x;g[i]=v===2?34:v===1?4:1;bx[i]=c.wx[q]||n.ex[q];bz[i]=c.wz[q]||n.ez[q]}
    for(const d of c.doors)if(!dOpen(d)){const x=Math.floor(d.x)-x0,z=Math.floor(d.z)-z0;if(x>=0&&z>=0&&x<N&&z<N)(d.ax?bx:bz)[z*N+x]=8}}
   if(L>1)for(let z=0;z<N;z++)for(let x=0;x<N;x++)for(let l=1;l<3;l++)g[l*N2+z*N+x]=W.floors.has(fK(Math.floor((x0+x)/C),Math.floor((z0+z)/C),l))?1:0;
-  for(const s of W.builds.values())if(BD[s.k].t==='p'&&!BD[s.k].flat){const b=s.box[0],l=Math.round(s.y/H);if(l>=L)continue;for(let z=Math.floor(b.z0+.2);z<=Math.floor(b.z1-.2);z++)for(let x=Math.floor(b.x0+.2);x<=Math.floor(b.x1-.2);x++){const i=x-x0,j=z-z0;if(i>=0&&j>=0&&i<N&&j<N&&g[l*N2+j*N+i])g[l*N2+j*N+i]=BD[s.k].nv||10}}
+  /* мешки тоже преграда, которую ломают */const sp=this.sp||(this.sp=new Map());sp.clear();
+  for(const s of W.builds.values())if(BD[s.k].t==='p'&&!BD[s.k].flat){const b=s.box[0],l=Math.round(s.y/H);if(l>=L)continue;for(let z=Math.floor(b.z0+.2);z<=Math.floor(b.z1-.2);z++)for(let x=Math.floor(b.x0+.2);x<=Math.floor(b.x1-.2);x++){const i=x-x0,j=z-z0;if(i>=0&&j>=0&&i<N&&j<N&&g[l*N2+j*N+i]){g[l*N2+j*N+i]=BD[s.k].nv||10;if(BD[s.k].nv)sp.set(l*N2+j*N+i,s)}}}
   const lv=clamp(Math.round((py-.4)/H),0,L-1);let s=lv*N2+(N/2)*N+N/2;if(!g[s])s=(N/2)*N+N/2;
   // корзины Дейла
-  const B=this.B||(this.B=Array.from({length:64},()=>[]));for(const b of B)b.length=0;d[s]=0;B[0].push(s);let left=1,D=0;const hasE=W.edges.size>0,hasR=W.ramps.size>0;
-  const ec=(x,z,l,r)=>{const e=W.edges.get(eK(x,z,l,r));return e?(e.k==='steel'?26:e.k==='door'?9:12):0};
-  while(left>0&&D<4000){const b=B[D&63];if(!b.length){D++;continue}const n=b.pop();left--;if(d[n]!==D)continue;const l=n/N2|0,q=n-l*N2,x=q%N,z=q/N|0,wx=x0+x,wz=z0+z,gc=g[n];
-   for(let k=0;k<4;k++){const nx=x+DIR[k][0],nz=z+DIR[k][1];if(nx<0||nz<0||nx>=N||nz>=N)continue;let m=l*N2+nz*N+nx,c=0;
+  const B=this.B||(this.B=Array.from({length:64},()=>[]));for(const b of B)b.length=0;d[s]=0;w[s]=0;B[0].push(s);let left=1,D=0;const hasE=W.edges.size>0,hasR=W.ramps.size>0;
+  const ec=(x,z,l,r)=>{const e=W.edges.get(eK(x,z,l,r));return e&&!(DOORK(e.k)&&e.o)?BD[e.k].nc||12:0};
+  while(left>0&&D<4000){const b=B[D&63];if(!b.length){D++;continue}const n=b.pop();left--;if(d[n]!==D)continue;const sn=sp.size&&sp.has(n)?1:0;const l=n/N2|0,q=n-l*N2,x=q%N,z=q/N|0,wx=x0+x,wz=z0+z,gc=g[n];
+   for(let k=0;k<4;k++){const nx=x+DIR[k][0],nz=z+DIR[k][1];if(nx<0||nz<0||nx>=N||nz>=N)continue;let m=l*N2+nz*N+nx,c=0,wl=0;
     if(!g[m]){// спуск по лестнице с этажа
      if(l&&hasR){const rx=Math.floor((x0+nx)/C),rz=Math.floor((z0+nz)/C),rp=W.ramps.get(fK(rx,rz,l-1));if(rp&&rp.r===((k+2)&3))m=(l-1)*N2+nz*N+nx;else continue}else continue}
     if(!l){const e=k===1?bx[z*N+nx]:k===3?bx[z*N+x]:k===0?bz[nz*N+x]:bz[z*N+x];if(e){if(e===255)continue;c=e}}
-    if(hasE){const vx=k===1?wx+1:k===3?wx:0,vz=k===0?wz+1:k===2?wz:0;if(k&1){if(vx%C===0)c+=ec(vx/C,Math.floor(wz/C),l,1)}else if(vz%C===0)c+=ec(Math.floor(wx/C),vz/C,l,0)}
+    if(hasE){const vx=k===1?wx+1:k===3?wx:0,vz=k===0?wz+1:k===2?wz:0;if(k&1){if(vx%C===0)wl=ec(vx/C,Math.floor(wz/C),l,1)}else if(vz%C===0)wl=ec(Math.floor(wx/C),vz/C,l,0);c+=wl}
     if(hasR&&(k===0?(wz+1)%C===0:k===2?wz%C===0:k===1?(wx+1)%C===0:wx%C===0)){const A=W.ramps.get(fK(Math.floor(wx/C),Math.floor(wz/C),l)),B2=W.ramps.get(fK(Math.floor((x0+nx)/C),Math.floor((z0+nz)/C),l));if(m>=l*N2&&((A&&k!==((A.r+2)&3))||(B2&&k!==B2.r)))continue}
-    const nd=D+Math.min(gc+c,60);if(nd<d[m]){d[m]=nd;B[nd&63].push(m);left++}}
+    const nd=D+Math.min(gc+c,60);if(nd<d[m]){d[m]=nd;w[m]=wl||sn?Math.min(9,w[n]+1):w[n];B[nd&63].push(m);left++}}
    if(hasR&&l<L-1){// вход с лестницы на этаж выше (обратный ход)
-    const rp=W.ramps.get(fK(Math.floor(wx/C),Math.floor(wz/C),l));if(rp){const kx=x+DIR[rp.r][0],kz=z+DIR[rp.r][1];if(kx>=0&&kz>=0&&kx<N&&kz<N){const m=(l+1)*N2+kz*N+kx;if(g[m]){const nd=D+1;if(nd<d[m]){d[m]=nd;B[nd&63].push(m);left++}}}}}
-   if(l>0){const m=n-N2;const nd=D+50;if(g[m]&&nd<d[m]){d[m]=nd;B[nd&63].push(m);left++}}}
+    const rp=W.ramps.get(fK(Math.floor(wx/C),Math.floor(wz/C),l));if(rp){const kx=x+DIR[rp.r][0],kz=z+DIR[rp.r][1];if(kx>=0&&kz>=0&&kx<N&&kz<N){const m=(l+1)*N2+kz*N+kx;if(g[m]){const nd=D+1;if(nd<d[m]){d[m]=nd;w[m]=w[n];B[nd&63].push(m);left++}}}}}
+   if(l>0){const m=n-N2;const nd=D+50;if(g[m]&&nd<d[m]){d[m]=nd;w[m]=w[n];B[nd&63].push(m);left++}}}
  }
  at(x,y,z){const i=Math.floor(x)-this.x0,j=Math.floor(z)-this.z0;if(i<1||j<1||i>=FN-1||j>=FN-1)return-1;const l=clamp(Math.round((y-.4)/H),0,this.L-1);let n=l*FN*FN+j*FN+i;if(!this.g[n])n=j*FN+i;return n}
 }
@@ -1870,12 +1871,12 @@ function hostHi(rec,m){if(m.v!==VER){rec.w.send({t:'no',r:'У вас разны�
  const lk=lkRead(m.lk)?m.lk:lkPack(PRE[pid].l);const sp=spawnFor(pid);rec.w.send({t:'init',you:pid,w:worldPack(),pl:[...PLS.values()].map(p=>[p.id,p.nick,p.lk&&lkPack(p.lk)]),me:W.pool[key]||null,sp});bcast({t:'pl+',id:pid,nick,lk},pid);uiNet()}
 function spawnFor(pid){for(const p of W.builds.values())if(p.k==='bed'&&p.by===pid)return[p.x+.9,p.y,p.z];if(PLS.has(0)){const h=PLS.get(0);for(let i=0;i<14;i++){const a=i*2.4,x=h.x+Math.cos(a)*(1.4+i*.14),z=h.z+Math.sin(a)*(1.4+i*.14);if(freeAt(x,z,h.y))return[x,h.y,z]}return[h.x,h.y,h.z]}return START.slice()}
 function freeAt(x,z,y=0,r=.4){for(const b of near(x,z,r))if(b.y1>y+.4&&b.y0<y+1.7&&x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1)return false;return true}
-function worldPack(){return{md:W.md,gv:W.gv,old:[...W.old],tvx:[...W.tvx],ex:W.extra,seed:W.seed,day:W.day,tod:r2(W.tod*1000)/1000,night:W.night,sale:W.sale|0,rm:[...W.removed],lt:[...W.looted],dr:[...W.doors],bd:[...W.builds.values()].map(packP),chest:W.chest,got:W.got,frag:W.frag,open:W.open,exT:W.exT||0,won:W.won,bags:[...W.bags.values()]}}
+function worldPack(){return{md:W.md,gv:W.gv,hv:25,old:[...W.old],tvx:[...W.tvx],ex:W.extra,seed:W.seed,day:W.day,tod:r2(W.tod*1000)/1000,night:W.night,sale:W.sale|0,rm:[...W.removed],lt:[...W.looted],dr:[...W.doors],bd:[...W.builds.values()].map(packP),chest:W.chest,got:W.got,frag:W.frag,open:W.open,exT:W.exT||0,won:W.won,bags:[...W.bags.values()]}}
 const packP=p=>{const o={id:p.id,k:p.k,x:p.x,z:p.z,l:p.l,r:p.r,hp:Math.round(p.hp),by:p.by};if(p.y!=null)o.y=p.y;if(p.o)o.o=1;if(p.b!=null)o.b=Math.round(p.b);if(p.out)o.out=1;if(p.am!=null)o.am=p.am;return o};
 function worldLoad(d,keep){W.md=d.md|0;worldReset(d.seed,d.gv||1);for(const k of d.tvx||[])W.tvx.add(k);W.extra=(d.ex||[]).slice();
  // мир из прежней версии: где уже побывали и что-то трогали, остаётся как было
  if(d.old)for(const k of d.old)W.old.add(k);if(!(d.gv>=2)){const K=s=>W.old.add(s.split(',').slice(0,2).join(',')),P=(x,z)=>W.old.add(ck(cOf(x),cOf(z)));for(const k of d.rm)K(k);for(const k of d.lt)K(k);for(const q of d.dr||[])K(q[0]);for(const p of d.bd){const t=BD[p.k]&&BD[p.k].t;t==='p'?P(p.x,p.z):P(p.x*C+.1,p.z*C+.1)}for(const b of d.bags||[])P(b.x,b.z);for(const q of keep||[])if(q)P(q[0],q[2])}
- Object.assign(W,{day:d.day,tod:d.tod,night:d.night,sale:d.sale|0,chest:d.chest,got:d.got||[],frag:d.frag|0,open:d.open|0,exT:d.exT||0,won:d.won|0});for(const k of d.rm)W.removed.add(k);for(const k of d.lt)W.looted.add(k);for(const[k,o]of d.dr||[])W.doors.set(k,o);for(const p of d.bd)addPiece(Object.assign({},p));for(const b of d.bags||[])W.bags.set(b.id,b);RD.dirty=RD.bdirty=1;dayK=W.night?0:1}
+ Object.assign(W,{day:d.day,tod:d.tod,night:d.night,sale:d.sale|0,chest:d.chest,got:d.got||[],frag:d.frag|0,open:d.open|0,exT:d.exT||0,won:d.won|0});for(const k of d.rm)W.removed.add(k);for(const k of d.lt)W.looted.add(k);for(const[k,o]of d.dr||[])W.doors.set(k,o);for(const p of d.bd){const o=Object.assign({},p);/* стены стали крепче: в старых мирах тоже */if(!(d.hv>=25)&&BD[o.k]&&BD[o.k].t==='e'&&o.hp!=null)o.hp=Math.min(BD[o.k].hp,Math.ceil(o.hp*1.33));addPiece(o)}for(const b of d.bags||[])W.bags.set(b.id,b);RD.dirty=RD.bdirty=1;dayK=W.night?0:1}
 
 // ---------- Хост: сообщения игроков ----------
 let UID=1;const nid=()=>UID++;
@@ -2043,9 +2044,9 @@ function stepE(e,dt,A){if(e.dead)return;if(e.t===4){stepF(e,dt);return}if(e.t===
  if(hush(e)){e.th-=dt;if(e.th>0)return;e.th=.12;let dm=1e9;for(const p of PLS.values()){const d=Math.hypot(p.x-e.x,p.z-e.z);dm=Math.min(dm,d);if(p.dead||p.dn||p.hid||p.sf||Math.abs(p.y-e.y)>2)continue;if(d<(e.t===5?(p.cr?1.5:2.7):p.cr?1.1:W.night?2:1.3)&&los(e.x,1.2,e.z,p.x,p.y+1.2,p.z)){wake(e,p);return}}if(dm>46||e.t===5&&!W.night)ENS.delete(e.id);return}
  if(e.fd>0){e.fd-=dt;if(e.fd<=0)for(const p of PLS.values())if(!p.dead&&!p.dn&&!p.hid&&Math.hypot(p.x-e.x,p.z-e.z)<1.35&&Math.abs(p.y-e.y)<1.6)hitP(e,p,.8);return}
  // цель
- e.th-=dt;if(e.th<=0){e.th=.35+Math.random()*.2;let best=1e9,b=-1,dm=1e9;for(const p of PLS.values()){const d=Math.hypot(p.x-e.x,p.z-e.z);dm=Math.min(dm,d);if(p.dead||p.dn||p.sf)continue;if(p.hid){if(e.t!==0||!p.ho||d>=hidR(p)||d>=best)continue;best=d;b=p.id;e.ls=0;continue}let R=e.wv?150:e.hunter?70:(evOf(W.day)===3?-4:0)+(p.qt?9:14)+(p.lt===1?11:p.lt===2?9:0)+(p.run?p.qt?3:7:0)-(p.cr?6:0);if(e.tgt===p.id)R+=12;if(d>R||d>=best)continue;const see=los(e.x,e.y+1.8,e.z,p.x,p.y+1.4,p.z),mine=e.tgt===p.id;if(mine){e.ls=see?0:(e.ls||0)+.45;e.see=see;if(see)e.lk=[p.x,p.z]}if(!see&&!e.hunter){if(mine?e.ls>(p.lt?22:11):d>(p.run?6:p.lt?3.4:2))continue}best=d;b=p.id}
+ e.th-=dt;if(e.th<=0){e.th=.35+Math.random()*.2;let best=1e9,b=-1,dm=1e9;for(const p of PLS.values()){const d=Math.hypot(p.x-e.x,p.z-e.z);dm=Math.min(dm,d);if(p.dead||p.dn||p.sf)continue;if(p.hid){if(e.t!==0||!p.ho||d>=hidR(p)||d>=best)continue;best=d;b=p.id;e.ls=0;continue}let R=e.wv?150:e.hunter?70:(evOf(W.day)===3?-4:0)+(p.qt?9:14)+(p.lt===1?11:p.lt===2?9:0)+(p.run?p.qt?3:7:0)-(p.cr?6:0);if(e.tgt===p.id)R+=12;if(d>R||d>=best)continue;const see=los(e.x,e.y+1.8,e.z,p.x,p.y+1.4,p.z),mine=e.tgt===p.id;if(mine){/* ломает стену — помнит дольше */e.ls=see?0:(e.ls||0)+(e.bt?.2:.45);e.see=see;e.opn=see&&(d>10||!walled(e.x,e.z,p.x,p.z,e.y));if(see)e.lk=[p.x,p.z]}if(!see&&!e.hunter){if(mine?e.ls>(p.lt?22:11):d>(p.run?6:p.lt?3.4:2))continue}best=d;b=p.id}
   if(LURE.size&&hostile&&e.t!==3&&!(b>=0&&best<3)){let ld=1e9,l=-1;for(const L of LURE.values()){const d=Math.hypot(L.x-e.x,L.z-e.z);if(d<L.R&&d<ld&&(b<0||d<best+9)&&Math.abs(L.y-e.y)<4){ld=d;l=L.id}}if(l>=0){b=l;e.ls=0}}
-  if(e.hunter&&!e.wv&&(e.ls||0)>45){e.hunter=0;e.ls=0}if(b<0)e.ls=0;if(hostile){if(b>=0){if(e.st<2){bcast({t:'er',id:e.id});e.see=1;const q0=PLS.get(b);if(q0){e.lk=[q0.x,q0.z];if(STAFF(e)&&!e.su&&Math.hypot(q0.x-e.x,q0.z-e.z)>4.5){e.al=[.4,.3,.5,.8,0,0,0,.45,.5,.25,.2,.6,.6][e.t];setAc(e,1,e.al+.25)}else if(e.ac)setAc(e,0,0)}e.sr=0;e.dn2=null;if(W.night)for(const q of ENS.values())if(q!==e&&!q.dead&&q.st<2&&STAFF(q)&&!q.hang&&(q.x-e.x)**2+(q.z-e.z)**2<256){q.tgt=b;q.st=2;q.ls=0;q.th=.8}}e.tgt=b;if(e.st<2)e.st=2}else if(e.st>=2&&e.st!==3){e.st=1;e.tgt=-1;if(STAFF(e)){e.sr=10+Math.random()*6;e.sn2=.4;e.sw=null;setAc(e,2,99)}}}else{e.st=e.st===1?1:0;e.tgt=-1}if(e.st<2){if(e.t===5||e.t===6){e.st=0;e.ag=0;return}if(e.su&&!e.hang)drop(e)}
+  if(e.hunter&&!e.wv&&(e.ls||0)>45){e.hunter=0;e.ls=0}if(b<0)e.ls=0;if(hostile){if(b>=0){if(e.st<2){bcast({t:'er',id:e.id});e.see=1;const q0=PLS.get(b);if(q0){e.opn=!walled(e.x,e.z,q0.x,q0.z,e.y);e.lk=[q0.x,q0.z];if(STAFF(e)&&!e.su&&Math.hypot(q0.x-e.x,q0.z-e.z)>4.5){e.al=[.4,.3,.5,.8,0,0,0,.45,.5,.25,.2,.6,.6][e.t];setAc(e,1,e.al+.25)}else if(e.ac)setAc(e,0,0)}e.sr=0;e.dn2=null;if(W.night)for(const q of ENS.values())if(q!==e&&!q.dead&&q.st<2&&STAFF(q)&&!q.hang&&(q.x-e.x)**2+(q.z-e.z)**2<256){q.tgt=b;q.st=2;q.ls=0;q.th=.8}}e.tgt=b;if(e.st<2)e.st=2}else if(e.st>=2&&e.st!==3){e.st=1;e.tgt=-1;if(STAFF(e)){e.sr=10+Math.random()*6;e.sn2=.4;e.sw=null;setAc(e,2,99)}}}else{e.st=e.st===1?1:0;e.tgt=-1}if(e.st<2){if(e.t===5||e.t===6){e.st=0;e.ag=0;return}if(e.su&&!e.hang)drop(e)}
   e.slow=0;if(hostile)for(const p of W.builds.values())if((p.k==='lamp'||p.k==='fire')&&(p.x-e.x)**2+(p.z-e.z)**2<42){e.slow=1;break}
   if(dm>(W.night?64:70)&&!e.wv){ENS.delete(e.id);return}}
  // Манекен застывает, пока на него смотрят
@@ -2056,17 +2057,19 @@ function stepE(e,dt,A){if(e.dead)return;if(e.t===4){stepF(e,dt);return}if(e.t===
  const strike=(ap,ab,ao,ad)=>{e.st=3;e.ad=ad;e.wt=T0.wu;e.ap=ap;e.ab=ab;e.ao=ao};
  if(e.st===3){// замах
   e.wt-=dt;{const p=e.ap>=0?PLS.get(e.ap):null;if(p&&e.wt>0&&!p.dead&&!p.hid){const d=Math.hypot(p.x-e.x,p.z-e.z);if(d>T0.r+.7)go(p.x,p.z,sp*1.12);e.yaw=Math.atan2(e.x-p.x,e.z-p.z)}}
-  if(e.wt<=0){e.st=2;e.cd=T0.cw;e.tkc=.7;const p=e.ap>=0?PLS.get(e.ap):null;if(p){e.fw=.9;const d=Math.hypot(p.x-e.x,p.z-e.z);if(d<T0.r+1.45&&Math.abs(p.y-e.y)<2&&!p.dead&&!p.hid&&!walled(e.x,e.z,p.x,p.z,e.y)){e.fw=0;hitP(e,p,1);if(e.t===1)e.rt=.85}}else if(e.ao){const h=(OH.get(e.ao)||55)-T0.bd*e.m*1.6;if(h<=0){OH.delete(e.ao);if(!W.removed.has(e.ao))bcast({t:'rm',k:e.ao,by:-1})}else{OH.set(e.ao,h);bcast({t:'kn',x:r2(e.x),z:r2(e.z),o:e.ao,h:Math.round(h)})}}else if(e.ad){bcast({t:'hd',k:e.ad,o:1});bcast({t:'kd',x:r2(e.x),z:r2(e.z)})}else if(e.ab){const q=W.builds.get(e.ab);if(q)hurtPiece(q,T0.bd*e.m)}}return}
- if(e.st>=2){const p=who(e.tgt);if(!p||p.hid&&e.t!==0){e.st=1;e.tgt=-1;if(!e.wv)e.hunter=0;e.gx=null;return}const dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz);if(special(e,p,dx,dz,d,dt,go,sp,strike))return;
-  e.fw=Math.max(0,(e.fw||0)-dt);if(e.tk===0&&e.t<3&&!(e.fc<-.35)&&!p.hid&&!p.lure&&d<T0.r+1.15&&d>.3&&e.see&&(e.id+Math.floor(G.t))%4){go(e.x-dx,e.z-dz,sp*.6);e.yaw=Math.atan2(-dx,-dz);return}if(d<T0.r+1.15&&Math.abs(p.y-e.y)<1.7&&!(e.fw>0&&d>T0.r+.5)){e.yaw=Math.atan2(-dx,-dz);let w=null;if(d>.5){const h=ray(e.x,e.y+.9,e.z,dx/d,0,dz/d,d,b=>!b.gr&&(!!b.d||!!b.wall||!!b.p&&BD[b.p.k].t==='e'));if(h.b&&(h.b.p||h.b.d))w=h.b;else if(h.b&&h.b.wall)w=1}if(w===1){const f=FLD.get(e.tgt),q=f&&f.ok&&nextStep(f,e);if(q&&!q.up)go(q.x,q.z,sp);return}if(e.cd<=0){if(w)w.d?strike(-1,0,null,w.d.key):strike(-1,w.p.id);else if(p.hid&&p.ho)strike(-1,0,p.ho);else if(p.lure){if(p.pid)strike(-1,p.pid);else{p.t-=1;strike(-1,0)}}else strike(p.id)}return}
+  if(e.wt<=0){e.st=2;e.cd=T0.cw;e.tkc=.7;const p=e.ap>=0?PLS.get(e.ap):null;if(p){e.fw=.9;const d=Math.hypot(p.x-e.x,p.z-e.z);if(d<T0.r+1.45&&Math.abs(p.y-e.y)<2&&!p.dead&&!p.hid&&!walled(e.x,e.z,p.x,p.z,e.y)){e.fw=0;hitP(e,p,1);if(e.t===1)e.rt=.85}}else if(e.ao){const h=(OH.get(e.ao)||55)-T0.bd*e.m*1.6;if(h<=0){OH.delete(e.ao);if(!W.removed.has(e.ao))bcast({t:'rm',k:e.ao,by:-1})}else{OH.set(e.ao,h);bcast({t:'kn',x:r2(e.x),z:r2(e.z),o:e.ao,h:Math.round(h)})}}else if(e.ad){bcast({t:'hd',k:e.ad,o:1});bcast({t:'kd',x:r2(e.x),z:r2(e.z)})}else if(e.ab){const q=W.builds.get(e.ab);if(q)hurtPiece(q,T0.bd*e.m*CRW(q.id))}}return}
+ if(e.st>=2){const p=who(e.tgt);if(!p||p.hid&&e.t!==0){e.st=1;e.tgt=-1;if(!e.wv)e.hunter=0;e.gx=null;return}const dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz);if(special(e,p,dx,dz,d,dt,go,sp,strike)){e.bt=0;return}
+  e.fw=Math.max(0,(e.fw||0)-dt);if(e.tk===0&&e.opn&&e.t<3&&!(e.fc<-.35)&&!p.hid&&!p.lure&&d<T0.r+1.15&&d>.3&&e.see&&(e.id+Math.floor(G.t))%4){go(e.x-dx,e.z-dz,sp*.6);e.yaw=Math.atan2(-dx,-dz);return}if(d<T0.r+1.15&&Math.abs(p.y-e.y)<1.7&&!(e.fw>0&&d>T0.r+.5)){e.yaw=Math.atan2(-dx,-dz);let w=null;if(d>.5){const h=ray(e.x,e.y+.9,e.z,dx/d,0,dz/d,d,b=>!b.gr&&(!!b.d||!!b.wall||!!b.p&&BD[b.p.k].t==='e'));if(h.b&&(h.b.p||h.b.d))w=h.b;else if(h.b&&h.b.wall)w=1}if(w===1){const f=FLD.get(e.tgt),q=f&&f.ok&&nextStep(f,e);if(q&&!q.up)go(q.x,q.z,sp);return}if(e.cd<=0){if(w)w.d?strike(-1,0,null,w.d.key):strike(-1,w.p.id);else if(p.hid&&p.ho)strike(-1,0,p.ho);else if(p.lure){if(p.pid)strike(-1,p.pid);else{p.t-=1;strike(-1,0)}}else strike(p.id)}return}
+  // между ними только стена: выбрал место, встал и ломает
+  {const F0=e.wv&&!e.gin&&FLD.get(gKey(e.wg))||FLD.get(e.tgt),n=F0&&F0.ok?F0.at(e.x,e.y,e.z):-1;e.brk=n>=0&&F0.d[n]!==65535&&F0.w[n]>0?1:0;if(e.bt&&breachStep(e,F0,n,d,dt,go,sp,T0,strike))return}
   // в комнате с человеком: не толпятся. Бьют двое-четверо, остальные кружат и ждут спины
-  if(e.tk===0&&d<8.5&&e.see&&(e.t<3||e.t===10)&&!p.lure&&!p.hid&&Math.abs(p.y-e.y)<1.2){const c=circle(e,p,d,dt,go,sp);if(c===2)strike(p.id);if(c)return}
+  if(e.tk===0&&d<8.5&&e.see&&e.opn&&!e.brk&&(e.t<3||e.t===10)&&!p.lure&&!p.hid&&Math.abs(p.y-e.y)<1.2){const c=circle(e,p,d,dt,go,sp);if(c===2)strike(p.id);if(c)return}
   // Простыня не лезет в лоб: пока на неё смотрят, скользит вбок
-  if(e.t===1&&e.see&&d>2.6&&d<9&&e.fc>.72&&(e.fkT||0)<1.5&&PLS.has(e.tgt)){e.fkT=(e.fkT||0)+dt;const s=e.id&1?1:-1;go(e.x+dx*.45-s*dz,e.z+dz*.45+s*dx,sp*.9);e.yaw=Math.atan2(-dx,-dz);return}if(e.fc<.3)e.fkT=Math.max(0,(e.fkT||0)-dt*.5);
+  if(e.t===1&&e.see&&e.opn&&d>2.6&&d<9&&e.fc>.72&&(e.fkT||0)<1.5&&PLS.has(e.tgt)){e.fkT=(e.fkT||0)+dt;const s=e.id&1?1:-1;go(e.x+dx*.45-s*dz,e.z+dz*.45+s*dx,sp*.9);e.yaw=Math.atan2(-dx,-dz);return}if(e.fc<.3)e.fkT=Math.max(0,(e.fkT||0)-dt*.5);
   // по нему стреляли: бежит зигзагом
-  if(e.zg>0){e.zg-=dt;if(e.see&&d>3){const s=Math.sin(G.t*5.5+e.id)*.9;go(p.x-dz*s,p.z+dx*s,sp);e.yaw=Math.atan2(-dx,-dz);return}}
-  let hit=null,done=0;if(e.wv&&!e.gin){const q=gateStep(e,go,sp);if(q){done=1;hit=go(q.x,q.z,sp)}}
-  const f=done?null:e.cut&&d>5&&FLD.get('c'+e.tgt)||FLD.get(e.tgt);if(f&&f.ok){const q=nextStep(f,e);if(q){done=1;if(q.up){if(e.cd<=0)strike(-1,q.up.id);return}hit=go(q.x,q.z,sp)}}
+  if(e.zg>0){e.zg-=dt;if(e.see&&e.opn&&d>3){const s=Math.sin(G.t*5.5+e.id)*.9;go(p.x-dz*s,p.z+dx*s,sp);e.yaw=Math.atan2(-dx,-dz);return}}
+  let hit=null,done=0;if(e.wv&&!e.gin){const q=gateStep(e,go,sp);if(q){if(q.pc){breachPick(e,q.pc,FLD.get(gKey(e.wg)));return}done=1;hit=go(q.x,q.z,sp)}}
+  const f=done?null:e.cut&&d>5&&FLD.get('c'+e.tgt)||FLD.get(e.tgt);if(f&&f.ok){const q=nextStep(f,e);if(q){done=1;if(q.up){if(e.cd<=0)strike(-1,q.up.id);return}if(q.pc){breachPick(e,q.pc,f);return}hit=go(q.x,q.z,sp)}}
   // стоит на крыше прямо над человеком: пробивает настил
   if(!done&&e.y>p.y+2&&d<1.4){const q=W.floors.get(fK(Math.floor(e.x/C),Math.floor(e.z/C),Math.round(e.y/H)));if(q&&!q.st&&q.id>0){if(e.cd<=0)strike(-1,q.id);return}}
   if(!done)hit=go(p.x,p.z,sp);
@@ -2081,13 +2084,31 @@ function stepE(e,dt,A){if(e.dead)return;if(e.t===4){stepF(e,dt);return}if(e.t===
  // бродит, поправляет мебель
  e.wn=(e.wn||0)-dt;if(e.wn<=0||e.gx==null){e.wn=3+Math.random()*7;if(Math.random()<(W.night?.25:.55)){e.gx=null;e.st=0}else{e.st=1;const a=Math.random()*TAU,d=4+Math.random()*9;e.gx=e.x+Math.cos(a)*d;e.gz=e.z+Math.sin(a)*d}}
  if(e.gx!=null){const h=go(e.gx,e.gz,W.night?1.7:1);if(h&&h.d&&Math.random()<.02)bcast({t:'hd',k:h.d.key,o:1});if(h||Math.hypot(e.gx-e.x,e.gz-e.z)<.4)e.gx=null}}
+// ---- пролом: ночной держится одного куска стены, пока тот не рухнет или не откроется путь
+const BRK=new Map();
+// у одной стены толпа мешает друг другу: вдвоём бьют в 1,4 раза сильнее, а не вдвое
+const CRW=id=>[1,1,.7,.53,.43][Math.min(4,BRK.get(id)||0)];
+const wallSide=(pc,e)=>pc.r?(e.x<pc.x*C?-1:1):(e.z<pc.z*C?-1:1);
+// по обе стороны от середины стены: снаружи и внутри. Возвращает цену пути через неё
+function wallCost(F,pc,s){if(BD[pc.k].t!=='e')return 0;const x=pc.r?pc.x*C:pc.x*C+C/2,z=pc.r?pc.z*C+C/2:pc.z*C,y=pc.l*H,n=pc.r?F.at(x-s*.5,y,z):F.at(x,y,z-s*.5);return n<0||F.d[n]===65535?1e9:F.d[n]+(BD[pc.k].nc||12)}
+function breachPick(e,pc,F){let b=pc;if((BRK.get(pc.id)||0)>1&&BD[pc.k].t==='e'){// у этого куска тесно: сосед по стене, до которого можно дойти напрямую
+  const s=wallSide(pc,e);let bs=1e9;for(const o of[1,-1,2,-2,3,-3]){const q=W.edges.get(eK(pc.x+(pc.r?0:o),pc.z+(pc.r?o:0),pc.l,pc.r));if(!q||DOORK(q.k)&&q.o)continue;const k=(BRK.get(q.id)||0)*4+Math.abs(o)*2+Math.max(0,wallCost(F,q,s)-wallCost(F,pc,s));if((BRK.get(q.id)||0)<(BRK.get(pc.id)||0)&&k<bs&&k<26&&!walled(e.x,e.z,q.r?q.x*C+s*.6:q.x*C+C/2,q.r?q.z*C+C/2:q.z*C+s*.6,e.y)){bs=k;b=q}}}
+ e.bt=b.id;e.btT=5;BRK.set(b.id,(BRK.get(b.id)||0)+1)}
+// возвращает 1, пока занят стеной
+function breachStep(e,F,n,d,dt,go,sp,T0,strike){const pc=W.builds.get(e.bt);e.btT-=dt;
+ if(!pc||DOORK(pc.k)&&pc.o||e.btT<=0||Math.abs(pc.l*H-e.y)>1.6||n<0||!e.brk&&F.d[n]<48||e.opn&&d<7&&BD[pc.k].t==='e'){e.bt=0;return 0}
+ if(BD[pc.k].t!=='e'){const b=pc.box[0],x=clamp(e.x,b.x0,b.x1),z=clamp(e.z,b.z0,b.z1),l=Math.hypot(e.x-x,e.z-z);if(l<T0.r+.45){if(l>.01)e.yaw=Math.atan2(e.x-x,e.z-z);if(e.cd<=0){strike(-1,pc.id);if(e.brk)e.btT=2.5}return 1}const h=go(x,z,sp);if(h&&e.sk>.3)e.bt=0;return 1}
+ const s=wallSide(pc,e),lo=(pc.r?pc.z:pc.x)*C,pl=(pc.r?pc.x:pc.z)*C,al=pc.r?e.z:e.x,pr=Math.abs((pc.r?e.x:e.z)-pl),a=clamp(al,lo+.42,lo+C-.42);
+ if(pr<T0.r+.72&&al>lo-.05&&al<lo+C+.05){e.yaw=pc.r?Math.atan2(s,0):Math.atan2(0,s);if(e.t===7&&e.y<8&&climbOver(e,pc)){e.bt=0;return 1}
+  if(e.cd<=0){/* человек ушёл далеко от этой стены — таймер не продлеваем, скоро выберет другую */if(wallCost(F,pc,s)<=F.d[n]+12)e.btT=5;strike(-1,pc.id)}return 1}
+ const h=go(pc.r?pl+s*(T0.r+.3):a,pc.r?a:pl+s*(T0.r+.3),sp);if(h&&e.sk>.22&&e.cd<=0){if(h.p)strike(-1,h.p.id);else if(h.d)strike(-1,0,null,h.d.key);else if(h.o&&!MD[h.o.m].keep&&!occ(h.o.key))strike(-1,0,h.o.key);else e.bt=0;e.sk=0}return 1}
 function nextStep(F,e){const n=F.at(e.x,e.y,e.z);if(n<0||F.d[n]===65535)return null;const N=FN,N2=N*N,l=n/N2|0,q=n-l*N2,x=q%N,z=q/N|0,wx=F.x0+x,wz=F.z0+z;if(F.d[n]===0)return null;let best=1e9,b=null;const rp=W.ramps.size?W.ramps.get(fK(Math.floor(wx/C),Math.floor(wz/C),l)):null;
  for(let k=0;k<4;k++){const nx=x+DIR[k][0],nz=z+DIR[k][1],m=l*N2+nz*N+nx;let c=0,t=m;
   if(!F.g[m]){if(!l)continue;const r0=W.ramps.get(fK(Math.floor((F.x0+nx)/C),Math.floor((F.z0+nz)/C),l-1));if(r0&&r0.r===((k+2)&3))t=m-N2;else continue}
   else if(W.ramps.size&&(k===0?(wz+1)%C===0:k===2?wz%C===0:k===1?(wx+1)%C===0:wx%C===0)){const A=W.ramps.get(fK(Math.floor((F.x0+nx)/C),Math.floor((F.z0+nz)/C),l));if((A&&k!==A.r)||(rp&&k!==((rp.r+2)&3)))continue}
   if(!l&&nx>=0&&nz>=0&&nx<N&&nz<N){const h=k===1?F.bx[z*N+nx]:k===3?F.bx[z*N+x]:k===0?F.bz[nz*N+x]:F.bz[z*N+x];if(h===255)continue;c=h}
-  const vx=k===1?wx+1:k===3?wx:NaN,vz=k===0?wz+1:k===2?wz:NaN;let p=null;if(vx%C===0)p=W.edges.get(eK(vx/C,Math.floor(wz/C),l,1));else if(vz%C===0)p=W.edges.get(eK(Math.floor(wx/C),vz/C,l,0));if(p&&!(DOORK(p.k)&&p.o))c+=BD[p.k].nc||12;
-  if(p&&HIT.size)c+=(HIT.get(p.id)||0)*7;if(OCC.size&&F.d[n]>2)c+=Math.min(5,(OCC.get(ok2(F.x0+nx,F.z0+nz))||0)*1.7);const d=F.d[t]+Math.max(1,F.g[t])+c;if(F.d[t]!==65535&&d<best){best=d;b={x:F.x0+nx+.5,z:F.z0+nz+.5}}}
+  const vx=k===1?wx+1:k===3?wx:NaN,vz=k===0?wz+1:k===2?wz:NaN;let p=null;if(vx%C===0)p=W.edges.get(eK(vx/C,Math.floor(wz/C),l,1));else if(vz%C===0)p=W.edges.get(eK(Math.floor(wx/C),vz/C,l,0));if(p&&DOORK(p.k)&&p.o)p=null;if(p)c+=BD[p.k].nc||12;
+  /* тесно — берёт соседний путь, но назад не пятится: добавка меньше двух */if(OCC.size&&F.d[n]>2)c+=Math.min(1.7,(OCC.get(ok2(F.x0+nx,F.z0+nz))||0)*.9);const d=F.d[t]+Math.max(1,F.g[t])+c;if(F.d[t]!==65535&&d<best){best=d;b={x:F.x0+nx+.5,z:F.z0+nz+.5,pc:p||F.sp&&F.sp.size&&F.sp.get(t)||null}}}
  if(rp&&l<F.L-1){const nx=x+DIR[rp.r][0],nz=z+DIR[rp.r][1],m=(l+1)*N2+nz*N+nx;if(F.g[m]&&F.d[m]+1<best){best=F.d[m]+1;b={x:F.x0+nx+.5,z:F.z0+nz+.5}}}
  if(l<F.L-1&&F.g[n+N2]&&F.d[n+N2]!==65535&&F.d[n+N2]+50<=best){const p=W.floors.get(fK(Math.floor(wx/C),Math.floor(wz/C),l+1));if(p&&!p.st)b={up:p}}
  return b}
@@ -2120,18 +2141,18 @@ async function netJoin(code,re){code=String(code||'').trim().toUpperCase();if(!/
 const setAc=(e,c,t)=>{e.ac=c;e.acT=t};
 // шум: ночные рядом идут проверять. R — радиус, сквозь стены слышно хуже
 function noise(x,z,R){if(!W.night)return;for(const e of ENS.values()){if(e.dead||!STAFF(e)||e.hang||e.st>=2||e.stun>0)continue;const d=Math.hypot(e.x-x,e.z-z);if(d>R)continue;if(d>R*.55&&!los(e.x,e.y+1.6,e.z,x,1.4,z)&&Math.random()<.5)continue;const a=Math.random()*TAU,k=Math.min(2.2,d*.18);e.lk=[x+Math.cos(a)*k,z+Math.sin(a)*k];e.sr=9+Math.random()*4;e.sn2=0;e.sw=null;e.st=1;e.gx=null;setAc(e,2,99)}}
-let sqT=0;const OCC=new Map(),HIT=new Map(),ok2=(x,z)=>(Math.floor(x)+32768)*65536+Math.floor(z)+32768;
+let sqT=0;const OCC=new Map(),ok2=(x,z)=>(Math.floor(x)+32768)*65536+Math.floor(z)+32768;
 // раз в четверть секунды стая делит роли: кто бьёт, кто кружит, кто отрезает путь
-function squads(dt){OCC.clear();HIT.clear();for(const e of ENS.values()){if(e.dead||e.t===4||hush(e))continue;const k=ok2(e.x,e.z);OCC.set(k,(OCC.get(k)||0)+1);if(e.ab>=0&&e.st===3)HIT.set(e.ab,(HIT.get(e.ab)||0)+1)}
+function squads(dt){OCC.clear();BRK.clear();for(const e of ENS.values()){if(e.dead||e.t===4||hush(e))continue;const k=ok2(e.x,e.z);OCC.set(k,(OCC.get(k)||0)+1);if(e.bt)BRK.set(e.bt,(BRK.get(e.bt)||0)+1)}
  sqT-=dt;if(sqT>0)return;sqT=.25;const Gm=new Map();for(const p of PLS.values()){if(p.mvx==null){p.mvx=p.mvz=0;p.pox=p.x;p.poz=p.z}p.mvx+=((p.x-p.pox)/.25-p.mvx)*.5;p.mvz+=((p.z-p.poz)/.25-p.mvz)*.5;p.pox=p.x;p.poz=p.z;p.cut=null}
- for(const e of ENS.values()){e.cut=0;if(e.dead||e.t===4||e.st<2||hush(e)){e.tk=1;continue}const p=PLS.get(e.tgt);if(!p){e.tk=1;continue}e.dp=Math.hypot(e.x-p.x,e.z-p.z);let L=Gm.get(e.tgt);if(!L)Gm.set(e.tgt,L=[]);L.push(e)}
+ for(const e of ENS.values()){e.cut=0;if(e.dead||e.t===4||e.st<2||hush(e)){e.tk=1;e.bt=0;continue}const p=PLS.get(e.tgt);if(!p){e.tk=1;continue}e.dp=Math.hypot(e.x-p.x,e.z-p.z);let L=Gm.get(e.tgt);if(!L)Gm.set(e.tgt,L=[]);L.push(e)}
  for(const[id,L]of Gm){const p=PLS.get(id),K=3+Math.min(2,Math.floor(W.day/3)),fx=-Math.sin(p.yaw),fz=-Math.cos(p.yaw),N=[];
-  for(const e of L){e.tk=1;if(e.dp<8.5&&Math.abs(e.y-p.y)<1.2&&e.see){const c=((e.x-p.x)*fx+(e.z-p.z)*fz)/(e.dp||1);e.fc=c;/* бьёт первым тот, кто ближе или за спиной */e.pr=e.dp+(e.st===3?-9:0)+(e.tkc>0?4:0)+(c<-.2?-1.8:0)+(e.t===2||BIG(e.t)?-2.2:0);N.push(e)}}
+  for(const e of L){e.tk=1;if(e.dp<8.5&&Math.abs(e.y-p.y)<1.2&&e.see&&e.opn){const c=((e.x-p.x)*fx+(e.z-p.z)*fz)/(e.dp||1);e.fc=c;/* бьёт первым тот, кто ближе или за спиной */e.pr=e.dp+(e.st===3?-9:0)+(e.tkc>0?4:0)+(c<-.2?-1.8:0)+(e.t===2||BIG(e.t)?-2.2:0);N.push(e)}}
   N.sort((a,b)=>a.pr-b.pr);N.forEach((e,i)=>e.tk=i<K?1:0);
   // места по кругу: расходятся так, чтобы стоять с разных сторон
   if(N.length>K){const A=N.map(e=>{e.sa=Math.atan2(e.z-p.z,e.x-p.x)+(e.sa2||0);return e}).sort((a,b)=>a.sa-b.sa),gap=Math.min(1.15,TAU/A.length*.9);for(let it=0;it<3;it++)for(let i=0;i<A.length;i++){const a=A[i],b=A[(i+1)%A.length],d=angDiff(b.sa,a.sa);if(b!==a&&d>=0&&d<gap){const q=(gap-d)/2;if(!a.tk)a.sa-=q;if(!b.tk)b.sa+=q}}}
   // отрезают путь: если человек бежит, часть идёт туда, куда он прибежит
-  const v=Math.hypot(p.mvx,p.mvz);if(v>2&&L.length>1&&!p.hid){let k=Math.min(11,v*2.3);const h=ray(p.x,p.y+1,p.z,p.mvx/v,0,p.mvz/v,k,b=>!!b.wall);k=h.b?Math.max(0,h.t-.8):k;if(k>3){p.cut=[p.x+p.mvx/v*k,p.y,p.z+p.mvz/v*k];let n=0;for(const e of L)if(e.dp>6&&n<L.length/2&&(e.id%2||L.length>3)){e.cut=1;n++}}}}}
+  const v=Math.hypot(p.mvx,p.mvz);if(v>2&&L.length>1&&!p.hid){let k=Math.min(11,v*2.3);const h=ray(p.x,p.y+1,p.z,p.mvx/v,0,p.mvz/v,k,b=>!!b.wall||!!b.p&&BD[b.p.k].t==='e');k=h.b?Math.max(0,h.t-.8):k;if(k>3){p.cut=[p.x+p.mvx/v*k,p.y,p.z+p.mvz/v*k];let n=0;for(const e of L)if(e.dp>6&&!e.brk&&n<L.length/2&&(e.id%2||L.length>3)){e.cut=1;n++}}}}}
 // куда идти, когда цель пропала: последнее место, потом углы и соседние двери
 function searchStep(e,dt,go,T0){e.sr-=dt;if(e.sr<=0){e.sr=0;e.lk=e.sw=null;if(e.ac===2)setAc(e,0,0);e.gx=null;e.wn=0;return}if(e.ac!==2)setAc(e,2,99);
  if(e.sn2>0){e.sn2-=dt;return}
@@ -2904,7 +2925,7 @@ async function boot(){try{await Promise.race([document.fonts?Promise.all([docume
  // свёрнутая вкладка хоста продолжает считать мир
  try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'])));let t=performance.now();w.onmessage=()=>{const n=performance.now(),d=(n-t)/1000;t=n;if(document.hidden&&G.on&&NET.isHost&&PLS.size>1){sim(Math.min(d,.4));sendMe(d)}}}catch(e){}
  addEventListener('pagehide',()=>{if(G.on){saveWorld();if(!NET.isHost&&NET.hc)NET.hc.send({t:'bye'})}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.on)saveWorld()});setInterval(()=>{if(G.on)uiDirty=1},1000)}
-if(window.BK_TEST)Object.assign(window.BK,{AU,SD,MX,LPN,sfx,sfxAt,SFX,FBK,HITS,DIES,EV,STPS,stepK,muCue,SETT:SET,camO:()=>cam,rend:()=>renderer,instM:()=>M,dumpG:()=>RAWG.map(q=>({k:q.k,fl:q.fl,p:q.g.attributes.position.array,n:q.g.attributes.normal.array,t:q.g.attributes.aX.array,i:q.g.index.array})),vmG:()=>vm,ray,pvs,AD,AD_T,adUnder,maskTgl,tvLit,tvNear,evOf,unstick,near,aimAt:pieceTarget,hush,wake,callFlesh,LURE,GD,walled,gadget,hidR,ordOf,ORDS,CR,craft,setSlot,useGad,wepI,wepS,toolI,lhI,slotKey,lightTgl,dropIt,gadK,LKA,BNDS:()=>BND,KEYS:KEY,kn,PK,pkTake,CHP,okInv,cap,hide,unhide,wallNear,tug,letGo,sneaks,ODD,objBox,respawn,step,spawnE,noise,eK,fK,WI,siegePlan,siegeLose,siegeDusk,gateSpot,nextStep,FLD,GT,SST,inHall,los,walled,hurtE,farSpawn,dangK,BOTS,BTL,BGR,bgSet,climbOver,ceilAt,watched,setAc,DSP,rebuildCols,hostTick,addPiece,canPlace,toHost,hostRecv,chunk,findObj,refill,render:draw,LFx,chunkOf:chunk,roomAt,setDoor,dOpen,hotelEdge,setLight,FX,MN,visUpdate,geo:()=>M.geo,scene:()=>scene,PL:()=>PL,spot:()=>spot,POST:()=>POST,RD,THREE,sim,W,gain,Field,FLD,nextStep,groundAt,slide,freeAt,showWin,hurtMe,die,openPanel,morning,delivery,setK:v=>{dayK=v},info:()=>({t:renderer.info.render.triangles,c:renderer.info.render.calls,auto:renderer.info}),TG:()=>TG,MD,MI,BD,findTarget,saveWorld,leaveWorld,netJoin,cam:()=>cam,uiD:()=>{uiDirty=1}});
+if(window.BK_TEST)Object.assign(window.BK,{worldPack,worldLoad,AU,SD,MX,LPN,sfx,sfxAt,SFX,FBK,HITS,DIES,EV,STPS,stepK,muCue,SETT:SET,camO:()=>cam,rend:()=>renderer,instM:()=>M,dumpG:()=>RAWG.map(q=>({k:q.k,fl:q.fl,p:q.g.attributes.position.array,n:q.g.attributes.normal.array,t:q.g.attributes.aX.array,i:q.g.index.array})),vmG:()=>vm,ray,pvs,AD,AD_T,adUnder,maskTgl,tvLit,tvNear,evOf,unstick,near,aimAt:pieceTarget,hush,wake,callFlesh,LURE,GD,walled,gadget,hidR,ordOf,ORDS,CR,craft,setSlot,useGad,wepI,wepS,toolI,lhI,slotKey,lightTgl,dropIt,gadK,LKA,BNDS:()=>BND,KEYS:KEY,kn,PK,pkTake,CHP,okInv,cap,hide,unhide,wallNear,tug,letGo,sneaks,ODD,objBox,respawn,step,spawnE,noise,eK,fK,WI,siegePlan,siegeLose,siegeDusk,gateSpot,nextStep,FLD,GT,SST,inHall,los,walled,hurtE,farSpawn,dangK,BOTS,BTL,BGR,bgSet,climbOver,ceilAt,watched,setAc,DSP,rebuildCols,hostTick,addPiece,canPlace,toHost,hostRecv,chunk,findObj,refill,render:draw,LFx,chunkOf:chunk,roomAt,setDoor,dOpen,hotelEdge,setLight,FX,MN,visUpdate,geo:()=>M.geo,scene:()=>scene,PL:()=>PL,spot:()=>spot,POST:()=>POST,RD,THREE,sim,W,gain,Field,FLD,nextStep,groundAt,slide,freeAt,showWin,hurtMe,die,openPanel,morning,delivery,setK:v=>{dayK=v},info:()=>({t:renderer.info.render.triangles,c:renderer.info.render.calls,auto:renderer.info}),TG:()=>TG,MD,MI,BD,findTarget,saveWorld,leaveWorld,netJoin,cam:()=>cam,uiD:()=>{uiDirty=1}});
 boot();
 
 </script></body></html>
