@@ -1,0 +1,6 @@
+# перекрашивает переводную картинку в готовой сетке: python3 recolor.py lab nii r g b
+import sys, json, struct
+import numpy as np
+n, k = sys.argv[1], sys.argv[2]; col = [float(v) for v in sys.argv[3:6]]; p = f'/home/claude/v8/out/{n}.bin'; b = bytearray(open(p, 'rb').read()); L = struct.unpack('<I', b[:4])[0]; h = json.loads(b[4:4 + L]); o = 4 + L; D = json.load(open('/home/claude/v8/blend/decals.json'))[k]
+m = [q for q in h['m'] if q['n'] == 'decal'][0]; u = np.frombuffer(b, np.uint16, m['v'] * 2, o + m['uv']).reshape(-1, 2) / 65535 * np.array(m['ue']) + np.array(m['ul']); e = .004
+C = np.frombuffer(b, np.uint8, m['v'] * 4, o + m['co']).reshape(-1, 4).copy(); print('цвет до', C[:, :3].min(0), C[:, :3].max(0)); ok = (u[:, 0] > D[0] - e) & (u[:, 0] < D[0] + D[2] + e) & (((u[:, 1] > D[1] - e) & (u[:, 1] < D[1] + D[3] + e))); I = np.frombuffer(b, np.uint16 if m['is'] == 2 else np.uint32, m['i'], o + m['ix']).reshape(-1, 3); t = I[ok[I].all(1)]; c = u[t].mean(1); g = (c[:, 0] > D[0]) & (c[:, 0] < D[0] + D[2]) & (c[:, 1] > D[1]) & (c[:, 1] < D[1] + D[3]); ok = np.zeros(len(ok), bool); ok[t[g].ravel()] = True; print('вершин', ok.sum(), C[ok][:4]); C[ok, :3] = [round(min(1, c) * 255) for c in col]; b[o + m['co']:o + m['co'] + m['v'] * 4] = C.tobytes(); open(p, 'wb').write(b)

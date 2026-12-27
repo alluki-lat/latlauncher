@@ -1,0 +1,6 @@
+# облёт вольера крупно: каждая точка — камера и взгляд
+P_ = eval(sys.argv[4]) if len(sys.argv) > 4 else [[-14,1.7,-6,-20,0.8,-13],[-22,1.8,4,-14,1,10],[-12,1.8,14,-5,1.4,8.5],[14,2,10,20,1.4,18],[28,2,-8,25,2.4,-20],[-30,1.8,10,-30,1.6,20],[-20,1.8,14,-24,1.8,22],[-22,1.8,-14,-28,1.5,-21],[8,1.8,24,0,1,27],[30,1.8,8,36,1.2,-1],[-6,1.8,-22,-1,4,-29],[34,2,22,27,1.6,30]]
+with sync_playwright() as pw:
+    b = chrome(pw); p = page(b); ready(p); p.evaluate('()=>{V8.stop=1;V8.cfg.seen=1;V8.play();V8.G.setPh("prep")}'); adv(p, 1.2); p.evaluate('()=>{document.getElementById("hud").style.display="none";document.getElementById("ov").style.display="none"}'); p.wait_for_timeout(1500)
+    for i, c in enumerate(P_): p.evaluate("""(c)=>{const m=V8.X.cam,G=V8.G,y=G.map.ter(c[0],c[2]);V8.K.hold=1;m.position.set(c[0],y+c[1],c[2]);m.lookAt(c[3],c[4],c[5]);m.fov=58;m.updateProjectionMatrix();V8.W.light.sun.target.position.set(c[3],0,c[5]);V8.W.light.sun.position.copy(V8.W.light.sun.target.position).addScaledVector(V8.X.U.uSunD.value,60);V8.W.light.sun.target.updateMatrixWorld();V8.X.render()}""", c); p.wait_for_timeout(80); p.screenshot(path=f'/home/claude/v8/shots/v{i}.jpg', type='jpeg', quality=88)
+    b.close()
