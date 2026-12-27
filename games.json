@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 145
+    "version": 146
   },
   "games": [
     {
@@ -11,10 +11,11 @@
       "author": "null_zxc",
       "path": "games/medieval/index.html",
       "version": 422,
-      "updated": "2026-12-08",
+      "updated": "2026-12-27",
       "color": "#8b6dff",
       "notes": [
-        "Снаряжение в стиле Доты: большой предпросмотр, слоты слева, карточки предметов, фильтры"
+        "Статус друзей как в Steam: голубой — в сети, зелёный — в игре. В пати и лобби зовутся только те, кто сейчас в Medieval",
+        "На планшетах экран больше не приближается и не уменьшается сам"
       ],
       "icon": "games/medieval/icon.jpg"
     },
@@ -30,7 +31,7 @@
       "notes": [
         "Полноэкранный режим в программе для ПК: кнопка ⛶ и F11"
       ],
-      "updated": "2026-12-08"
+      "updated": "2026-12-26"
     },
     {
       "id": "basiwar",
@@ -39,7 +40,7 @@
       "author": "stariy_bog",
       "path": "games/basiwar/index.html",
       "version": 1006,
-      "updated": "2026-12-08",
+      "updated": "2026-12-26",
       "color": "#2a68c9",
       "notes": [
         "Онлайн: 24 часа на ход или живая игра (1 минута), 3 пропуска — поражение",
@@ -54,7 +55,7 @@
       "author": "null_zxc",
       "path": "games/ski-resort/index.html",
       "version": 21,
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "color": "#2f6fc4",
       "only": [
         "null_zxc"
@@ -67,7 +68,7 @@
       "author": "null_zxc",
       "path": "games/dolomiti/index.html",
       "version": 8,
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "color": "#ff5a14",
       "only": [
         "null_zxc"
@@ -99,7 +100,7 @@
       "author": "null_zxc",
       "path": "games/border-builders/index.html",
       "version": 7,
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "color": "#d93a22",
       "notes": [
         "Новая игра: три вида полигонов, материки и моря, колонии, альянсы, видео истории"
@@ -116,7 +117,7 @@
       "author": "null_zxc",
       "path": "games/quantum-cat/index.html",
       "version": 10,
-      "updated": "2026-12-25",
+      "updated": "2026-12-26",
       "color": "#d3a468",
       "notes": [
         "Точный клон голоса ElevenLabs прямо в «Тесте голоса ИИ»: вставь ключ и слушай"

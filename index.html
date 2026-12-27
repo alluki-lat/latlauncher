@@ -87,6 +87,10 @@ svg{flex:none}
 .play{background:var(--play);font-size:19px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:13px 36px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:3px;box-shadow:0 4px 20px #5ba32b44}
 .play svg{width:20px;height:20px}
 .play.sm{font-size:13px;padding:9px 16px;letter-spacing:1px;box-shadow:none}.play.sm svg{width:14px;height:14px}
+.pgo{display:flex;flex-direction:column;gap:6px;flex:none}
+.pbar .pgo .inv.isml{padding:6px 12px;font-size:12.5px;justify-content:center;width:100%;border-radius:3px}
+.pbar .pgo .inv.isml svg{width:14px;height:14px}
+@media(min-width:700px) and (max-width:1199px){.pbar{gap:10px 18px;padding:14px 18px}.pbar .play{padding:13px 26px}.pst small{letter-spacing:.6px}}
 .pst small{display:block;font-size:11px;letter-spacing:1.2px;color:var(--mu);text-transform:uppercase}
 .pst b{font-size:14px;font-weight:600;white-space:nowrap}
 .hgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:16px}
@@ -208,6 +212,7 @@ input:focus,textarea:focus{outline:0;border-color:var(--a2);box-shadow:0 0 0 3px
 }
 @media(max-width:699px){
  #nav,#dl{display:none!important}
+ .pgo{width:100%}
  #tb{display:flex}
  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
  .tin{padding:0 12px}
@@ -468,7 +473,7 @@ const canInv=g=>!!(ACT&&g&&g.only&&!g.closed&&vis(g));
 function featHtml(g,s){const last=s[g.id],R=recent()[g.id],pt=ptAll()[g.id];
  const b=(g.closed?'<span class="badge">🔒 Закрытая игра</span>':'')+invBadge(g);
  return'<div class="hero"><div class="hbg" style="'+gImg(g)+'"></div>'+(g.icon?'<div class="hart" style="'+gImg(g)+'"></div>':'<div class="hlet">'+esc((g.title||'?')[0])+'</div>')+'<div class="hin">'+(b?'<div class="hbad">'+b+'</div>':'')+'<h1>'+esc(g.title)+'</h1><p>'+esc(g.tagline||'')+'</p></div></div>'+
- '<div class="pbar"><button class="play" data-id="'+esc(g.id)+'">'+IC.play+'Играть</button>'+(canInv(g)?'<button class="ghost inv" onclick="invOpen(\''+esc(g.id)+'\')">'+IC.gift+'Пригласить друга</button>':'')+'<div class="pst"><small>Наиграно</small><b>'+hrs(pt)+'</b></div><div class="pst"><small>Последний запуск</small><b>'+(R?ago(R.t):last?'раньше':'ещё не было')+'</b></div><div class="pst"><small>Версия</small><b>v'+esc(g.version)+'</b></div><div class="pst"><small>Обновлено</small><b>'+dRu(g.updated)+'</b></div><div class="pst"><small>Автор</small><b>'+esc(g.author||g.byNick||'?')+'</b></div></div>'}
+ '<div class="pbar">'+(canInv(g)?'<div class="pgo"><button class="ghost inv isml" onclick="invOpen(\''+esc(g.id)+'\')">'+IC.gift+'Пригласить друга</button><button class="play" data-id="'+esc(g.id)+'">'+IC.play+'Играть</button></div>':'<button class="play" data-id="'+esc(g.id)+'">'+IC.play+'Играть</button>')+'<div class="pst"><small>Наиграно</small><b>'+hrs(pt)+'</b></div><div class="pst"><small>Последний запуск</small><b>'+(R?ago(R.t):last?'раньше':'ещё не было')+'</b></div><div class="pst"><small>Версия</small><b>v'+esc(g.version)+'</b></div><div class="pst"><small>Обновлено</small><b>'+dRu(g.updated)+'</b></div><div class="pst"><small>Автор</small><b>'+esc(g.author||g.byNick||'?')+'</b></div></div>'}
 function infoHtml(g){const s=seen(),last=s[g.id],up=last&&last<g.version,R=recent()[g.id];
  const badge=!last?'<span class="badge new">Новая для вас</span>':up?'<span class="badge up">Обновление v'+last+' → v'+g.version+'</span>':'<span class="badge">Актуальная версия</span>';
  return'<div class="hgrid"><div class="box"><h4>Что нового '+badge+'</h4>'+(g.notes&&g.notes.length?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'<p class="meta">Описания обновления нет.</p>')+'</div><div class="box"><h4>Об игре</h4><div class="kv"><span>Доступ</span><b>'+(g.closed?'По паролю':g.only?'По приглашению':'Для всех')+'</b></div><div class="kv"><span>Наиграно</span><b>'+hrs(ptAll()[g.id])+'</b></div><div class="kv"><span>Ваши запуски</span><b>'+(R?R.n:0)+'</b></div><div class="kv"><span>Где лежит</span><b>'+(g.src==='fs'?'Студия LAT':'Репозиторий LAT')+'</b></div></div></div>'}
