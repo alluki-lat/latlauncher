@@ -1,6 +1,6 @@
 // Wildhex — видимый мир: земля, небо, свет, деревья, постройки, светлячки
-import { T, Geo, lit, UNI, G } from './models.js?v=2';
-import { rng, noise, polyD, smooth, clamp } from './map.js?v=2';
+import { T, Geo, lit, UNI, G } from './models.js?v=3';
+import { rng, noise, polyD, smooth, clamp } from './map.js?v=3';
 const C = h => new T.Color(h), mix3 = (a, b, t) => a.clone().lerp(b, t);
 
 export const THEME = {

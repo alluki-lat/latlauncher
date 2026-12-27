@@ -1,8 +1,8 @@
 // Wildhex — симуляция. Её ведёт хост (или одиночная игра). Без графики и DOM.
-import { F, OWN, HEROES, MINI, MON, MI, TOW, TI, TOTEM, DIFF, itemById, ITEMS, BOONS, calcStats, lvOf, rkM, RMAX, ULT_LV } from './data.js?v=2';
-import { GMap, clamp } from './map.js?v=2';
-import { heroStep, newCtl, blankInp } from './hero.js?v=2';
-import { botThink } from './bots.js?v=2';
+import { F, OWN, HEROES, MINI, MON, MI, TOW, TI, TOTEM, DIFF, itemById, ITEMS, BOONS, calcStats, lvOf, rkM, RMAX, ULT_LV } from './data.js?v=3';
+import { GMap, clamp } from './map.js?v=3';
+import { heroStep, newCtl, blankInp } from './hero.js?v=3';
+import { botThink } from './bots.js?v=3';
 
 const R2 = v => Math.round(v * 100) / 100, R3 = v => Math.round(v * 1000) / 1000;
 const SPD = { ar: 62, bo: 50, fb: 34, hat: 40, mb: 34, sp: 20, wi: 24, to: 30, tt: 42, bs: 17 };

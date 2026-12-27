@@ -1,10 +1,10 @@
 // Wildhex — сцена матча: юниты, камера, прицел, события → эффекты
-import { T, lit, HRIG, MRIG, MINIRIG, TRIG, Solo, Crowd, UNI, G } from './models.js?v=2';
-import { World, buildTree, THEME } from './world.js?v=2';
-import { Fx } from './fx.js?v=2';
-import { poseHero, poseMon, poseTow, actDur } from './anim.js?v=2';
-import { F, HEROES, MON, MINI, TOW, TI, TEAM } from './data.js?v=2';
-import { rayCap } from './sim.js?v=2';
+import { T, lit, HRIG, MRIG, MINIRIG, TRIG, Solo, Crowd, UNI, G } from './models.js?v=3';
+import { World, buildTree, THEME } from './world.js?v=3';
+import { Fx } from './fx.js?v=3';
+import { poseHero, poseMon, poseTow, actDur } from './anim.js?v=3';
+import { F, HEROES, MON, MINI, TOW, TI, TEAM } from './data.js?v=3';
+import { rayCap } from './sim.js?v=3';
 
 const rigs = {}, rig = k => rigs[k] ||= HRIG[k](), M4 = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3(), CC = new T.Color(), lerp = (a, b, t) => a + (b - a) * t, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const PALE = { imp: ['#8aac4a', '#5a7a34', '#ffd23e'], wolf: ['#3a4468', '#5a6794', '#6fe0ff'], shroom: ['#e0412f', '#f0e2c4'], spit: ['#c0407a', '#4a9a5a', '#a8ff4a'], brute: ['#6e4e36', '#4a3426', '#5a9a3a'], wisp: ['#8affff', '#2a6aa8'], shaman: ['#6a4a86', '#f0e6cc', '#c8ff5a'], ent: ['#6a4a34', '#4a8a3a', '#7dffb0'], queen: ['#7a3a8a', '#c8ff5a', '#ff6ad0'], king: ['#e8dcc0', '#8a2a3a', '#ff7a2a'] };

@@ -1,5 +1,5 @@
 // Wildhex — интерфейс: меню, HUD, лавка, окна
-import { HEROES, ITEMS, itemById, CATS, BOONS, boonById, TEAM, TOW, TI, MON, MINI, TOTEM, DIFF, F, RMAX, ULT_LV, LVS, abCd } from './data.js?v=2';
+import { HEROES, ITEMS, itemById, CATS, BOONS, boonById, TEAM, TOW, TI, MON, MINI, TOTEM, DIFF, F, RMAX, ULT_LV, LVS, abCd } from './data.js?v=3';
 export const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const sv = d => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + d + '</svg>', st = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="bevel"';
 export const IC = [

@@ -225,6 +225,7 @@ async function access(){
  if(!a||!(a.verified||a.admin)||g!==GATE){location.replace(HOME);return false}
  let allow=['null_zxc'];const me=String(a.login||'').toLowerCase();
  try{const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),7e3),j=await(await fetch(HOME+'games.json?t='+Date.now(),{cache:'no-store',signal:ab.signal})).json(),e=j.games.find(x=>x.id===ID);clearTimeout(tm);if(e)allow=e.only&&e.only.length?e.only.map(x=>String(x).toLowerCase()):null}catch(e){}
+ if(allow)try{const f=await fsGet('/games/'+ID);if((f.acc||{}).stringValue==='pub')allow=null}catch(e){}
  if(!allow)return true;
  if(!allow.includes(me)){let ok=false;try{const f=await fsGet('/grants/'+ID+'_'+a.uid);ok=(f.uid||{}).stringValue===a.uid}catch(e){}if(!ok){deny();return false}allow.push(me)}
  fsGet('/users/'+a.uid).then(f=>{const l=String((f.login||{}).stringValue||'').toLowerCase();if(l&&!allow.includes(l))deny()}).catch(()=>{});

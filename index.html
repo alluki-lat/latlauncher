@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="lv">
 <head>
 <meta charset="utf-8"><!--nozoom--><style>html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}body{overscroll-behavior:none}</style><script>(function(){try{var c="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no",f=function(k){var v=k?c.replace("initial-scale=1,","initial-scale=1.0,"):c,L=document.querySelectorAll("meta[name=viewport]");if(!L.length){var m=document.createElement("meta");m.name="viewport";(document.head||document.documentElement).appendChild(m);L=[m]}for(var i=0;i<L.length;i++)if(L[i].getAttribute("content")!==v)L[i].setAttribute("content",v)};f();document.addEventListener("DOMContentLoaded",function(){f()});addEventListener("load",function(){f()});var vv=window.visualViewport,t=0;if(vv){var g=function(){if(!t&&Math.abs(vv.scale-1)>.01&&!(document.fullscreenElement||document.webkitFullscreenElement)){t=1;f(1);setTimeout(function(){f();t=0},80)}};vv.addEventListener("resize",g);addEventListener("pageshow",g);addEventListener("load",g);setInterval(g,1500)}var p=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});var D=document,E=D.documentElement,u=navigator.userAgent,n=navigator.maxTouchPoints||0,tb=/iPad/.test(u)||(navigator.platform==="MacIntel"&&n>1)||(/Android/.test(u)&&!/Mobile/.test(u)),sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone,rq=E.requestFullscreen||E.webkitRequestFullscreen;window.LATFS=!!(tb&&!sa&&rq&&(D.fullscreenEnabled||D.webkitFullscreenEnabled));var io=/iPad|iPhone/.test(u)||navigator.platform==="MacIntel",M=io?"Полный экран здесь недоступен. Открой сайт в Safari → «Поделиться» → «На экран «Домой»» и запускай с иконки — будет без панели браузера.":"Полный экран здесь недоступен. В меню браузера выбери «Добавить на главный экран» и запускай с иконки.",T=function(){try{if(sessionStorage.getItem("lat.fsx")||localStorage.getItem("lat.a2hs")==="1"||localStorage.getItem("lat.fs")==="0")return;sessionStorage.setItem("lat.fsx","1")}catch(x){}var b=D.createElement("div");b.textContent=M;b.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:min(560px,90vw);background:#16202df0;color:#e3e7ea;border:1px solid #2f5a80;border-radius:8px;padding:10px 16px;font:14px/1.4 system-ui,sans-serif;z-index:2147483647;text-align:center;pointer-events:none;box-shadow:0 8px 30px #000a";(D.body||E).appendChild(b);setTimeout(function(){b.remove()},8000)};if(io){var sy=0,sx=0;D.addEventListener("touchstart",function(e){if(e.touches.length===1){sy=e.touches[0].clientY;sx=e.touches[0].clientX}},{passive:true});D.addEventListener("touchmove",function(e){if(e.touches.length!==1||e.defaultPrevented)return;var dy=e.touches[0].clientY-sy,dx=e.touches[0].clientX-sx;if(Math.abs(dy)<=Math.abs(dx))return;for(var el=e.target;el&&el.nodeType===1&&el!==D.body&&el!==E;el=el.parentElement){if(el.scrollHeight>el.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(el).overflowY)){if(dy>0&&el.scrollTop>0)return;if(dy<0&&el.scrollTop+el.clientHeight<el.scrollHeight-1)return}}var s=D.scrollingElement||E;if(dy>0&&s.scrollTop>0)return;if(dy<0&&s.scrollTop+innerHeight<s.scrollHeight-1)return;e.preventDefault()},{passive:false})}if(tb&&!sa&&!LATFS){var w=function(){D.removeEventListener("touchend",w,true);T()};D.addEventListener("touchend",w,true)}if(LATFS){var d=0,fl=0,r=function(){d=0;if(++fl>=2)T()},go=function(e){if(d)return;try{if(localStorage.getItem("lat.fs")==="0")return}catch(x){}if(D.fullscreenElement||D.webkitFullscreenElement){d=1;return}var o=e.target;if(o&&o.closest&&o.closest("input,textarea,select,[contenteditable],[data-nofs],button[data-id]"))return;d=1;try{var q=rq.call(E);if(q&&q.catch)q.catch(r)}catch(x){r()}};D.addEventListener("touchend",go,true);D.addEventListener("click",go,true);D.addEventListener("fullscreenerror",r);D.addEventListener("webkitfullscreenerror",r);var rz=0,ft=0,w0=innerWidth,fe=function(){return D.fullscreenElement||D.webkitFullscreenElement},ex=function(){if(!fe())return;rz=1;try{var q=(D.exitFullscreen||D.webkitExitFullscreen).call(D);if(q&&q.catch)q.catch(function(){})}catch(x){}},nd=function(){try{scrollTo(scrollX,scrollY);dispatchEvent(new Event("resize"))}catch(x){}},fc=function(){if(fe()){ft=Date.now();setTimeout(function(){w0=innerWidth;nd()},450)}else{if(rz){rz=0;d=0}setTimeout(nd,350)}},rs=function(){var w=innerWidth;if(fe()){if(Date.now()-ft>900&&Math.abs(w-w0)>40)ex()}else w0=w};D.addEventListener("fullscreenchange",fc);D.addEventListener("webkitfullscreenchange",fc);if(io){addEventListener("orientationchange",ex);try{screen.orientation.addEventListener("change",ex)}catch(x){}addEventListener("resize",rs);setInterval(function(){if(!fe()||Date.now()-ft<1500)return;var o=window.orientation,la=typeof o==="number"?Math.abs(o)===90:innerWidth>innerHeight,a=screen.width,b=screen.height,w=la?Math.max(a,b):Math.min(a,b);if(w&&Math.abs(innerWidth-w)>40){try{(D.exitFullscreen||D.webkitExitFullscreen).call(D)}catch(x){}}},1200)}}if(!window.__latpt){window.__latpt=1;var pm=location.pathname.match(/\/games\/([^\/]+)\//),gid=pm?pm[1]:(/\/play\.html$/.test(location.pathname)?new URLSearchParams(location.search).get("id"):"");if(gid){var lt=Date.now(),tk=function(f){var n=Date.now(),dt=Math.min(n-lt,20000);lt=n;if(!f&&D.visibilityState!=="visible")return;if(dt<=0)return;try{var o=JSON.parse(localStorage.getItem("lat.ptq")||"{}");o[gid]=(+o[gid]||0)+dt/1000;localStorage.setItem("lat.ptq",JSON.stringify(o))}catch(x){}};setInterval(tk,10000);D.addEventListener("visibilitychange",function(){if(D.visibilityState==="visible")lt=Date.now();else tk(1)});addEventListener("pagehide",function(){if(D.visibilityState==="visible")tk(1)});if(!window.__latpr){window.__latpr=1;var FK="AIzaSyAZOIKTInBnwQ_S1Cq80Nz2yeiACcIRwpE",FD="https://firestore.googleapis.com/v1/projects/medieval-1753f/databases/(default)/documents",tc=null,ftk=function(){var a;try{a=JSON.parse(localStorage.getItem("medieval-acc")||"null")}catch(x){}if(!a||!a.uid||!a.login||!a.rt)return Promise.reject(0);if(tc&&tc.e>Date.now()+6e4)return Promise.resolve([a,tc.t]);if(a.it&&a.exp>Date.now()+6e4)return Promise.resolve([a,a.it]);return fetch("https://securetoken.googleapis.com/v1/token?key="+FK,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.rt)}).then(function(r){return r.json()}).then(function(j){if(!j.id_token)throw 0;tc={t:j.id_token,e:Date.now()+(+j.expires_in||3600)*1e3};return[a,tc.t]})},bt=0,beat=function(){if(D.visibilityState!=="visible"||Date.now()-bt<2e4)return;bt=Date.now();var nm=String(D.title||"");if(/LAT Launcher/.test(nm))nm="";ftk().then(function(r){return fetch(FD+"/nicks/"+encodeURIComponent(String(r[0].login).toLowerCase())+"?updateMask.fieldPaths=seen&updateMask.fieldPaths=ing&updateMask.fieldPaths=ingn",{method:"PATCH",headers:{Authorization:"Bearer "+r[1],"Content-Type":"application/json"},body:JSON.stringify({fields:{seen:{integerValue:String(Date.now())},ing:{stringValue:String(gid)},ingn:{stringValue:nm.slice(0,40)}}})})}).catch(function(){})};setTimeout(beat,4e3);setInterval(beat,6e4);D.addEventListener("visibilitychange",beat)}}}}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
@@ -332,6 +332,24 @@ select option{background:#1b2838}
 .stx{display:flex;gap:8px;align-items:center;padding:6px 8px;background:#0f1720;border-radius:3px;margin-bottom:4px}
 .stx span{flex:1;word-break:break-all;font-size:13px}.stx small{color:var(--mu)}.stx button{padding:2px 10px}
 .stbtn{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.stw{color:#ffd88a}.stsec>button,.sticb button{align-self:flex-start}
+
+/* библиотека на ПК и планшете: прокручивается только правая часть и список игр слева, сама страница стоит */
+#mainc{display:contents}
+@media(min-width:1000px){
+ html.lv,html.lv body{overflow:hidden;overscroll-behavior:none}
+ html.lv body{display:flex;flex-direction:column;height:100vh;min-height:0}
+ html.lv body>*{flex-shrink:0}
+ html.lv #ban{width:100%}
+ html.lv #lib{flex:1 1 auto;min-height:0;width:100%;grid-template-columns:262px minmax(0,1fr);grid-template-areas:"side main";grid-template-rows:minmax(0,1fr);padding:18px 18px 0}
+ html.lv #mainc{display:block;grid-area:main;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+ html.lv #side{position:relative;top:auto;align-self:stretch;max-height:none;overflow:hidden;display:flex;flex-direction:column;margin-bottom:calc(14px + env(safe-area-inset-bottom))}
+ html.lv #side>.srch,html.lv #side>#gt{flex:none}
+ html.lv #slist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;scrollbar-width:thin;margin:0 -10px -10px;padding:0 10px 10px}
+ html.lv #rail{position:relative;top:auto;align-self:stretch;max-height:none;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;margin-bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+@media(min-width:1300px){html.lv #lib{grid-template-columns:262px minmax(0,1fr) 260px;grid-template-areas:"side main rail"}}
+@media(min-width:1560px){html.lv #a2hs{width:100%}}
+@supports(height:100dvh){@media(min-width:1000px){html.lv body{height:100dvh}}}
 </style>
 </head>
 <body>
@@ -340,9 +358,11 @@ select option{background:#1b2838}
 <div id="a2hs" hidden><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 15V3m0 0L8 7m4-4l4 4M6 11H5a2 2 0 00-2 2v7a2 2 0 002 2h14a2 2 0 002-2v-7a2 2 0 00-2-2h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Без панели браузера сверху.</b> Открой сайт в Safari, нажми «Поделиться» → «На экран «Домой»» и запускай LAT с иконки — игры будут на весь экран.</span><button class="ghost" onclick="a2hsOff()" aria-label="Скрыть">✕</button></div>
 <section id="lib">
  <aside id="side"><div class="srch"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="gsq" type="search" placeholder="Поиск игр" autocomplete="off" oninput="GSQ=this.value;renderGames()"></div><nav class="tabs gt" id="gt"></nav><div id="slist"></div></aside>
+ <div id="mainc">
  <div id="heroW"><div id="gift"></div><div id="hero"><div class="empty">Загрузка…</div></div></div>
  <div id="info"></div>
  <div id="tiles"><div class="th" id="th"><span id="tht">Все игры</span> <small id="thc"></small></div><div id="list"></div><div class="msg" id="msg">Загрузка списка игр…</div></div>
+ </div>
  <aside id="rail"></aside>
 </section>
 <section id="pg" hidden></section>
@@ -508,7 +528,7 @@ function renderGames(){const s=seen(),has=GAMES.some(g=>g.closed&&vis(g)),hasInv
  const P=ptAll();
  list.innerHTML=F.map(x=>{const b=gBadge(x,s),iv=x.only&&!x.closed;return'<div class="cap'+(g&&x.id===g.id?' on':'')+'" data-sel="'+esc(x.id)+'" tabindex="0"><div class="cimg" style="'+gImg(x)+'">'+(x.icon?'':'<span class="cl">'+esc((x.title||'?')[0])+'</span>')+'<button class="cp" data-id="'+esc(x.id)+'" title="Играть" aria-label="Играть">'+IC.play+'</button></div>'+(b?'<span class="rb badge '+b[0]+'">'+b[1]+'</span>':iv?'<span class="rb">'+invBadge(x)+'</span>':'')+'<div class="cin"><b>'+esc(x.title)+'</b><small>'+IC.clock+hrs(P[x.id])+' · v'+esc(x.version)+'</small></div></div>'}).join('')||'<p class="meta">'+(q?'Ничего не найдено.':GT==='rec'?'Пока пусто.':'Игр пока нет.')+'</p>';
  renderRail()}
-function selGame(id,scroll){SEL=id;try{localStorage.setItem('lat.sel',id)}catch(x){}renderGames();if(scroll){const y=$('hero').getBoundingClientRect().top+scrollY-20;if(scrollY-y>40)scrollTo({top:Math.max(0,y),behavior:'smooth'})}}
+function selGame(id,scroll){SEL=id;try{localStorage.setItem('lat.sel',id)}catch(x){}renderGames();if(scroll){const mc=$('mainc');if(mc&&mc.scrollHeight>mc.clientHeight+1&&/auto|scroll/.test(getComputedStyle(mc).overflowY)){if(mc.scrollTop>40)mc.scrollTo({top:0,behavior:'smooth'});return}const y=$('hero').getBoundingClientRect().top+scrollY-20;if(scrollY-y>40)scrollTo({top:Math.max(0,y),behavior:'smooth'})}}
 function renderRail(){const r=$('rail');if(!r)return;if(!ACT||LOCK){r.innerHTML='';return}const L=FRS.list,on=L?L.filter(f=>frOn(f.uid)).length:0,s=seen();
  let h='<div class="box"><h4>Друзья <small class="onl">'+(L?on+' в сети':'')+'</small></h4>'+(L&&L.length?L.slice().sort((a,b)=>frRank(b.uid)-frRank(a.uid)||a.nick.localeCompare(b.nick)).slice(0,10).map(f=>'<div class="fcard sm'+fcls(f.uid)+'" onclick="openUser(\''+f.uid+'\')">'+avHtml({avatar:FRS.av[f.uid],nick:f.nick})+'<span><b>'+esc(f.nick)+'</b><small>'+esc(ftxt(f.uid))+'</small></span></div>').join(''):'<p class="meta">'+(L?'Пока никого.':'Загрузка…')+'</p>')+'<button class="ghost wide" onclick="setPage(\'me\',\'fr\')">'+(FRS.inc.length?'Заявки в друзья <span class="bdg">'+FRS.inc.length+'</span>':'Все друзья')+'</button></div>';
  const U=GAMES.filter(g=>vis(g)&&(!g.closed||clOk())).sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||''))).slice(0,5);
@@ -521,7 +541,7 @@ function play(id){if(LOCK)return;if(ACT&&!ACT.admin&&lbanLeft(ACT)){paintBan();s
  const go=u=>{location.href=u};
  if(g.src!=='fs'){const u0=new URL(g.path+'?v='+g.version,location.href).href;if(IN_APP){window.open(u0);renderGames();return}go(u0);return}
  {const u1=new URL('play.html?id='+encodeURIComponent(g.id)+'&v='+g.version,location.href).href;if(IN_APP){window.open(u1);renderGames();return}go(u1);return}}
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){e.preventDefault();play(b.dataset.id);return}const c=e.target.closest('[data-sel]');if(c){if(AT!=='lib')setPage('lib');selGame(c.dataset.sel,!!c.closest('#list,#rail,.topg,.gatt,.grow'))}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){e.preventDefault();play(b.dataset.id);return}const c=e.target.closest('[data-sel]');if(c){if(AT!=='lib')setPage('lib');selGame(c.dataset.sel,!!c.closest('#list,#slist,#rail,.topg,.gatt,.grow'))}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('cap'))selGame(e.target.dataset.sel,1);if(e.key==='Escape'&&MD)mdClose()});
 function toast(t){const e=$('toast');e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',3200)}
 /* ===== Страницы: профиль, сообщество, управление ===== */
@@ -533,7 +553,7 @@ function paintNav(){const n=$('nav'),tb=$('tb');if(!n)return;if(!ACT||LOCK){n.in
  n.innerHTML=L.map(([k,t])=>'<a class="'+(pg===k?'on':'')+'" onclick="setPage(\''+k+'\')">'+esc(t)+(k==='me'&&bd?'<span class="bdg">'+bd+'</span>':'')+'</a>').join('');
  const M=[['lib','Библиотека'],['cm','Сообщество'],['me','Профиль']].concat(st?[['adm','Управление']]:[]);
  tb.innerHTML=M.map(([k,t])=>'<a class="'+(pg===k?'on':'')+'" onclick="setPage(\''+k+'\')">'+TBI[k]+'<span>'+t+'</span>'+(k==='me'&&bd?'<span class="bdg">'+bd+'</span>':'')+'</a>').join('')}
-function showPg(p){AT=p;const lib=p==='lib';$('lib').hidden=!lib;$('pg').hidden=lib;ssSet('lat.pg',p==='me'||p==='cm'?p:null)}
+function showPg(p){AT=p;const lib=p==='lib';$('lib').hidden=!lib;$('pg').hidden=lib;document.documentElement.classList.toggle('lv',lib);ssSet('lat.pg',p==='me'||p==='cm'?p:null)}
 function setPage(p,sub){if(LOCK||!ACT)return;if(MD)mdClose();if(p==='fr'){p='me';sub='fr'}
  if(p==='adm'){if(!staff())return;p=(AT==='req'||AT==='plr'||AT==='stu')?AT:'stu'}
  if((p==='req'||p==='plr')&&!ACT.admin)p='stu';if(p==='stu'&&!staff())p='lib';
@@ -579,12 +599,12 @@ function userView(){if(!UPR)return profileView();const d=UPR.d||{},pt=d.pt||{},x
 function adminView(){if(!staff())return profileView();
  let h='<div class="phead"><h1>Управление</h1><p>Выкладка игр'+(ACT.admin?', заявки и игроки':'')+'</p></div><div class="tabs stabs">'+(ACT.admin?'<button class="'+(AT==='req'?'on':'')+'" onclick="setPage(\'req\')">Заявки'+(PEND&&PEND.length?' ('+PEND.length+')':'')+'</button><button class="'+(AT==='plr'?'on':'')+'" onclick="setPage(\'plr\')">Игроки</button>':'')+'<button class="'+(AT==='stu'?'on':'')+'" onclick="setPage(\'stu\')">Студия</button></div><div class="box">';
  h+=AT==='plr'&&ACT.admin?playersView():AT==='req'&&ACT.admin?reqView():studioView();return h+'</div>'}
-function applyMeta(g,f){if(f.title)g.title=f.title;if(f.tagline!=null)g.tagline=f.tagline;if(typeof f.icon==='string')g.icon=f.icon;if(f.byLogin)g.byLogin=f.byLogin;if(!g._sonly){if(f.acc==='priv')g.only=f.only&&f.only.length?f.only:[f.byLogin||g.author];else if(f.acc==='pub')delete g.only}}
+function applyMeta(g,f){if(f.title)g.title=f.title;if(f.tagline!=null)g.tagline=f.tagline;if(typeof f.icon==='string')g.icon=f.icon;if(f.byLogin)g.byLogin=f.byLogin;if(f.acc==='pub')delete g.only;else if(f.acc==='priv'&&!g._sonly)g.only=f.only&&f.only.length?f.only:[f.byLogin||g.author]}
 async function loadFs(){if(!ACT||LOCK)return;try{const r=await fsReq('/games?pageSize=100');const F=(r.documents||[]).map(fsDoc);for(const f of F){f.id=f._id;const i=GAMES.findIndex(g=>g.id===f.id);if(f.chunks){f.src='fs';if(i<0)GAMES.push(f);else if(f.version>GAMES[i].version)GAMES[i]=Object.assign({},GAMES[i],f,f.acc==='pub'?{only:undefined}:{});else if(f.meta)applyMeta(GAMES[i],f)}else if(i>=0&&f.meta)applyMeta(GAMES[i],f)}for(const g of GAMES)if(g.only===undefined)delete g.only;renderGames();if(AT==='stu'&&!STU)drawAcc()}catch(e){}}
 async function load(){const msg=$('msg');
  try{const d=await(await fetch('games.json?t='+Date.now(),{cache:'no-store'})).json();PLAT=d.platform.version;
   msg.textContent='Игры всегда открываются в последней версии. Платформа v'+PLAT+'.';
-  GAMES=d.games.map(g=>Object.assign({src:'static'},g,{_sonly:g.only?1:0}));renderGames();loadFs();ptSync();
+  GAMES=d.games.map(g=>Object.assign({src:'static'},g,{_sonly:g.only?1:0,_jonly:g.only||null}));renderGames();loadFs();ptSync();
   if(AT!=='lib'&&!LOCK)drawAcc()}
  catch(e){msg.textContent='Не удалось загрузить список игр. Проверьте интернет.'}}
 /* ===== Студия: свои игры и все игры ===== */
@@ -597,37 +617,39 @@ const accLock=g=>!!(g&&g._sonly);
 const fsz=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' МБ':Math.max(1,Math.round(n/1e3))+' КБ';
 function svSet(v){SV=v;try{sessionStorage.setItem('lat.sv',v)}catch(e){}STU=null;drawAcc()}
 async function stuDl(id){const g=GAMES.find(x=>x.id===id),e=$('e');if(!g)return;try{e.textContent='Скачиваю…';const P=await Promise.all([...Array(g.chunks||1)].map((_,i)=>fsReq('/gamefiles/'+id+'_'+i)));const html=P.map(x=>fsDoc(x).d||'').join('');const u=URL.createObjectURL(new Blob([html],{type:'text/html'})),l=document.createElement('a');l.href=u;l.download=id+'.html';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);e.textContent=''}catch(x){e.textContent=errText(x)}}
-function stuRow(g){const all=SV==='all';return'<div class="prow">'+(g.icon?'<div class="av" style="background-image:url('+esc(g.icon)+')"></div>':'<div class="av">'+esc((g.title||'?')[0])+'</div>')+'<span><b>'+esc(g.title)+'</b><br><small>v'+g.version+' · '+(g.src==='fs'?'студия':'репозиторий')+' · '+(g.only?'приватная':'общедоступная')+(all&&g.author?' · '+esc(g.author):'')+'</small></span>'+(g.src==='fs'?'<button class="ghost" onclick="stuDl(\''+esc(g.id)+'\')">Скачать</button>':'')+'<button onclick="stuEdit(\''+esc(g.id)+'\')">Изменить</button></div>'}
+function stuRow(g){const all=SV==='all';return'<div class="prow">'+(g.icon?'<div class="av" style="background-image:url('+esc(g.icon)+')"></div>':'<div class="av">'+esc((g.title||'?')[0])+'</div>')+'<span><b>'+esc(g.title)+'</b><br><small>v'+g.version+' · '+(g.src==='fs'?'студия':'репозиторий')+' · '+(g.only?'приватная':'общедоступная')+(all&&g.author?' · '+esc(g.author):'')+'</small></span>'+(g.src==='fs'?'<button class="ghost" onclick="stuDl(\''+esc(g.id)+'\')">Скачать</button>':'')+'<button onclick="stuEdit(\''+esc(g.id)+'\')">Обновить</button></div>'}
 function studioView(){if(STU)return studioForm();
  const all=staff()&&SV==='all',L=all?GAMES.filter(g=>!g.closed||canSee(g)&&clOk()):GAMES.filter(isMine);
  return'<div class="seg stseg"><button class="'+(all?'':'on')+'" onclick="svSet(\'my\')">Мои игры</button>'+(staff()?'<button class="'+(all?'on':'')+'" onclick="svSet(\'all\')">Все игры</button>':'')+'</div>'
   +'<p class="meta">'+(all?'Все игры лаунчера: у любой можно поменять карточку, доступ и файлы.':'Игры, которые выложил ты: название, описание, иконка, доступ и файлы.')+'</p><button onclick="stuNew()">+ Новая игра</button>'
   +(L.length?L.map(stuRow).join(''):'<p class="meta" style="margin-top:12px">'+(all?'Игр пока нет.':'Своих игр у тебя пока нет. Нажми «Новая игра».')+'</p>')+'<div class="err" id="e"></div>'}
-function stuEdit(id){const g=GAMES.find(x=>x.id===id);if(!g)return;STU={g,icDel:0,xs:(g.files||[]).slice(),xa:[],acc:gAcc(g),up:g.src==='fs'};drawAcc()}
+function stuEdit(id){const g=GAMES.find(x=>x.id===id);if(!g)return;STU={g,icDel:0,xs:(g.files||[]).slice(),xa:[],acc:gAcc(g),up:true};drawAcc()}
 function stuNew(){STU={g:null,icDel:0,xs:[],xa:[],acc:'pub',up:true};drawAcc()}
 function stuKeep(){const S=STU;if(!S)return;const v=i=>{const el=$(i);return el?el.value:undefined};S.t=v('sf-t');S.d=v('sf-d');S.i=v('sf-i');S.n=v('sf-n');const a=document.querySelector('input[name=sf-a]:checked');if(a)S.acc=a.value}
 function stuXRow(n,s,on){return'<div class="stx"><span>'+esc(n)+'</span><small>'+fsz(s)+'</small><button class="ghost" type="button" onclick="'+on+'">×</button></div>'}
 function stuXPaint(){const el=$('sf-xl');if(!el)return;el.innerHTML=STU.xs.map((x,i)=>stuXRow(x.n,x.s,'stuXDel('+i+')')).join('')+STU.xa.map((x,i)=>stuXRow(x.n,x.s,'stuXDelN('+i+')')).join('')}
-function stuXAdd(inp){for(const f of inp.files){const n=f.name;STU.xs=STU.xs.filter(x=>x.n!==n);STU.xa=STU.xa.filter(x=>x.n!==n);STU.xa.push({n,s:f.size,t:f.type||'application/octet-stream',f})}inp.value='';stuXPaint()}
+function stuXAdd(inp){for(const f of inp.files){const n=f.name;STU.xs=STU.xs.filter(x=>x.n!==n);STU.xa=STU.xa.filter(x=>x.n!==n);STU.xa.push({n,s:f.size,t:f.type||'application/octet-stream',f})}inp.value='';stuXPaint();stuFile()}
 function stuXDel(i){STU.xs.splice(i,1);stuXPaint()}
 function stuXDelN(i){STU.xa.splice(i,1);stuXPaint()}
 function stuIc(inp){const f=inp.files[0],pv=$('sf-pv');if(!f||!pv)return;STU.icDel=0;const u=URL.createObjectURL(f);pv.style.backgroundImage='url('+u+')';pv.textContent=''}
 function stuIcDel(){STU.icDel=1;const pv=$('sf-pv'),i=$('sf-ic');if(i)i.value='';if(pv){pv.style.backgroundImage='';pv.textContent=esc(($('sf-t').value||'?')[0])}}
 function studioForm(){const S=STU,g=S.g,repo=!!g&&g.src!=='fs',ic=g&&g.icon&&!S.icDel?g.icon:'',val=(k,d)=>esc(S[k]!=null?S[k]:d);
- let h='<div class="stf"><h3>'+(g?'Изменить: '+esc(g.title):'Новая игра')+'</h3>';
+ let h='<div class="stf"><h3>'+(g?'Обновить: '+esc(g.title):'Новая игра')+'</h3>';
  h+='<div class="stsec"><h4>Карточка</h4><label>Название</label><input id="sf-t" maxlength="40" value="'+val('t',g?g.title:'')+'"><label>Короткое описание</label><input id="sf-d" maxlength="120" value="'+val('d',g?g.tagline||'':'')+'">'
   +(g?'':'<label>Идентификатор (латиница, цифры, дефис)</label><input id="sf-i" maxlength="24" placeholder="my-game" autocapitalize="off" value="'+val('i','')+'">')
   +'<label>Иконка</label><div class="stic"><div class="av" id="sf-pv" style="'+(ic?'background-image:url('+esc(ic)+')':'')+'">'+(ic?'':esc(((g&&g.title)||'?')[0]))+'</div><div class="sticb"><input id="sf-ic" type="file" accept="image/*" onchange="stuIc(this)">'+(ic?'<button class="ghost" type="button" onclick="stuIcDel()">Убрать иконку</button>':'')+'</div></div></div>';
- h+='<div class="stsec"><h4>Доступ</h4>'+(accLock(g)?'<p class="meta">Доступ к этой игре проверяет сама игра (список <code>only</code> в games.json), поэтому здесь он не меняется. Друзей зови кнопкой «Пригласить друга» в библиотеке.</p>'
+ h+='<div class="stsec"><h4>Доступ</h4>'+(accLock(g)?'<label class="stacc"><input type="radio" name="sf-a" value="pub"'+(S.acc!=='priv'?' checked':'')+'><span><b>Общедоступная</b><small>Игру видят и могут открыть все игроки.</small></span></label><label class="stacc"><input type="radio" name="sf-a" value="priv"'+(S.acc==='priv'?' checked':'')+'><span><b>По приглашению</b><small>Играют аккаунты из games.json ('+esc((g._jonly||[]).join(', '))+') и те, кого позвали кнопкой «Пригласить друга».</small></span></label>'
   :'<label class="stacc"><input type="radio" name="sf-a" value="pub"'+(S.acc!=='priv'?' checked':'')+'><span><b>Общедоступная</b><small>Игру видят все игроки в библиотеке.</small></span></label><label class="stacc"><input type="radio" name="sf-a" value="priv"'+(S.acc==='priv'?' checked':'')+'><span><b>Приватная</b><small>Видишь только ты. Друзей можно позвать кнопкой «Пригласить друга».'+(repo?' Это игра из репозитория: прямая ссылка на неё всё равно откроется.':'')+'</small></span></label>')+'</div>';
- h+='<div class="stsec"><h4>Файлы</h4>';
- if(repo&&!S.up)h+='<p class="meta">Файлы этой игры лежат в репозитории на GitHub и обновляются там.</p>'+(staff()?'<button class="ghost" type="button" onclick="stuKeep();STU.up=true;drawAcc()">Всё равно загрузить версию в студию</button>':'');
- else h+=(repo?'<p class="meta stw">Версия из студии заменит игру из репозитория, пока там не выйдет версия новее. Подходит только для игр из одного файла.</p>':'')
-  +'<label>Файл игры (.html)'+(g&&!repo?' — не трогай, если игра не менялась':'')+'</label><input id="sf-f" type="file" accept=".html,text/html">'
+ h+='<div class="stsec"><h4>'+(g?'Файл игры':'Файлы')+'</h4>';
+ h+=(g?'<p class="meta">Сейчас: <b>v'+esc(g.version)+'</b>'+(g.src==='fs'&&g.size?' · '+fsz(g.size):'')+(repo?' · файлы лежат в репозитории на GitHub':'')+'. Хочешь поменять только карточку или доступ — файл не выбирай, останется текущий.</p>':'')
+  +(repo?'<p class="meta stw">Новый файл из студии заменит игру из репозитория, пока там не выйдет версия новее. Подходит только для игр из одного файла.</p>':'')
+  +'<label>'+(g?'Новый файл игры (.html) — для обновления':'Файл игры (.html)')+'</label><input id="sf-f" type="file" accept=".html,text/html" onchange="stuFile()">'
   +'<label>Дополнительные файлы: картинки, звуки, скрипты</label><div id="sf-xl"></div><input id="sf-x" type="file" multiple onchange="stuXAdd(this)"><small class="meta">В коде игры пиши путь к файлу как обычно, например <code>img/hero.png</code>: при запуске он подставится сам. Всего до 6 МБ.</small>'
   +'<label>Что нового (по строке на пункт)</label><textarea id="sf-n" rows="3">'+val('n','')+'</textarea>';
- h+='</div><div class="err" id="e"></div><div class="stbtn"><button id="sf-go" onclick="stuSave()">'+(g?'Сохранить':'Выложить игру')+'</button><button class="ghost" onclick="STU=null;drawAcc()">Отмена</button></div></div>';
+ h+='</div><div class="err" id="e"></div><div class="stbtn"><button id="sf-go" onclick="stuSave()">'+stuGoTxt(0)+'</button><button class="ghost" onclick="STU=null;drawAcc()">Отмена</button></div></div>';
  setTimeout(stuXPaint,0);return h}
+function stuGoTxt(nf){const g=STU&&STU.g;return!g?'Выложить игру':nf?'Выложить обновление v'+((+g.version||0)+1):'Сохранить'}
+function stuFile(){const f=$('sf-f'),b=$('sf-go'),x=STU&&STU.xa.length;if(b)b.textContent=stuGoTxt(f&&f.files[0]||x)}
 function toIcon(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,640/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};img.onerror=()=>no(new Error('img'));img.src=u})}
 const fileUrl=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>no(new Error('read'));r.readAsDataURL(f)});
 async function stuPut(base,s,e,lab){const N=300000,n=Math.max(1,Math.ceil(s.length/N));for(let i=0;i<n;i++){if(e)e.textContent=lab+(n>1?' '+(i+1)+' из '+n:'')+'…';await fsReq('/gamefiles/'+base+'_'+i,{method:'PATCH',body:JSON.stringify(fsBody({d:s.slice(i*N,(i+1)*N),i}))})}return n}
@@ -636,7 +658,7 @@ async function stuSave(){const S=STU,g=S.g,e=$('e'),b=$('sf-go');e.className='er
  const title=(S.t||'').trim(),tag=(S.d||'').trim();if(!title){e.textContent='Введите название.';return}
  const id=g?g.id:(S.i||'').trim().toLowerCase();
  if(!g){if(!/^[a-z0-9-]{3,24}$/.test(id)){e.textContent='Идентификатор: 3–24 символа, латиница, цифры, дефис.';return}if(GAMES.some(x=>x.id===id)){e.textContent='Игра с таким идентификатором уже есть.';return}}
- const acc=accLock(g)?gAcc(g):S.acc==='priv'?'priv':'pub',fe=$('sf-f'),f=fe&&fe.files[0];
+ const acc=S.acc==='priv'?'priv':'pub',fe=$('sf-f'),f=fe&&fe.files[0];
  const xch=S.xa.length>0||!!(g&&(g.files||[]).length!==S.xs.length),up=S.up&&(!!f||xch);
  if(!g&&!f){e.textContent='Выберите файл игры (.html).';return}
  if(f&&f.size>4e6){e.textContent='Файл игры больше 4 МБ.';return}
@@ -644,7 +666,7 @@ async function stuSave(){const S=STU,g=S.g,e=$('e'),b=$('sf-go');e.className='er
  if(S.xs.concat(S.xa).reduce((a,x)=>a+(x.s||0),0)>6e6){e.textContent='Дополнительные файлы вместе больше 6 МБ.';return}
  b.disabled=true;
  try{let icon=g?g.icon||'':'';const icf=$('sf-ic').files[0],icCh=!!icf||!!S.icDel;if(S.icDel)icon='';if(icf){e.textContent='Готовлю иконку…';icon=await toIcon(icf)}
-  const owner=low(g?gOwner(g)||ACT.login:ACT.login),only=acc==='priv'?[owner]:null;
+  const owner=low(g?gOwner(g)||ACT.login:ACT.login),only=acc==='priv'?(accLock(g)?(g._jonly||[owner]).map(low):[owner]):null;
   if(up){let html=null,n=g&&g.src==='fs'?(g.chunks||1):0;
    if(f){html=await f.text();if(!/<script|<body|<html/i.test(html))throw new Error('notgame');const old=n;n=await stuPut(id,html,e,'Загрузка игры');await stuRm(id,n,old)}
    const keep=S.xs.map(x=>({n:x.n,t:x.t,s:x.s,k:x.k,c:x.c}));

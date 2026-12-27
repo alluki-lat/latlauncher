@@ -1,7 +1,7 @@
 // Wildhex — управление героем. Работает на стороне владельца (игрок у себя, боты у хоста):
 // движение, перезарядки, патроны. Наружу отдаёт действия emit({k,...}), урон считает только хост.
-import { F, OWN, HEROES, abCd, abOpen } from './data.js?v=2';
-import { clamp } from './map.js?v=2';
+import { F, OWN, HEROES, abCd, abOpen } from './data.js?v=3';
+import { clamp } from './map.js?v=3';
 
 export const newCtl = u => ({ cd: { alt: 0, q: 0, e: 0, r: 0 }, ft: 0, ch: 0, am: HEROES[u.ty].am, rl: 0, cb: 0, cbT: 0, st: 3, dT: 0, dx: 0, dz: 0, kb: 0, zip: null, slam: 0, chg: 0, brk: 0, was: 0, aj: 0, co: 0, lhp: 0 });
 export const blankInp = () => ({ mx: 0, mz: 0, jump: 0, dash: 0, fire: 0, alt: 0, altE: 0, q: 0, e: 0, r: 0, rl: 0, use: 0, yaw: 0, pitch: 0, aim: { x: 0, y: 0, z: 0 }, tgt: 0 });

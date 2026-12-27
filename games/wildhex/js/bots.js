@@ -1,6 +1,6 @@
 // Wildhex — боты-герои: союзники и соперники. Работают только у хоста.
-import { F, HEROES, itemById, TOW, TI, TOTEM, RMAX, ULT_LV } from './data.js?v=2';
-import { abOpen } from './data.js?v=2';
+import { F, HEROES, itemById, TOW, TI, TOTEM, RMAX, ULT_LV } from './data.js?v=3';
+import { abOpen } from './data.js?v=3';
 
 const BUY = [
   ['w2', 'v1', 'w4', 'v4', 'w1', 'w6', 'v3', 's2', 'v6', 'v5', 'w3', 'w5'],

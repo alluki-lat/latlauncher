@@ -1,15 +1,15 @@
 // Wildhex — запуск, управление, игровой цикл, комнаты
-import { VER, F, OWN, HEROES, TEAM, TOW, TI, MON, BOONS, boonById, itemById } from './data.js?v=2';
-import { GMap } from './map.js?v=2';
-import { Sim } from './sim.js?v=2';
-import { heroStep, newCtl, blankInp, useOf } from './hero.js?v=2';
-import { View, clampP } from './view.js?v=2';
-import { T, lit } from './models.js?v=2';
-import { poseHero } from './anim.js?v=2';
-import { Room, Mir, snap, cleanNick } from './net.js?v=2';
-import * as A from './audio.js?v=2';
-import { access, HOME } from './access.js?v=2';
-import { $, esc, toast, show, open, IC, ICO, UPK, Hud, drawMenu, drawRoom, drawJoin, drawSet, drawHelp, drawShop, setTab, table } from './ui.js?v=2';
+import { VER, F, OWN, HEROES, TEAM, TOW, TI, MON, BOONS, boonById, itemById } from './data.js?v=3';
+import { GMap } from './map.js?v=3';
+import { Sim } from './sim.js?v=3';
+import { heroStep, newCtl, blankInp, useOf } from './hero.js?v=3';
+import { View, clampP } from './view.js?v=3';
+import { T, lit } from './models.js?v=3';
+import { poseHero } from './anim.js?v=3';
+import { Room, Mir, snap, cleanNick } from './net.js?v=3';
+import * as A from './audio.js?v=3';
+import { access, HOME } from './access.js?v=3';
+import { $, esc, toast, show, open, IC, ICO, UPK, Hud, drawMenu, drawRoom, drawJoin, drawSet, drawHelp, drawShop, setTab, table } from './ui.js?v=3';
 
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
 const touch = matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints > 1 && !matchMedia('(pointer:fine)').matches), acc = LS.get('medieval-acc', null);

@@ -10,6 +10,8 @@ async function doc(path) { const r = await fetch(DOC + path, { headers: { Author
 export async function access(late) {
   if (!HOSTED) return ''; const a = read(); let g = ''; try { g = localStorage.getItem('lat.gate') } catch (e) { } if (!a || !a.uid || !(a.verified || a.admin) || g !== GATE) return 'login';
   let only = ['null_zxc']; try { const j = await (await fetch(HOME + 'games.json?t=' + Date.now(), { cache: 'no-store' })).json(), e = j.games.find(x => x.id === ID); if (e) only = e.only && e.only.length ? e.only.map(low) : null } catch (e) { }
+  // в студии лаунчера игру могли сделать общедоступной: games/wildhex с acc='pub'
+  if (only) try { if ((await doc('/games/' + ID))('acc') === 'pub') only = null } catch (e) { }
   if (!only) return ''; let granted = false;
   if (!only.includes(low(a.login))) { try { granted = (await doc('/grants/' + ID + '_' + a.uid))('uid') === a.uid } catch (e) { return e === 404 || e === 403 ? 'inv' : 'net' } if (!granted) return 'inv' }
   // логин в localStorage можно подменить, поэтому в фоне сверяемся с аккаунтом на сервере
