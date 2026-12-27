@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 146
+    "version": 147
   },
   "games": [
     {
@@ -142,6 +142,23 @@
         "Герои Selva, Wilson, Stoffer и Ford, режимы 3 на 3 и Осада"
       ],
       "icon": "games/wildhex/icon.jpg",
+      "only": [
+        "null_zxc"
+      ]
+    },
+    {
+      "id": "card-trading",
+      "title": "Card Trading Game",
+      "tagline": "Ранний доступ. Торгуйся с хостом и меняйся цветными картами с друзьями на одном телефоне",
+      "author": "null_zxc",
+      "path": "games/card-trading/index.html",
+      "version": 1,
+      "updated": "2026-12-27",
+      "color": "#0f6a66",
+      "notes": [
+        "Новая игра: пять цветов карт, банк хоста с растущими ценами, обмен между игроками, боты"
+      ],
+      "icon": "games/card-trading/icon.jpg",
       "only": [
         "null_zxc"
       ]
