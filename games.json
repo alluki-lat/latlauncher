@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 151
+    "version": 152
   },
   "games": [
     {
@@ -10,7 +10,7 @@
       "tagline": "MOBA на канвасе: герои, сборки, онлайн и друзья",
       "author": "null_zxc",
       "path": "games/medieval/index.html",
-      "version": 424,
+      "version": 425,
       "updated": "2026-12-27",
       "color": "#8b6dff",
       "notes": [
@@ -25,7 +25,7 @@
       "title": "Infinite Pyramid",
       "tagline": "Ты застрял в пирамиде Хеопса. Найди лестницу и поднимись выше.",
       "author": "null_zxc",
-      "version": 13,
+      "version": 14,
       "color": "#d9a441",
       "icon": "games/infinite-pyramid/icon.jpg",
       "path": "games/infinite-pyramid/index.html",
@@ -40,7 +40,7 @@
       "tagline": "Пошаговая стратегия: бот, на устройстве и онлайн",
       "author": "stariy_bog",
       "path": "games/basiwar/index.html",
-      "version": 1006,
+      "version": 1007,
       "updated": "2026-12-26",
       "color": "#2a68c9",
       "notes": [
@@ -55,7 +55,7 @@
       "tagline": "Ранний доступ. Горнолыжный курорт",
       "author": "null_zxc",
       "path": "games/ski-resort/index.html",
-      "version": 21,
+      "version": 22,
       "updated": "2026-12-26",
       "color": "#2f6fc4",
       "only": [
@@ -68,7 +68,7 @@
       "tagline": "Редактор горнолыжной карты Доломитовых Альп",
       "author": "null_zxc",
       "path": "games/dolomiti/index.html",
-      "version": 8,
+      "version": 9,
       "updated": "2026-12-26",
       "color": "#ff5a14",
       "only": [
@@ -81,7 +81,7 @@
       "tagline": "Ранний доступ. Заброшенный отель 70-х: ночь без света, выживание и базы, до 4 игроков онлайн",
       "author": "null_zxc",
       "path": "games/ne-bespokoit/index.html",
-      "version": 32,
+      "version": 33,
       "updated": "2026-12-26",
       "color": "#b3432b",
       "notes": [
@@ -100,7 +100,7 @@
       "tagline": "Генератор континентов: рисуй границы, флаги, колонии и альянсы, смотри историю по годам",
       "author": "null_zxc",
       "path": "games/border-builders/index.html",
-      "version": 7,
+      "version": 8,
       "updated": "2026-12-26",
       "color": "#d93a22",
       "notes": [
@@ -117,7 +117,7 @@
       "tagline": "Ранний доступ. Кот в коробке: живой друг или ИИ с его голосом? На двоих, с голосовым чатом",
       "author": "null_zxc",
       "path": "games/quantum-cat/index.html",
-      "version": 10,
+      "version": 11,
       "updated": "2026-12-26",
       "color": "#d3a468",
       "notes": [
@@ -135,7 +135,7 @@
       "tagline": "Low poly шутер от третьего лица: 3 на 3 на линиях и осада зачарованного леса. Боты и онлайн с друзьями",
       "author": "null_zxc",
       "path": "games/wildhex/index.html",
-      "version": 2,
+      "version": 3,
       "updated": "2026-12-27",
       "color": "#ff8a3c",
       "notes": [
@@ -153,7 +153,7 @@
       "tagline": "Ранний доступ. Шесть классов карт, от Common до единственной Ultimate: торгуйся с хостом и меняйся с друзьями на одном телефоне",
       "author": "null_zxc",
       "path": "games/card-trading/index.html",
-      "version": 2,
+      "version": 3,
       "updated": "2026-12-27",
       "color": "#0f6a66",
       "notes": [
