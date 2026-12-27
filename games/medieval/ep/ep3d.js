@@ -2,10 +2,10 @@
 // Модуль грузится только при включённой галочке. Читает глобальные переменные игры (hero, creeps, cam, sc, TOWERS…), сам в логику не вмешивается.
 // Соответствие 2D и 3D: точка карты (x,y) = (X, 0, y/SE); экранный сдвиг высоты h = h*CE. Поэтому 2D-слой ложится на землю точно.
 import * as THREE from './three.module.min.js';
-import {World} from './world.js?v=354';
-import {Actors} from './actors.js?v=354';
-import {Stage,Ports} from './menu.js?v=354';
-import {SE,CE} from './util.js?v=354';
+import {World} from './world.js?v=361';
+import {Actors} from './actors.js?v=361';
+import {Stage,Ports} from './menu.js?v=361';
+import {SE,CE} from './util.js?v=361';
 
 const $cv=document.getElementById('cv');
 const $mc=document.getElementById('mc');

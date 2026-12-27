@@ -1,7 +1,7 @@
 // Юниты Enhanced+: герои, солдаты, монстры. Скелетная анимация считается кодом поверх моделей из models/*.glb
 import * as THREE from './three.module.min.js';
-import {SE,CE,clamp,lerp,sst,U,objMat} from './util.js?v=354';
-import {loadGLB,TCOL} from './world.js?v=354';
+import {SE,CE,clamp,lerp,sst,U,objMat} from './util.js?v=361';
+import {loadGLB,TCOL} from './world.js?v=361';
 const B={};['hips','spine','chest','neck','head','uarmL','larmL','handL','uarmR','larmR','handR','ulegL','llegL','footL','ulegR','llegR','footR','cape1','cape2','cape3','xtra'].forEach((n,i)=>B[n]=i);const NB=21,TILT=.40;
 // стойка и тип атаки героя по номеру
 const HS=[['ss','slash'],['staff','cast'],['bow','shoot'],['ss','slash'],['gun','gun'],['staff','cast'],['gun','gun'],['orb','throw'],['staff','slash'],['float','claw'],['ss','slash'],['orb','cast'],['cane','throw'],['ss','slash'],['gun','gun'],['staff','cast']];
@@ -68,7 +68,7 @@ key(c){if(c.k===5&&c.bear>0&&(c.t==='h'||c.t==='il'))return'bear';if(c.t==='p')r
 has(c){if(this.sp(c))return false;const k=this.key(c);return !!k&&this.need(k)}
 sp(c){return !!(c.bm||c.vw||c.bdraw||c.fly)}
 hk(){return sel===5&&K.bear>0?'bear':'h'+sel}
-hasHero(){return !(K.brm||K.vw||hero.fly)&&!!this.need(this.hk())}
+hasHero(){if(sel>15)return false;return !(K.brm||K.vw||hero.fly)&&!!this.need(this.hk())}
 foe(u,x,y,team,R=230){let b=null,bd=R;const t=(o,r)=>{const d=Math.hypot(o.x-x,o.y-y)-r;if(d<bd){bd=d;b=o}};for(const c of creeps)if(c!==u&&c.team!==team&&c.hp>0&&!(c.wait>0))t(c,0);if(team!==0&&!hero.dead)t(hero,4);for(const w of TOWERS)if(w.team!==team&&!w.dead)t(w,26);for(const w of KC)if(w.team!==team&&!w.dead)t(w,50);for(const w of GATES)if(w.team!==team&&!w.dead)t(w,26);return b?Math.atan2(b.x-x,(b.y-y)/SE):null}
 get(id,key,u){let a=this.L.get(id);if(a&&a.key!==key){a.free();a=null}if(!a){a=new Actor(this,key,u);this.L.set(id,a)}a.u=u;a.fr=this.fr;return a}
 ring(a,x,y,k,r){if(!a.ring){a.ring=new THREE.Mesh(this.rg,this.rm[k]);a.ring.renderOrder=4;this.s.add(a.ring)}a.ring.material=this.rm[k];a.ring.visible=true;a.ring.position.set(x,a.gy+1.4,(y)/SE);a.ring.scale.setScalar(r)}

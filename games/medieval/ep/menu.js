@@ -1,8 +1,8 @@
 // Меню Enhanced+: живая 3D-сцена за окнами и 3D-портреты вместо 2D-спрайтов героев
 import * as THREE from './three.module.min.js';
-import {SE,clamp,lerp,sst,rng,vn,fbm,U,objMat} from './util.js?v=354';
-import {geos,nature,builds,grounds,texArr,once,groundMat,TCOL} from './world.js?v=354';
-import {Actor} from './actors.js?v=354';
+import {SE,clamp,lerp,sst,rng,vn,fbm,U,objMat} from './util.js?v=361';
+import {geos,nature,builds,grounds,texArr,once,groundMat,TCOL} from './world.js?v=361';
+import {Actor} from './actors.js?v=361';
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 // ===================== портреты =====================
 // половина ширины кадра по росту: мелкие монстры снимаются ближе
@@ -78,7 +78,7 @@ async build(){const [[ta,tn],N0,B0,P0]=await Promise.all([grounds(),nature(),bui
 mood(n,k){const m=MOOD[n],S=this.sk;const l=(u,v)=>u.value.lerp(V3(...v),k);l(S.top,m.top);l(S.mid,m.mid);l(S.hor,m.hor);l(S.sun,m.sun);S.st.value=lerp(S.st.value,m.st,k);const c=(o,h)=>o.lerp(new THREE.Color(h),k);if(!this.key)return;c(this.key.color,m.key);this.key.intensity=lerp(this.key.intensity,m.ki,k);this.spot.intensity=lerp(this.spot.intensity,m.sp,k);c(this.rim.color,m.rim);this.rim.intensity=lerp(this.rim.intensity,m.ri,k);c(this.hemi.color,m.hs);c(this.hemi.groundColor,m.hg);this.hemi.intensity=lerp(this.hemi.intensity,m.hi,k);c(this.s.fog.color,m.fog)}
 show(){const a=this.H[0];if(a&&a.at>.7){a.alt=!a.alt;a.attack(a.def[1]);this.nx=this.t+7+Math.random()*5}}
 part(x,y,z,vx,vy,vz,l,s,c,a=1){if(this.P.length<560)this.P.push([x,y,z,vx,vy,vz,l,l,s,c,a])}
-put(i,k,x,y,h,yaw,sc){const key='h'+k;if(!this.A.need(key)){if(this.H[i]&&this.H[i].key!==key)this.H[i].root.visible=false;return}let a=this.H[i];if(!a||a.key!==key){if(a)a.free();a=this.H[i]=new Actor({s:this.s,lib:this.A.lib},key,null);a.x.visible=false;a.m.material=this.A.mat(0,key==='h9'?'v':'n');if(i===0){this.show();this.in=1;const c=new THREE.Color(H[k].c);for(let q=0;q<70;q++){const g=q/70*6.28;this.part(Math.cos(g)*38,26,Math.sin(g)*38,Math.cos(g)*20,40+Math.random()*70,Math.sin(g)*20,1.1,9,[c.r+.15,c.g+.15,c.b+.15])}}}
+put(i,k,x,y,h,yaw,sc){const key='h'+k;if(!(k>=0&&k<16)||!this.A.need(key)){if(this.H[i]&&this.H[i].key!==key)this.H[i].root.visible=false;return}let a=this.H[i];if(!a||a.key!==key){if(a)a.free();a=this.H[i]=new Actor({s:this.s,lib:this.A.lib},key,null);a.x.visible=false;a.m.material=this.A.mat(0,key==='h9'?'v':'n');if(i===0){this.show();this.in=1;const c=new THREE.Color(H[k].c);for(let q=0;q<70;q++){const g=q/70*6.28;this.part(Math.cos(g)*38,26,Math.sin(g)*38,Math.cos(g)*20,40+Math.random()*70,Math.sin(g)*20,1.1,9,[c.r+.15,c.g+.15,c.b+.15])}}}
   a.root.visible=true;a.t+=this.dt;a.at+=this.dt;a.mv=0;a.pose(this.dt);a.root.rotation.set(0,yaw,0);a.root.position.set(x,h,y/SE);a.root.scale.setScalar(sc);return a}
 quality(q){const on=q>=0,ms=q>=1?2048:1024;if(this.key.castShadow!==on)this.key.castShadow=on;if(this.key.shadow.mapSize.x!==ms){this.key.shadow.mapSize.set(ms,ms);if(this.key.shadow.map){this.key.shadow.map.dispose();this.key.shadow.map=null}}if(this.gr)for(const g of this.gr)g.count=Math.round(g.instanceMatrix.count*(q>=1?1:q>=0?.6:.35))}
 // режимы: home — герой справа от текста, hero — страница героя, mob — телефон, back — размытый фон под окнами

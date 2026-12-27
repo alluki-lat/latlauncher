@@ -1,7 +1,7 @@
 // Карта Enhanced+: рельеф, вода, лес, трава, постройки, огонь и дым
 import * as THREE from './three.module.min.js';
 import {GLTFLoader} from './GLTFLoader.js';
-import {SE,CE,clamp,lerp,sst,rng,vn,fbm,seg,U,objMat} from './util.js?v=354';
+import {SE,CE,clamp,lerp,sst,rng,vn,fbm,seg,U,objMat} from './util.js?v=361';
 const S=6,N=521,O0=-60,WL=-5;// сетка рельефа: шаг, точек, начало, уровень воды
 export const TCOL=[0x2f7dff,0xff3b2c,0x3fae45,0xb9bcc4];
 const CAMPS=[[832,89,0,70],[89,832,0,70],[971,555,1,55],[555,971,1,55],[2870,2400,1,55],[2400,2870,1,55],[1565,824,2,42],[824,1565,2,42],[2275,1267,2,42],[1267,2275,2,42]];
