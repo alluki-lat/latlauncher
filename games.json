@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 143
+    "version": 144
   },
   "games": [
     {
@@ -50,7 +50,7 @@
     {
       "id": "ski-resort",
       "title": "Горный курорт",
-      "tagline": "Закрытая игра",
+      "tagline": "Ранний доступ. Горнолыжный курорт",
       "author": "null_zxc",
       "path": "games/ski-resort/index.html",
       "version": 21,
@@ -58,13 +58,12 @@
       "color": "#2f6fc4",
       "only": [
         "null_zxc"
-      ],
-      "closed": true
+      ]
     },
     {
       "id": "dolomiti",
       "title": "Dolomiti Sandbox",
-      "tagline": "Закрытая игра",
+      "tagline": "Редактор горнолыжной карты Доломитовых Альп",
       "author": "null_zxc",
       "path": "games/dolomiti/index.html",
       "version": 8,
@@ -72,8 +71,7 @@
       "color": "#ff5a14",
       "only": [
         "null_zxc"
-      ],
-      "closed": true
+      ]
     },
     {
       "id": "ne-bespokoit",
@@ -109,8 +107,7 @@
       "icon": "games/border-builders/icon.jpg",
       "only": [
         "null_zxc"
-      ],
-      "closed": true
+      ]
     },
     {
       "id": "quantum-cat",
