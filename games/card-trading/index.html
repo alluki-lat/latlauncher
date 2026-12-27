@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><!--nozoom--><style>html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style><script>(function(){try{var c="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no",f=function(k){var v=k?c.replace("initial-scale=1,","initial-scale=1.0,"):c,L=document.querySelectorAll("meta[name=viewport]");if(!L.length){var m=document.createElement("meta");m.name="viewport";(document.head||document.documentElement).appendChild(m);L=[m]}for(var i=0;i<L.length;i++)if(L[i].getAttribute("content")!==v)L[i].setAttribute("content",v)};f();document.addEventListener("DOMContentLoaded",function(){f()});addEventListener("load",function(){f()});var vv=window.visualViewport,t=0;if(vv){var g=function(){if(!t&&Math.abs(vv.scale-1)>.01){t=1;f(1);setTimeout(function(){f();t=0},80)}};vv.addEventListener("resize",g);addEventListener("pageshow",g);addEventListener("load",g);setInterval(g,1500)}var p=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,p,{passive:false})});document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});document.addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});var D=document,E=D.documentElement,u=navigator.userAgent,n=navigator.maxTouchPoints||0,tb=/iPad/.test(u)||(navigator.platform==="MacIntel"&&n>1)||(/Android/.test(u)&&!/Mobile/.test(u)),sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone,rq=E.requestFullscreen||E.webkitRequestFullscreen;window.LATFS=!!(tb&&!sa&&rq&&(D.fullscreenEnabled||D.webkitFullscreenEnabled));var io=/iPad|iPhone/.test(u)||navigator.platform==="MacIntel",M=io?"Полный экран здесь недоступен. Открой сайт в Safari → «Поделиться» → «На экран «Домой»» и запускай с иконки — будет без панели браузера.":"Полный экран здесь недоступен. В меню браузера выбери «Добавить на главный экран» и запускай с иконки.",T=function(){try{if(sessionStorage.getItem("lat.fsx")||localStorage.getItem("lat.a2hs")==="1"||localStorage.getItem("lat.fs")==="0")return;sessionStorage.setItem("lat.fsx","1")}catch(x){}var b=D.createElement("div");b.textContent=M;b.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:min(560px,90vw);background:#16202df0;color:#e3e7ea;border:1px solid #2f5a80;border-radius:8px;padding:10px 16px;font:14px/1.4 system-ui,sans-serif;z-index:2147483647;text-align:center;pointer-events:none;box-shadow:0 8px 30px #000a";(D.body||E).appendChild(b);setTimeout(function(){b.remove()},8000)};if(tb&&!sa&&!LATFS){var w=function(){D.removeEventListener("touchend",w,true);T()};D.addEventListener("touchend",w,true)}if(LATFS){var d=0,fl=0,r=function(){d=0;if(++fl>=2)T()},go=function(e){if(d)return;try{if(localStorage.getItem("lat.fs")==="0")return}catch(x){}if(D.fullscreenElement||D.webkitFullscreenElement){d=1;return}var o=e.target;if(o&&o.closest&&o.closest("input,textarea,select,[contenteditable],[data-nofs],button[data-id]"))return;d=1;try{var q=rq.call(E);if(q&&q.catch)q.catch(r)}catch(x){r()}};D.addEventListener("touchend",go,true);D.addEventListener("click",go,true);D.addEventListener("fullscreenerror",r);D.addEventListener("webkitfullscreenerror",r)}if(!window.__latpt){window.__latpt=1;var pm=location.pathname.match(/\/games\/([^\/]+)\//),gid=pm?pm[1]:(/\/play\.html$/.test(location.pathname)?new URLSearchParams(location.search).get("id"):"");if(gid){var lt=Date.now(),tk=function(f){var n=Date.now(),dt=Math.min(n-lt,20000);lt=n;if(!f&&D.visibilityState!=="visible")return;if(dt<=0)return;try{var o=JSON.parse(localStorage.getItem("lat.ptq")||"{}");o[gid]=(+o[gid]||0)+dt/1000;localStorage.setItem("lat.ptq",JSON.stringify(o))}catch(x){}};setInterval(tk,10000);D.addEventListener("visibilitychange",function(){if(D.visibilityState==="visible")lt=Date.now();else tk(1)});addEventListener("pagehide",function(){if(D.visibilityState==="visible")tk(1)});if(!window.__latpr){window.__latpr=1;var FK="AIzaSyAZOIKTInBnwQ_S1Cq80Nz2yeiACcIRwpE",FD="https://firestore.googleapis.com/v1/projects/medieval-1753f/databases/(default)/documents",tc=null,ftk=function(){var a;try{a=JSON.parse(localStorage.getItem("medieval-acc")||"null")}catch(x){}if(!a||!a.uid||!a.login||!a.rt)return Promise.reject(0);if(tc&&tc.e>Date.now()+6e4)return Promise.resolve([a,tc.t]);if(a.it&&a.exp>Date.now()+6e4)return Promise.resolve([a,a.it]);return fetch("https://securetoken.googleapis.com/v1/token?key="+FK,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.rt)}).then(function(r){return r.json()}).then(function(j){if(!j.id_token)throw 0;tc={t:j.id_token,e:Date.now()+(+j.expires_in||3600)*1e3};return[a,tc.t]})},bt=0,beat=function(){if(D.visibilityState!=="visible"||Date.now()-bt<2e4)return;bt=Date.now();var nm=String(D.title||"");if(/LAT Launcher/.test(nm))nm="";ftk().then(function(r){return fetch(FD+"/nicks/"+encodeURIComponent(String(r[0].login).toLowerCase())+"?updateMask.fieldPaths=seen&updateMask.fieldPaths=ing&updateMask.fieldPaths=ingn",{method:"PATCH",headers:{Authorization:"Bearer "+r[1],"Content-Type":"application/json"},body:JSON.stringify({fields:{seen:{integerValue:String(Date.now())},ing:{stringValue:String(gid)},ingn:{stringValue:nm.slice(0,40)}}})})}).catch(function(){})};setTimeout(beat,4e3);setInterval(beat,6e4);D.addEventListener("visibilitychange",beat)}}}}catch(e){}})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,shrink-to-fit=no">
 <meta name="theme-color" content="#0b4a49"><title>Card Trading Game</title>
-<meta name="claude:search" content="Настольная игра Card Trading Game: обмен цветными картами с хостом и друзьями на одном телефоне. Игроки выбирают сложность, торгуются с хостом за монеты, потом меняются между собой. Цена цвета растёт, когда у хоста остаётся меньше карт. Тёмно-бирюзовый стол, карты летают между игроками, есть боты. Trading card game, hot-seat.">
+<meta name="claude:search" content="Настольная игра Card Trading Game: обмен цветными картами шести классов редкости, от Common до Ultimate, с хостом и друзьями на одном телефоне. Торг за монеты, потом обмен между игроками. Цена цвета растёт, когда у хоста остаётся меньше карт. Тёмно-бирюзовый стол, карты летают между игроками, есть боты. Trading card game, hot-seat.">
 <link rel="icon" href="icon.jpg">
 <style>
 @font-face{font-family:Unb;src:url(ui/unb-cyrillic.woff2) format("woff2");font-weight:700;unicode-range:U+0400-04FF,U+2116;font-display:swap}
@@ -37,22 +37,31 @@ h1,h2{font-family:var(--T);font-weight:700;line-height:1.1;margin:0;text-wrap:ba
 .in{transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,.1,.3,1)}
 .down .in{transform:rotateY(180deg)}
 .f,.k{position:absolute;inset:0;border-radius:inherit;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 2px 5px rgb(0 0 0/.35)}
-.f{background:linear-gradient(150deg,var(--l),var(--m) 48%,var(--s));color:var(--t,#fff)}
+.f{background:var(--g);color:var(--t,#fff)}
 .f::before{content:"";position:absolute;inset:calc(var(--cw)*.055);border-radius:calc(var(--cw)*.09);border:1.5px solid rgb(255 255 255/.42)}
 .f::after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 38%,rgb(255 255 255/.62) 50%,transparent 62%);transform:translateX(-110%)}
 .sheen .f::after{animation:sheen .8s ease-out}
 @keyframes sheen{to{transform:translateX(110%)}}
-.f i{position:absolute;left:14%;top:10%;font:700 calc(var(--cw)*.27)/1 var(--T);font-style:normal;letter-spacing:-.04em}
-.f i+i{left:auto;top:auto;right:14%;bottom:10%;transform:rotate(180deg)}
+.f i{position:absolute;left:14%;top:10%;font:700 calc(var(--cw)*.31)/1 var(--T);font-style:normal;letter-spacing:-.04em}
+.f i+i{left:auto;top:auto;right:13%;bottom:9%;font-size:calc(var(--cw)*.27);opacity:.86}
 .f u{position:absolute;inset:0;background:radial-gradient(70% 50% at 50% 50%,rgb(255 255 255/.24),transparent)}
 .k{transform:rotateY(180deg);background:#f4fbfa}
-.k::before{content:"";position:absolute;inset:9%;border-radius:calc(var(--cw)*.07);background:linear-gradient(180deg,#8d97a3 0 20%,#1f74e8 20% 40%,#7d3fe0 40% 60%,#e42e2e 60% 80%,#f2b01e 80%)}
-.c0{--l:#b9c1ca;--m:#7c8692;--s:#525b66}.c1{--l:#62b0ff;--m:#1f74e8;--s:#0d429f}.c2{--l:#b88aff;--m:#7d3fe0;--s:#4a1b9b}.c3{--l:#ff7d6c;--m:#e02a2c;--s:#940f1e}.c4{--l:#ffe88c;--m:#f3b524;--s:#bd7400;--t:#3f2600}
+.k::before{content:"";position:absolute;inset:9%;border-radius:calc(var(--cw)*.07);background:linear-gradient(180deg,#7c8692 0 17%,#25b1e4 17% 34%,#1c9c55 34% 50%,#f3b524 50% 67%,#f07617 67% 84%,#7d3fe0 84%)}
+.c0{--l:#b9c1ca;--m:#7c8692;--s:#525b66}.c1{--l:#5b95ff;--m:#1c56dc;--s:#0c2f93}.c2{--l:#8fe4ff;--m:#25b1e4;--s:#0c78a8;--t:#032c3f}.c3{--l:#ffb3d9;--m:#f069b0;--s:#b8307a;--t:#4a0a2c}.c4{--l:#63dc93;--m:#1c9c55;--s:#0b5f33}.c5{--l:#ff7d6c;--m:#e02a2c;--s:#940f1e}.c6{--l:#b88aff;--m:#7d3fe0;--s:#4a1b9b}.c7{--l:#ffe88c;--m:#f3b524;--s:#bd7400;--t:#3f2600}.c8{--l:#ffb35c;--m:#f07617;--s:#b13c00;--t:#3b1300}.c9{--l:#fff;--m:#f1f3fa;--s:#c3c8dc;--t:#23263a}
+.c10{--l:#ff5ad1;--m:#8a5bff;--s:#2ec4ff;--t:#fff;--g:linear-gradient(115deg,#ff3d6e,#ff9a2e 16%,#f2d43a 31%,#35c878 47%,#22a9ff 63%,#8250ff 80%,#ff4fc8)}
+.c0,.c1,.c2,.c3,.c4,.c5,.c6,.c7,.c8,.c9{--g:linear-gradient(150deg,var(--l),var(--m) 48%,var(--s))}
+/* чем выше класс, тем живее карта */
+.r3 .f::after{animation:shine 5s ease-in-out infinite;animation-delay:var(--q,0s)}@keyframes shine{0%,72%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+.r4 .f::after,.r5 .f::after{animation:shine 3s ease-in-out infinite;animation-delay:var(--q,0s)}
+.r4 .f u,.r5 .f u{animation:pulse 2.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.2}}
+.r4 .f u{background:radial-gradient(75% 55% at 50% 50%,rgb(255 255 255/.75),transparent)}.c9 .f u{background:radial-gradient(75% 55% at 50% 50%,rgb(255 176 226/.8),transparent)}
+.r5 .f{background-size:260% 100%;animation:holo 5s linear infinite alternate;text-shadow:0 1px 4px rgb(0 0 0/.55)}@keyframes holo{to{background-position:100% 0}}
+.r5 .f::before{border-color:#fff;border-width:2px}
 .card.act:hover .lift{transform:translateY(-6px)}.lift{transition:transform .18s}
 .card.on .f{box-shadow:0 0 0 2.5px #fff,0 8px 18px rgb(0 0 0/.45)}
 .up i,.dn i{animation:bump .5s}@keyframes bump{40%{scale:1.5}}
-.dot{display:inline-block;width:8px;height:8px;border-radius:2.5px;background:var(--m)}
-.sw{display:inline-block;width:20px;height:28px;border-radius:4px;background:linear-gradient(150deg,var(--l),var(--m) 48%,var(--s));box-shadow:inset 0 0 0 1px rgb(255 255 255/.35)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2.5px;background:var(--g)}
+.sw{display:inline-block;width:20px;height:28px;border-radius:4px;background:var(--g);box-shadow:inset 0 0 0 1px rgb(255 255 255/.35)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="felt"><div id="lamp"></div></div>
@@ -73,6 +82,7 @@ h1,h2{font-family:var(--T);font-weight:700;line-height:1.1;margin:0;text-wrap:ba
 input[type=text]{width:100%;min-height:46px;border-radius:12px;border:1.5px solid var(--ln);background:rgb(0 0 0/.22);padding:8px 12px;font-weight:700;-webkit-user-select:text;user-select:text}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;background:rgb(0 0 0/.22);border-radius:13px;padding:3px}
 .seg button{min-height:44px;border-radius:10px;padding:4px 9px;font-weight:700;font-size:15px;line-height:1.2;transition:background .2s,color .2s}
+.tbl{display:grid;gap:5px}.tbl>div{display:grid;grid-template-columns:20px 20px auto 1fr;gap:5px;align-items:center}.tbl b{margin-left:5px;grid-column:3}.tbl span{text-align:right;grid-column:4;font-size:15px}
 .seg small{display:block;font-size:13px;font-weight:500}
 .seg button[aria-pressed=true]{background:var(--w);color:var(--dk)}
 .x{width:44px;height:44px;flex:none;border-radius:12px;background:rgb(0 0 0/.22);font-size:22px}
@@ -95,15 +105,20 @@ input[type=text]{width:100%;min-height:46px;border-radius:12px;border:1.5px soli
 .seat.a{background:var(--w);color:var(--dk);transform:translateY(-2px)}
 .zt{display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:1.3;white-space:nowrap}
 .zt b{overflow:hidden;text-overflow:ellipsis}.zt span{color:#e4f2f0}
-.piles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.pile{text-align:center;font-size:14px;line-height:1.2}
-.slot{height:calc(var(--ch) + 8px);border-radius:10px;display:grid;place-items:center}
-.slot::before{content:"";width:calc(var(--cw) - 4px);height:calc(var(--ch) - 4px);border-radius:calc(var(--cw)*.13);border:2px dashed var(--ln)}
-.pile .pr{display:none}
-.mini .zt{display:none}
-.mini .pile{display:flex;align-items:center;justify-content:center;gap:5px;background:var(--pan);border-radius:10px;padding:0 4px}
-.mini .slot{width:calc(var(--cw)*.34);height:calc(var(--ch)*.34 + 8px)}.mini .slot::before{display:none}
-.mini .ct{display:none}.mini .pr{display:inline;font-weight:700;font-size:16px}
+.hh{margin-left:auto;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hud>span:first-child{flex:none}
+.piles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}
+.piles.one{grid-template-columns:repeat(5,minmax(0,2fr)) minmax(0,1.15fr)}
+.grp{background:var(--pan);border-radius:12px;padding:3px 5px 4px}
+.grp>b{display:block;text-align:center;font-size:13px;line-height:17px}
+.grp>div{display:flex;justify-content:space-evenly}
+.pile{flex:1;text-align:center;line-height:1.2}
+.slot{height:calc(var(--ch)*var(--ps) + 6px);display:grid;place-items:center}
+.slot::before{content:"";width:calc(var(--cw)*var(--ps) - 3px);height:calc(var(--ch)*var(--ps) - 3px);border-radius:calc(var(--cw)*.1);border:2px dashed var(--ln)}
+.pr{display:none}
+.mini .piles{display:flex;gap:3px;background:var(--pan);border-radius:12px;padding:3px 4px}
+.mini .grp{display:contents}.mini .grp>b{display:none}.mini .grp>div{display:contents}
+.mini .slot{height:calc(var(--ch)*.34 + 5px)}.mini .slot::before{width:calc(var(--cw)*.34 - 2px);height:calc(var(--ch)*.34 - 2px);border-width:1px;border-radius:4px}
+.mini .pr{display:block;font-weight:700;font-size:14px;line-height:16px}
 .fan{height:calc(var(--ch) + 10px)}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px}
 .trays{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}
@@ -117,7 +132,7 @@ input[type=text]{width:100%;min-height:46px;border-radius:12px;border:1.5px soli
 .shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 .msg{min-height:24px;text-align:center;font-weight:700;font-size:16px;line-height:1.35;text-wrap:balance}
 .msg small{font-size:16px;font-weight:500;color:#e4f2f0}
-.cn{display:flex;gap:6px;align-items:center}.cn p{flex:1;text-align:center;font-weight:700;font-size:15px;line-height:1.2}
+.cn{display:flex;gap:6px;align-items:center}.cn p{flex:1;text-align:center;font-weight:700;font-size:15px;line-height:1.2}.cn p small{font-size:15px;font-weight:500;color:#e4f2f0}.cn p span{display:inline-block;white-space:nowrap}
 .cn button{width:46px;height:46px;border-radius:12px;background:var(--pan);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--ln)}
 .acts{display:flex;gap:8px;min-height:50px}.acts .b1{flex:1.5}.acts .b2{flex:1;padding-inline:8px}
 .plist{display:grid;gap:7px;grid-auto-rows:minmax(0,1fr)}
@@ -125,6 +140,7 @@ input[type=text]{width:100%;min-height:46px;border-radius:12px;border:1.5px soli
 .prow:hover{background:rgb(255 255 255/.18)}.prow b{display:block;overflow:hidden;text-overflow:ellipsis}
 .prow .fan{height:calc(var(--ch)*.5 + 6px)}
 #layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;perspective:1400px}
+.sh{position:absolute;left:-9px;top:-13px;width:18px;height:26px;border-radius:4px;background:var(--g);z-index:800}
 .fc{position:absolute;left:0;top:0;font-size:22px;line-height:0}
 #ban{position:fixed;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;opacity:0;z-index:5}
 #ban div{padding:20px 30px;background:var(--w);color:var(--dk);border-radius:20px;max-width:88vw;box-shadow:0 20px 60px rgb(0 0 0/.5)}
@@ -141,11 +157,11 @@ input[type=text]{width:100%;min-height:46px;border-radius:12px;border:1.5px soli
 .res .ln b{font:700 18px/1.2 var(--T)}
 .sbar{display:flex;gap:2px;height:30px;transform-origin:left;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:inherit}
 @keyframes grow{from{transform:scaleX(0)}}
-.sbar i{border-radius:4px;background:linear-gradient(150deg,var(--l),var(--m) 48%,var(--s))}
+.sbar i{border-radius:4px;background:var(--g)}
 .sbar .m{background:radial-gradient(circle at 50% 50%,#ffd04a 0 34%,#8a5200 36% 42%,transparent 43%) 0 0/16px 15px repeat,rgb(128 128 128/.22)}
 .sbar .z{background:repeating-linear-gradient(120deg,currentColor 0 3px,transparent 3px 8px)}
 .res p{font-size:15px}
-#fall{position:fixed;inset:0;pointer-events:none;overflow:hidden}#fall i{position:absolute;top:-60px;width:26px;height:37px;border-radius:5px;background:linear-gradient(150deg,var(--l),var(--m) 48%,var(--s))}
+#fall{position:fixed;inset:0;pointer-events:none;overflow:hidden}#fall i{position:absolute;top:-60px;width:26px;height:37px;border-radius:5px;background:var(--g)}
 dialog{border:0;border-radius:22px;padding:18px;width:min(520px,calc(100vw - 24px));max-height:86%;background:#0b4a49;color:var(--w);overflow:auto;box-shadow:0 20px 70px rgb(0 0 0/.6)}
 dialog::backdrop{background:rgb(0 15 16/.7)}dialog[open]{animation:pop .22s}
 dialog h2{margin-bottom:12px}dialog ul{margin:0 0 12px;padding-left:20px;display:grid;gap:7px}
@@ -153,9 +169,9 @@ dialog h2{margin-bottom:12px}dialog ul{margin:0 0 12px;padding-left:20px;display
 .menu{display:grid;gap:9px}.sws{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
 </style>
 <section id="table" hidden>
-<header class="hud"><span><b id="rd"></b><br><span id="ph"></span></span><button data-a="menu" id="mb">Меню</button></header>
+<header class="hud"><span><b id="rd"></b><br><span id="ph"></span></span><span class="hh"><span id="hn"></span><br><b id="hc"></b></span><button data-a="menu" id="mb">Меню</button></header>
 <div class="seats" id="seats"></div>
-<div id="market"><p class="zt"><b id="hn"></b><span id="hc"></span></p><div class="piles" id="piles"></div></div>
+<div id="market"><div class="piles" id="piles"></div></div>
 <div id="other" hidden><p class="zt"><b id="on"></b><span id="oc"></span></p><div class="fan"></div></div>
 <div class="mid"><div class="plist" id="plist"></div>
 <div class="trays" id="trays"><div class="tray"><p class="zt"><b id="ll"></b><span id="lv"></span></p><div class="fan"></div><div class="tk"><i class="coin"></i><span></span></div></div><div class="tray"><p class="zt"><b id="rl"></b><span id="rv"></span></p><div class="fan"></div><div class="tk"><i class="coin"></i><span></span></div></div></div>
@@ -177,12 +193,24 @@ const mon=n=>pl(n,'монета','монеты','монет'),monA=n=>pl(n,'мо
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
 /* ---------- правила в числах: меняй тут ---------- */
-const BASE=[4,8,13,20,30];                 // цена цвета, пока банк полный
-const RISE=1.5;                            // насколько дорожает последняя карта: 1 + RISE
+const CLS=['Common','Rare','Epic','Legendary','Mythic','Ultimate'];
+const STOCK=[[6,4,3,2,1,1],[12,8,6,4,1,1]];  // сколько карт каждого цвета в классе: обычная и большая колода
+/* цвета: k — класс, base — цена, пока весь запас у хоста; четыре формы названия */
+const COL=[
+ {k:0,base:3,n:['Серая','серую','серые','серых']},{k:0,base:5,n:['Синяя','синюю','синие','синих']},
+ {k:1,base:9,n:['Голубая','голубую','голубые','голубых']},{k:1,base:12,n:['Розовая','розовую','розовые','розовых']},
+ {k:2,base:17,n:['Зелёная','зелёную','зелёные','зелёных']},{k:2,base:21,n:['Красная','красную','красные','красных']},
+ {k:3,base:29,n:['Фиолетовая','фиолетовую','фиолетовые','фиолетовых']},{k:3,base:35,n:['Золотая','золотую','золотые','золотых']},
+ {k:4,base:48,n:['Оранжевая','оранжевую','оранжевые','оранжевых']},{k:4,base:56,n:['Белая','белую','белые','белых']},
+ {k:5,base:80,n:['Радужная','радужную','радужные','радужных']}];
+const NC=COL.length,BASE=COL.map(c=>c.base),zero=()=>Array(NC).fill(0),kl=c=>COL[c].k;
+const RISE=.7;                             // насколько дорожает цвет, когда его разобрали
 const DIFF=[{n:'Лёгкий',k:5},{n:'Средний',k:4},{n:'Сложный',k:3}];
-const START=20,INCOME=8,BUYBACK=.8,TRIO=15,RAINBOW=30,TRIES=3;
-const WEIGHT=[5,4,3,1.5,.6];               // шанс цвета при раздаче
-const NM=['Серая','Синяя','Фиолетовая','Красная','Золотая'],ACC=['серую','синюю','фиолетовую','красную','золотую'],PLU=['серые','синие','фиолетовые','красные','золотые'],GEN=['серых','синих','фиолетовых','красных','золотых'];
+const START=20,INCOME=8,BUYBACK=.8,LADDER=40,LADN=5,TRIES=3;
+const PAIR=[4,8,12,18,30];                 // бонус за оба цвета одного класса
+const TASTE=.25;                           // на столько боты переоценивают два любимых цвета, когда меняются с игроками
+const WEIGHT=[5,3.4,1.7,.5,0,0];           // шанс класса при раздаче; Mythic и Ultimate на старте не раздают
+const stock=(c,big=S.cfg.big)=>STOCK[+!!big][kl(c)],deckN=big=>COL.reduce((t,_,c)=>t+stock(c,big),0);
 
 /* ---------- вход через лаунчер: поле only в games.json и приглашения grants/{id}_{uid} ---------- */
 const ID='card-trading',FK='AIzaSyAZOIKTInBnwQ_S1Cq80Nz2yeiACcIRwpE',DOC='https://firestore.googleapis.com/v1/projects/medieval-1753f/databases/(default)/documents',GATE='0a83526b99233badb09205a2b6ad0edbb40fb22596bf6523a9b08c74d1843042';
@@ -203,29 +231,31 @@ async function access(){
  return true}
 
 /* ---------- состояние ---------- */
-const KEY='lat.cardtrading.2',UK='lat.cardtrading.ui';
+const KEY='lat.cardtrading.3',OLD='lat.cardtrading.2',UK='lat.cardtrading.ui';
 let UI={snd:1,fast:0};try{Object.assign(UI,JSON.parse(localStorage.getItem(UK)||'{}'))}catch(e){}
 const nick=()=>{const a=readAcc();return a&&a.nick&&a.nick!=='null'?String(a.nick).slice(0,14):'Игрок 1'};
-const fresh=()=>({v:2,step:'setup',cfg:{host:{name:'Хост',bot:true},rounds:5,per:6,bonus:true,players:[{name:nick(),bot:false,d:1},{name:'Аня',bot:true,d:1},{name:'Дима',bot:true,d:0},{name:'Тимур',bot:true,d:2}]}});
+const fresh=()=>({v:3,step:'setup',cfg:{host:{name:'Хост',bot:true},rounds:5,big:0,bonus:true,players:[{name:nick(),bot:false,d:1},{name:'Аня',bot:true,d:1},{name:'Дима',bot:true,d:0},{name:'Тимур',bot:true,d:2}]}});
 let S=fresh(),SAVED='',TK=0,busy=false;
 const save=()=>{SAVED=JSON.stringify(S);try{localStorage.setItem(KEY,SAVED)}catch(e){}};
 
 /* ---------- экономика ---------- */
 const cur=()=>(S.idx+S.round-1)%S.players.length,col=i=>S.cards[i];
-const lefts=()=>{const L=[0,0,0,0,0];S.bank.forEach(i=>L[col(i)]++);return L};
-const price=(c,L)=>Math.max(1,Math.round(BASE[c]*(1+RISE*(1-Math.max(0,L)/S.cfg.per))));
+const lefts=()=>{const L=zero();S.bank.forEach(i=>L[col(i)]++);return L};
+const price=(c,L)=>Math.max(1,Math.round(BASE[c]*(1+RISE*(1-Math.min(1,Math.max(0,L)/stock(c))))));
 const handOf=r=>r==='h'?S.bank:S.players[r].hand,coinsOf=r=>r==='h'?S.hostCoins:S.players[r].coins;
 const isBot=r=>r==='h'?S.cfg.host.bot:S.players[r].bot,nameOf=r=>r==='h'?S.cfg.host.name:S.players[r].name;
-const counts=h=>{const n=[0,0,0,0,0];h.forEach(i=>n[col(i)]++);return n};
-const bonus=h=>{if(!S.cfg.bonus)return 0;const n=counts(h);return n.reduce((s,k)=>s+Math.floor(k/3)*TRIO,0)+(n.every(k=>k)?RAINBOW:0)};
+const counts=h=>{const n=zero();h.forEach(i=>n[col(i)]++);return n};
+const classes=h=>new Set(h.map(i=>kl(col(i)))).size;
+const bonus=h=>{if(!S.cfg.bonus)return 0;const n=counts(h);return PAIR.reduce((s,v,k)=>s+(n[k*2]&&n[k*2+1]?v:0),0)+(classes(h)>=LADN?LADDER:0)};
 const cardsVal=(h,L)=>h.reduce((s,i)=>s+price(col(i),L[col(i)]),0),capital=(h,co,L)=>co+cardsVal(h,L)+bonus(h);
 const capOf=r=>capital(S.players[r].hand,S.players[r].coins,lefts());
 /* цены карт с учётом того, что уже лежит в сделке: каждая следующая из банка дороже */
+const back=(c,L)=>Math.max(1,Math.round(price(c,L)*BUYBACK));
 function quote(D,a,b){
- const L=lefts(),q={},h=b==='h',n=[0,0,0,0,0];
- if(h){D.get.forEach(i=>{const c=col(i);q[i]=price(c,L[c]-n[c]);n[c]++})}
+ const L=lefts(),q={},h=b==='h',n=zero(),g=zero();
+ if(h){D.get.forEach(i=>{const c=col(i);q[i]=price(c,L[c]-n[c]);n[c]++});D.give.forEach(i=>{const c=col(i);g[c]++;q[i]=back(c,L[c]+g[c])})}
  S.bank.forEach(i=>{if(!(i in q)){const c=col(i);q[i]=price(c,L[c]-n[c])}});
- S.players.forEach((p,k)=>p.hand.forEach(i=>{const x=price(col(i),L[col(i)]);q[i]=h&&k===a?Math.max(1,Math.round(x*BUYBACK)):x}));
+ S.players.forEach((p,k)=>p.hand.forEach(i=>{if(i in q)return;const c=col(i);q[i]=h&&k===a?back(c,L[c]+g[c]+1):price(c,L[c])}));
  return q}
 function sums(D,a,b){const q=quote(D,a,b),s=x=>x.reduce((t,i)=>t+q[i],0);return{q,give:s(D.give)+Math.max(D.coin,0),get:s(D.get)+Math.max(-D.coin,0)}}
 function gain(D,a,b,r){
@@ -233,6 +263,8 @@ function gain(D,a,b,r){
  if(b==='h'){D.get.forEach(i=>N[col(i)]--);D.give.forEach(i=>N[col(i)]++)}
  const out=r===a?D.give:D.get,inn=r===a?D.get:D.give,pay=r===a?D.coin:-D.coin,p=S.players[r];
  return capital(p.hand.filter(i=>!out.includes(i)).concat(inn),p.coins-pay,N)-capital(p.hand,p.coins,L)}
+/* насколько сделка нравится боту r: капитал плюс любимые цвета */
+function likes(D,a,b,r){const f=S.players[r].fav||[],L=lefts(),v=x=>x.reduce((t,i)=>t+(f.includes(col(i))?price(col(i),L[col(i)])*TASTE:0),0);return gain(D,a,b,r)+(r===a?v(D.get)-v(D.give):v(D.give)-v(D.get))}
 const possible=(D,a,b)=>D.coin<=coinsOf(a)&&-D.coin<=coinsOf(b);
 const none=()=>({give:[],get:[],coin:0});
 function apply(D,a,b){
@@ -240,7 +272,7 @@ function apply(D,a,b){
  if(b==='h'){S.profit+=D.coin+D.give.reduce((s,i)=>s+BASE[col(i)],0)-D.get.reduce((s,i)=>s+BASE[col(i)],0);S.bank=S.bank.filter(i=>!D.get.includes(i)).concat(D.give);S.hostCoins+=D.coin}
  else{const o=S.players[b];o.hand=o.hand.filter(i=>!D.get.includes(i)).concat(D.give);o.coins+=D.coin}
  S.log.push({r:S.round,t:phrase(D,a),w:nameOf(b)})}
-function list(ids){const n=counts(ids),A=n.map((k,c)=>!k?'':k===1?ACC[c]:k+' '+(k<5?PLU:GEN)[c]).filter(Boolean);return A.length>1?A.slice(0,-1).join(', ')+' и '+A[A.length-1]:A[0]||''}
+function list(ids){const n=counts(ids),A=n.map((k,c)=>!k?'':(k===1?COL[c].n[1]:k+' '+COL[c].n[k<5?2:3])+(kl(c)>2?' '+CLS[kl(c)]:'')).filter(Boolean);return A.length>1?A.slice(0,-1).join(', ')+' и '+A[A.length-1]:A[0]||''}
 function phrase(D,a){const n=nameOf(a),g=list(D.give),t=list(D.get),c=D.coin;
  if(t&&!g)return c>0?`${n} берёт ${t} за ${monA(c)}`:`${n} получает ${t} даром`;
  if(g&&!t)return c<0?`${n} продаёт ${g} за ${monA(-c)}`:`${n} отдаёт ${g} даром`;
@@ -248,30 +280,31 @@ function phrase(D,a){const n=nameOf(a),g=list(D.give),t=list(D.get),c=D.coin;
 
 /* ---------- боты ---------- */
 const kinds=h=>[...new Map(h.map(i=>[col(i),i])).values()];
+const packs=(h,max)=>{const K=kinds(h).map(i=>h.filter(x=>col(x)===col(i))),out=[[]];const go=(k,cur)=>{if(out.length>420)return;for(let t=k;t<K.length;t++)for(let m=1;m<=K[t].length&&cur.length+m<=max;m++){const g=[...cur,...K[t].slice(0,m)];out.push(g);go(t+1,g)}};go(0,[]);return out};
 function botHost(a){
- const p=S.players[a],best=[],m=isBot('h')?S.mood:rnd(.88,1);
- for(const b of [null,...kinds(S.bank)])for(const g of [null,...kinds(p.hand)]){
-  if(b===null&&g===null||b!==null&&g!==null&&col(b)===col(g))continue;
-  const D={give:g===null?[]:[g],get:b===null?[]:[b],coin:0},s=sums(D,a,'h');
+ const p=S.players[a],best=[],m=isBot('h')?S.mood:rnd(.88,1),P2=packs(p.hand,2),P4=packs(p.hand,4);
+ for(const b of [null,...kinds(S.bank)])for(const g of b!==null&&kl(col(b))>2?P4:P2){
+  if(b===null&&!g.length||b!==null&&g.some(i=>col(i)===col(b)))continue;
+  const D={give:g,get:b===null?[]:[b],coin:0},s=sums(D,a,'h');
   D.coin=b===null?-Math.floor(s.give/Math.max(1,m)):Math.ceil(s.get*m)-s.give;
   if(D.coin<0&&b!==null)D.coin=-Math.floor((s.give-s.get*m)/Math.max(1,m));
   if(possible(D,a,'h'))best.push([gain(D,a,'h',a),D])}
  best.sort((x,y)=>y[0]-x[0]);const top=best.slice(0,3).filter(x=>x[0]>=1);
  return top.length?top[Math.floor(Math.random()*top.length)][1]:null}
 function botSwap(a){
- let top=null,bg=1;
+ let top=null,bg=.8;
  S.players.forEach((o,b)=>{if(b===a)return;
   for(const x of [null,...kinds(S.players[a].hand)])for(const y of [null,...kinds(o.hand)]){
    if(x===null&&y===null||x!==null&&y!==null&&col(x)===col(y))continue;
-   const D={give:x===null?[]:[x],get:y===null?[]:[y],coin:0},ga=gain(D,a,b,a),gb=gain(D,a,b,b);
-   if(ga+gb<3)continue;
+   const D={give:x===null?[]:[x],get:y===null?[]:[y],coin:0},ga=likes(D,a,b,a),gb=likes(D,a,b,b);
+   if(ga+gb<2)continue;
    D.coin=Math.ceil((ga+gb)*.45-gb);if(!possible(D,a,b))continue;
    const g=ga-D.coin+Math.random();if(g>bg){bg=g;top={b,D}}}});
  return top}
 function botAnswer(r){
  const a=cur(),D=S.deal;if(!possible(D,a,S.partner))return'Столько монет нет.';
- if(r==='h'){const s=sums(D,a,'h'),need=Math.ceil(s.get*S.mood-s.give);return need<=0?'':need>25?'Не хватает больше 25 монет.':`Маловато. Добавь примерно ${monA(need)}.`}
- const need=Math.ceil(S.greed-gain(D,a,S.partner,r));return need<=0?'':`Невыгодно. Добавь примерно ${monA(need)}.`}
+ if(r==='h'){const s=sums(D,a,'h'),need=Math.ceil(s.get*S.mood-s.give);return need<=0?'':need>40?'Сильно мало.':`Добавь ещё около ${need}.`}
+ const need=Math.ceil(S.greed-likes(D,a,S.partner,r));return need<=0?'':`Невыгодно. Добавь около ${need}.`}
 
 /* ---------- звук ---------- */
 let AC;
@@ -292,8 +325,8 @@ async function banner(a,b=''){const e=$('ban');e.querySelector('b').textContent=
  await wait(b?1650:1200);an.cancel()}
 
 /* ---------- карты на столе ---------- */
-const layer=$('layer'),tb=$('table');let E=[],CW=64,CH=90;
-function build(){layer.innerHTML='';layer.hidden=false;E=S.cards.map((c,i)=>{const e=document.createElement('button');e.type='button';e.className='card c'+c;e.dataset.a='pick';e.dataset.v=i;e.tabIndex=-1;e.innerHTML='<span class="lift"><span class="in"><span class="f"><u></u><i></i><i></i></span><span class="k"></span></span></span>';layer.append(e);e._p={};return e})}
+const layer=$('layer'),tb=$('table');let E=[],CW=64,CH=90,PS=.75;
+function build(){layer.innerHTML='';layer.hidden=false;E=S.cards.map((c,i)=>{const e=document.createElement('button');e.type='button';e.className='card c'+c+' r'+kl(c);e.style.setProperty('--q',-(i*1.37%5).toFixed(2)+'s');e.dataset.a='pick';e.dataset.v=i;e.tabIndex=-1;e.innerHTML='<span class="lift"><span class="in"><span class="f"><u></u><i></i><i></i></span><span class="k"></span></span></span>';layer.append(e);e._p={};return e})}
 function put(i,x,y,s=1,r=0,o=1,z=0,dl=0,d=.55){
  const e=E[i],p=e._p,far=Math.hypot((p.x||0)-x,(p.y||0)-y);
  e.style.setProperty('--w8',dl+'s');e.style.setProperty('--d',d+'s');
@@ -318,28 +351,30 @@ function place(v,o={}){
  const sort=h=>[...h].sort((x,y)=>col(x)-col(y)||x-y),tr=$$('.tray',tb),off=[...S.deal.give,...S.deal.get],keep=h=>sort(h.filter(i=>!off.includes(i)));
  if(!$('trays').hidden){const dy=11*Math.tanh((v.ls-v.rs)/14);tr[0].style.transform=`translateY(${dy}px)`;tr[1].style.transform=`translateY(${-dy}px)`;
   [v.li,v.ri].forEach((ids,k)=>{const e=tr[k].querySelector('.fan'),r=R(tr[k]),h=tr[k].offsetHeight,cy=tb.offsetTop+$('trays').getBoundingClientRect().top+e.offsetTop+e.offsetHeight/2,co=k?-v.lc:v.lc;r.w=Math.max(CW,r.w-20-(co>0?52:0));r.cx-=co>0?26:0;r.cy=cy+(k?-dy:dy);fan(ids,r,.9,0,200)})}
- $$('.slot',$('piles')).forEach((e,c)=>{const r=R(e),s=mini?.34:1;S.bank.filter(i=>col(i)===c&&!off.includes(i)).forEach((i,k)=>{done.add(i);put(i,r.cx-k*.7*s,r.cy+(mini?0:3)-k*1.5*s,s,0,1,20+k,dl(i),d)})});
+ $$('.slot',$('piles')).forEach((e,c)=>{const r=R(e),s=mini?.34:PS;S.bank.filter(i=>col(i)===c&&!off.includes(i)).forEach((i,k)=>{done.add(i);put(i,r.cx-k*.8*s,r.cy+(mini?0:3)-k*1.3*s,s,0,1,20+k,dl(i),d)})});
  if(!$('other').hidden)fan(keep(handOf(v.B===v.a?v.b:v.a)),R($('other').querySelector('.fan')),1,0,60);
  if(S.step==='pick')$$('.prow',$('plist')).forEach(e=>fan(keep(handOf(+e.dataset.v)),R(e.querySelector('.fan')),.5,0,60));
  fan(keep(handOf(v.B)),R($('mine').querySelector('.fan')),1,1,100);
  S.players.forEach((p,k)=>{const r=R($('seats').children[k]);p.hand.forEach(i=>{if(!done.has(i))put(i,r.cx,r.cy,.22,0,0,300,dl(i),d)})})}
 
-function size(){const W=Math.min(innerWidth,900)-24,H=innerHeight,ins=14;
- const sw=S.phase==='swap',land=innerWidth>640&&H<520;
- CW=Math.max(38,land?Math.min((W-12)/10-9,(H-190)/(sw?2.34:2)/1.4):Math.min((W-24)/5-4,(H-388-ins)/(sw?3.24:2.9)/1.4,140));CH=CW*1.4;
- for(const[k,x]of[['--cw',CW],['--ch',CH]])document.documentElement.style.setProperty(k,x.toFixed(1)+'px')}
+function size(){
+ const W=Math.min(innerWidth,900)-24,H=innerHeight-(parseFloat(getComputedStyle(tb).paddingTop)||6)-(parseFloat(getComputedStyle(tb).paddingBottom)||10),sw=S.phase==='swap',land=innerWidth>640&&innerHeight<520,w=land?(W-16)/2:W,one=!land&&W>=640&&H<W*1.1;
+ const pw=one?(w-110)/11-3:(w-46)/6-3,k=one?.85:.75,rows=one?1:2;
+ const h=land?sw?(H-206)/2:(H-176)/(1+2*k):sw?(H-412)/2.9:(H-(one?356:388))/(1.9+rows*k);
+ CW=Math.max(38,Math.min(h/1.4,150,sw?150:pw/.6));PS=Math.min(k,pw/CW);CH=CW*1.4;$('piles').classList.toggle('one',one);
+ for(const[n,x]of[['--cw',CW.toFixed(1)+'px'],['--ch',CH.toFixed(1)+'px'],['--ps',PS.toFixed(3)]])document.documentElement.style.setProperty(n,x)}
 
 /* ---------- перерисовка стола ---------- */
 const btn=(a,v,t,c='',m='')=>`<button type="button" class="${c}" data-a="${a}" data-v="${v}" ${m}>${t}</button>`,CO='<i class="coin"></i> ';
 function paint(o={}){
  size();const v=view(),L=lefts(),sw=S.phase==='swap',lv=live(),n=S.players.length,caps=S.players.map((_,i)=>capOf(i)),mx=Math.max(...caps,1),host=v.b==='h';
  $('felt').className=sw?'swap':'';
- setT($('rd'),`Раунд ${S.round}/${S.cfg.rounds}`);setT($('ph'),sw?'Игроки меняются между собой':'Хост торгуется с каждым');
+ setT($('rd'),`Раунд ${S.round}/${S.cfg.rounds}`);setT($('ph'),sw?'Обмен игроков':'Торг с хостом');
  const st=$('seats');if(st.children.length!==n)st.innerHTML=S.players.map((_,i)=>btn('who',i,'<b></b><span class="ds"></span><span class="q"></span><span class="cp"></span>','seat')).join('');
  S.players.forEach((p,i)=>{const e=st.children[i];e.classList.toggle('a',i===v.a);setT(e.children[0],esc(p.name));setT(e.children[1],[...p.hand].sort((x,y)=>col(x)-col(y)).map(x=>`<i class="dot c${col(x)}"></i>`).join(''));num(e.children[2],p.coins,CO);e.children[3].style.width=caps[i]/mx*100+'%';e.setAttribute('aria-label',`${p.name}: ${mon(p.coins)}, ${kart(p.hand.length)}, капитал ${caps[i]}`)});
  $('market').className=sw?'mini':'';setT($('hn'),'Банк: '+esc(nameOf('h')));num($('hc'),S.hostCoins,CO);
- const ps=$('piles');if(!ps.children.length)ps.innerHTML=NM.map(()=>'<div class="pile"><div class="slot"></div><span class="ct"></span><span class="pr"></span></div>').join('');
- L.forEach((k,c)=>{const e=ps.children[c];const lf=v.b==='h'?k-S.deal.get.filter(i=>col(i)===c).length:k;setT(e.children[1],lf?'ещё '+lf:'пусто');num(e.children[2],price(c,k))});
+ const ps=$('piles');if(!ps.children.length)ps.innerHTML=CLS.map((n,k)=>`<div class="grp"><b>${n}</b><div>${COL.map((c,i)=>c.k===k?'<div class="pile"><div class="slot"></div><span class="pr"></span></div>':'').join('')}</div></div>`).join('');
+ $$('.pr',ps).forEach((e,c)=>num(e,price(c,L[c])));
  const oth=sw&&lv,ot=v.B===v.a?v.b:v.a;$('other').hidden=!oth;if(oth){setT($('on'),esc(nameOf(ot)));num($('oc'),coinsOf(ot),CO)}
  const pk=S.step==='pick';$('plist').hidden=!pk;$('trays').hidden=pk;$('trays').classList.toggle('off',S.step==='run'&&S.partner===null);
  if(pk)setT($('plist'),S.players.map((p,i)=>i===v.a?'':btn('partner',i,`<span><b>${esc(p.name)}</b>${CO}${p.coins}</span><span class="fan"></span>`,'prow')).join(''));
@@ -347,28 +382,29 @@ function paint(o={}){
   setT($('ll'),lab(v.L));setT($('rl'),lab(v.R));num($('lv'),v.ls);num($('rv'),v.rs);
   [v.lc,-v.lc].forEach((c,k)=>{const t=T[k].querySelector('.tk');if(c>0)setT(t.lastChild,c);t.classList.toggle('s',c>0)})}
  const full=S.deal.give.length+S.deal.get.length;let m='',cn='',ac='';
- if(lv){const A=v.me===v.a,c=A?S.deal.coin:-S.deal.coin,g=v.me==='h'?null:gain(S.deal,v.a,v.b,v.me),cp=v.me==='h'?0:caps[v.me],wn=v.me==='h'?sums(S.deal,v.a,v.b):0;
-  const delta=full?(g===null?`<small>Выгода хоста:</small> ${wn.give<wn.get?'−':'+'}${Math.abs(wn.give-wn.get)}`:`<small>Капитал</small> ${cp} → ${cp+g}`):'';
+ if(lv){const g=v.me==='h'?null:gain(S.deal,v.a,v.b,v.me),cp=v.me==='h'?0:caps[v.me],wn=v.me==='h'?sums(S.deal,v.a,v.b):0;
+  const delta=full?(g===null?`<small>Выгода хоста</small> <span>${wn.give<wn.get?'−':'+'}${Math.abs(wn.give-wn.get)}</span>`:`<small>Капитал</small> <span>${cp} → ${cp+g}</span>`):'';
   if(S.step==='compose'){
-   m=S.msg?esc(S.msg):delta||(host?isBot('h')?S.mood<.95?'Хост сегодня щедрый':S.mood>1.02?'Хост сегодня не уступает':'Нажимай на карты, собирай сделку':'Нажимай на карты, собирай сделку':'Выбери карты: свои и партнёра');
-   cn=btn('coin',-5,'−5','','aria-label="Платить на 5 меньше"')+btn('coin',-1,'−1','','aria-label="Платить на 1 меньше"')+`<p>${c>0?'платишь '+mon(c):c<0?'тебе платят '+mon(-c):'без доплаты'}</p>`+btn('coin',1,'+1','','aria-label="Платить на 1 больше"')+btn('coin',5,'+5','','aria-label="Платить на 5 больше"');
+   const tx=S.msg?esc(S.msg):delta||(host&&isBot('h')&&S.mood<.95?'Хост сегодня щедрый':host&&isBot('h')&&S.mood>1.02?'Хост сегодня не уступает':'Нажимай на карты, собирай сделку');
+   cn=btn('coin',-5,'−5','','aria-label="Платить на 5 меньше"')+btn('coin',-1,'−1','','aria-label="Платить на 1 меньше"')+`<p aria-live="polite">${tx}</p>`+btn('coin',1,'+1','','aria-label="Платить на 1 больше"')+btn('coin',5,'+5','','aria-label="Платить на 5 больше"');
    ac=btn('submit','','Предложить','b1',full?'':'disabled')+btn('even','','Уравнять','b2',full?'':'disabled')+(S.who==='p'?btn('no','','Отказать','b2'):!host&&!S.tries?btn('back','','Назад','b2'):btn('skip','','Пропуск','b2'))}
   else{m=`${esc(nameOf(v.me))}, тебе предлагают сделку. ${delta}`;ac=btn('yes','','Согласиться','b1')+btn('edit','','Изменить','b2')+btn('no','','Отказать','b2')}}
  else if(pk){m='Выбери одного партнёра на этот ход';ac=btn('skip','','Пропустить обмен','b2')}
  else m=S.cap||'';
- setT($('msg'),m);setT($('cn'),cn);$('cn').hidden=!cn;setT($('acts'),ac);
+ setT($('msg'),m);$('msg').hidden=S.step==='compose';setT($('cn'),cn);$('cn').hidden=!cn;setT($('acts'),ac);
  const B=v.B;setT($('mn'),esc(nameOf(B))+(lv&&host&&B===v.a?' <small style="font-weight:500">(хост берёт за 80%)</small>':''));num($('mc'),S.players[B].coins,CO,`, капитал ${caps[B]}`);
- const top={};S.bank.forEach(i=>{if(!S.deal.get.includes(i))top[col(i)]=i});
+ const top={},off=zero();S.bank.forEach(i=>{if(!S.deal.get.includes(i))top[col(i)]=i;else off[col(i)]++});
  const can=S.step==='compose'&&!busy;
  E.forEach((e,i)=>{const p=v.q[i],inDeal=S.deal.give.includes(i)||S.deal.get.includes(i),mine=S.players[v.a].hand.includes(i),his=host?top[col(i)]===i:v.b!==null&&handOf(v.b).includes(i),act=can&&(inDeal||mine||his);
   e.classList.toggle('act',act);e.classList.toggle('on',inDeal);e.tabIndex=act?0:-1;
-  if(e._q!==p){const F=e.querySelectorAll('i');F[0].textContent=F[1].textContent=p;if(e._q!==undefined){e.classList.remove('up','dn');void e.offsetWidth;e.classList.add(p>e._q?'up':'dn')}e._q=p}
-  e.setAttribute('aria-label',`${NM[col(i)]}, ${mon(p)}${inDeal?', в сделке':''}`)});
+  const F=e._f??=e.querySelectorAll('i'),cr=top[col(i)]===i&&!sw?'×'+(L[col(i)]-(host?off[col(i)]:0)):CLS[kl(col(i))][0];if(e._r!==cr)F[1].textContent=e._r=cr;
+  if(e._q!==p){F[0].textContent=p;if(e._q!==undefined){e.classList.remove('up','dn');void e.offsetWidth;e.classList.add(p>e._q?'up':'dn')}e._q=p}
+  e.setAttribute('aria-label',`${COL[col(i)].n[0]}, ${CLS[kl(col(i))]}, ${mon(p)}${inDeal?', в сделке':''}`)});
  const r=st.children[v.a].getBoundingClientRect();$('lamp').style.transform=`translate(${r.left+r.width/2}px,${r.top+120}px)`;
  if(o.place!==0)place(v,o)}
 
 /* ---------- эффекты ---------- */
-const spot=r=>{const v=view(),e=r==='h'?(S.phase==='swap'?$('piles'):$('hc')):r===v.B?$('mc'):!$('other').hidden&&r===(v.B===v.a?v.b:v.a)?$('oc'):$('seats').children[r].children[2],b=e.getBoundingClientRect();return[b.left+Math.min(12,b.width/2),b.top+b.height/2]};
+const spot=r=>{const v=view(),e=r==='h'?$('hc'):r===v.B?$('mc'):!$('other').hidden&&r===(v.B===v.a?v.b:v.a)?$('oc'):$('seats').children[r].children[2],b=e.getBoundingClientRect();return[b.left+Math.min(12,b.width/2),b.top+b.height/2]};
 function coins(from,to,n){if(calm||!n)return;const k=Math.min(9,Math.max(2,Math.round(n/2))),[x,y]=from,[X,Y]=to;
  for(let i=0;i<k;i++){const e=document.createElement('i');e.className='fc';e.innerHTML='<i class="coin"></i>';layer.append(e);e.style.zIndex=900;const jx=rnd(-30,30),jy=rnd(-46,-10),mx=(x+X)/2+jx,my=(y+Y)/2+jy;
   e.animate([{transform:`translate(${x-10}px,${y-10}px) scale(.4)`,opacity:0},{transform:`translate(${x-10+jx*.5}px,${y-10+jy*.4}px) scale(1.15)`,opacity:1,offset:.2},{transform:`translate(${mx-10}px,${my-10}px) scale(1.1) rotateY(180deg)`,opacity:1,offset:.55},{transform:`translate(${X-10}px,${Y-10}px) scale(.6) rotateY(360deg)`,opacity:1,offset:.94},{transform:`translate(${X-10}px,${Y-10}px) scale(.3)`,opacity:0}],{duration:680+i*30,delay:i*45,easing:'cubic-bezier(.4,.1,.4,1)',fill:'both'}).onfinish=()=>e.remove()}
@@ -381,17 +417,19 @@ async function settle(){
  kick($('trays'),'glow');snd('ok');moved.forEach(i=>kick(E[i],'sheen'));await wait(260);if(t!==TK)return;
  apply(D,a,b);S.deal=none();S.cap=S.log[S.log.length-1].t;busy=true;const st=S.step;S.step=st;
  paint({d:.7,dl:i=>moved.includes(i)?moved.indexOf(i)*.07:0});if(co)coins(src,spot(co>0?b:a),Math.abs(co));snd('card');
- await wait(950)}
+ await wait(950);if(t!==TK)return;
+ const rare=moved.map(col).sort((x,y)=>y-x)[0];if(rare!==undefined&&kl(rare)>3){const w=D.get.some(i=>col(i)===rare)?a:b;burst(rare);snd('win');if(w!=='h')await banner(CLS[kl(rare)],nameOf(w)+' забирает карту');else await wait(500)}}
+function burst(c){if(calm)return;const x=innerWidth/2,y=innerHeight/2;for(let i=0;i<26;i++){const e=document.createElement('i'),t=i/26*6.283,q=rnd(150,Math.max(innerWidth,innerHeight)*.62);e.className='sh c'+c;layer.append(e);e.animate([{transform:`translate(${x}px,${y}px) rotate(${t}rad) scale(.2)`,opacity:1},{transform:`translate(${x+Math.cos(t)*q}px,${y+Math.sin(t)*q}px) rotate(${t+3}rad) scale(1)`,opacity:0}],{duration:rnd(700,1300),easing:'cubic-bezier(.1,.7,.3,1)',fill:'both'}).onfinish=()=>e.remove()}}
 
 /* ---------- ход игры ---------- */
 async function startGame(){
  const cfg=S.cfg;cfg.players.forEach((p,i)=>p.name=p.name.trim()||'Игрок '+(i+1));cfg.host.name=cfg.host.name.trim()||'Хост';
- const cards=BASE.flatMap((_,c)=>Array(cfg.per).fill(c)),ord=[];
- S={v:2,step:'run',cfg,cards,bank:cards.map((_,i)=>i),players:cfg.players.map(p=>({name:p.name,bot:p.bot,d:p.d,hand:[],coins:START})),hostCoins:30*cfg.players.length,profit:0,round:1,phase:'host',idx:-1,log:[],home:null,cap:''};
+ const cards=COL.flatMap((_,c)=>Array(stock(c,cfg.big)).fill(c)),ord=[];
+ S={v:3,step:'run',cfg,cards,bank:cards.map((_,i)=>i),players:cfg.players.map(p=>({name:p.name,bot:p.bot,d:p.d,hand:[],coins:START,fav:p.bot?COL.map((_,c)=>c).sort(()=>Math.random()-.5).slice(0,2):[]})),hostCoins:30*cfg.players.length,profit:0,round:1,phase:'host',idx:-1,log:[],home:null,cap:''};
  const hm=S.players.findIndex(p=>!p.bot);S.home=hm<0?null:hm;
  for(let k=0;k<5;k++)S.players.forEach((p,j)=>{if(k>=DIFF[p.d].k)return;
-  let t=Math.random()*S.bank.reduce((s,i)=>s+WEIGHT[col(i)],0),x=S.bank[S.bank.length-1];
-  for(const i of S.bank){t-=WEIGHT[col(i)];if(t<=0){x=i;break}}
+  let t=Math.random()*S.bank.reduce((s,i)=>s+WEIGHT[kl(col(i))],0),x=S.bank.find(i=>WEIGHT[kl(col(i))]);
+  for(const i of S.bank){const w=WEIGHT[kl(col(i))];t-=w;if(w&&t<=0){x=i;break}}
   p.hand.push(x);S.bank=S.bank.filter(i=>i!==x);ord.push(x)});
  next();save();
  const t=++TK;busy=true;$$('.hero .card').forEach(e=>{e.style.animation='none';e.style.transition='transform .35s';e.style.transform='rotate(0)'});await wait(calm?0:330);if(t!==TK)return;
@@ -422,7 +460,7 @@ async function run(){
   if(!isBot(a)){const other=S.home!==a;S.home=a;S.partner=S.phase==='host'?'h':null;S.step=S.partner?'compose':'pick';save();paint();if(hum>1&&other)await banner(nameOf(a),'твой ход');return}
   paint();await wait(420);if(dead())return;
   let b='h',D;if(S.phase==='host')D=botHost(a);else{const x=botSwap(a);if(x){b=x.b;D=x.D}}
-  if(!D){S.cap=nameOf(a)+' пропускает ход';S.log.push({r:S.round,t:S.cap});paint();await wait(800);if(dead())return}
+  if(!D){S.cap=nameOf(a)+' пропускает ход';S.log.push({r:S.round,t:S.cap});paint();await wait(560);if(dead())return}
   else if(!isBot(b)){S.partner=b;S.deal=D;S.who='p';S.step='answer';save();paint();snd('card');if(hum+(S.cfg.host.bot?0:1)>1)await banner(nameOf(b),'тебе предлагают сделку');return}
   else{S.partner=b;S.cap=phrase(D,a);S.deal=D;paint();snd('card');await wait(1350);if(dead())return;await settle();if(dead())return}
   next();save()}}
@@ -435,7 +473,7 @@ async function submit(){
  const no=botAnswer(o);S.msg='';if(!no)return seal();
  refuse();
  if(S.tries>=TRIES+(S.who==='p'?1:0)){S.msg='Сделка сорвалась';S.log.push({r:S.round,t:`${nameOf(me)} и ${nameOf(o)} не договорились`});paint();await wait(1100);if(t!==TK)return;S.deal=none();next();save();return run()}
- S.msg=no+(S.who==='a'?` Осталось попыток: ${TRIES-S.tries}.`:'');busy=false;save();paint()}
+ S.msg=no+(S.who==='a'?` Попыток: ${TRIES-S.tries}`:'');busy=false;save();paint()}
 
 /* ---------- итоги ---------- */
 async function finish(){
@@ -446,25 +484,26 @@ async function finish(){
  tb.hidden=true;layer.hidden=true;$('felt').className='';const e=$('end');e.hidden=false;e.scrollTop=0;
  e.innerHTML=`<div><h1>${W.length>1?'Ничья: '+W.map(r=>esc(r.p.name)).join(', '):'Победа: '+esc(R[0].p.name)}</h1>${R.map((r,k)=>`<div class="res ${r.t===M?'win':''}" style="animation-delay:${.15+k*.16}s"><div class="ln sp"><b>${k+1}. ${esc(r.p.name)}</b><b class="tot" data-t="${r.t}">0</b></div><div class="sbar" style="width:${r.t/M*100}%">${[...r.p.hand].sort((a,b)=>col(a)-col(b)).map(i=>`<i class="c${col(i)}" style="flex:${price(col(i),L[col(i)])}"></i>`).join('')}${r.co?`<i class="m" style="flex:${r.co}"></i>`:''}${r.bo?`<i class="z" style="flex:${r.bo}"></i>`:''}</div><p>Карты ${r.ca}, монеты ${r.co}${S.cfg.bonus?`, бонусы ${r.bo}`:''}</p></div>`).join('')}<p>${esc(nameOf('h'))} ${pr>=0?`в плюсе на ${monA(pr)}`:`в минусе на ${monA(-pr)}`}.</p><div class="bar">${btn('again','','Новая партия','b1')}${btn('log','','Журнал','b2')}</div></div>`;
  $$('.tot',e).forEach((x,k)=>{x._v=0;setTimeout(()=>num(x,+x.dataset.t),200+k*160)});snd('win');
- if(!calm)for(let i=0;i<46;i++){const c=document.createElement('i');c.className='c'+i%5;c.style.left=rnd(0,100)+'%';$('fall').append(c);c.animate([{transform:`rotateZ(${rnd(0,360)}deg) rotateY(0)`},{transform:`translate(${rnd(-90,90)}px,${innerHeight+120}px) rotateZ(${rnd(-360,360)}deg) rotateY(${rnd(400,1100)}deg)`}],{duration:rnd(2200,4300),delay:rnd(0,1300),easing:'cubic-bezier(.3,.2,.7,1)',fill:'both'}).onfinish=()=>c.remove()}}
+ if(!calm)for(let i=0;i<46;i++){const c=document.createElement('i');c.className='c'+i%NC;c.style.left=rnd(0,100)+'%';$('fall').append(c);c.animate([{transform:`rotateZ(${rnd(0,360)}deg) rotateY(0)`},{transform:`translate(${rnd(-90,90)}px,${innerHeight+120}px) rotateZ(${rnd(-360,360)}deg) rotateY(${rnd(400,1100)}deg)`}],{duration:rnd(2200,4300),delay:rnd(0,1300),easing:'cubic-bezier(.3,.2,.7,1)',fill:'both'}).onfinish=()=>c.remove()}}
 
 /* ---------- старт ---------- */
+const table=()=>`<div class="tbl">${CLS.map((n,k)=>{const A=COL.map((c,i)=>i).filter(i=>kl(i)===k),N=stock(A[0]);return`<div>${A.map(i=>`<i class="sw c${i}"></i>`).join('')}<b>${n}</b><span>${A.length>1?'по ':''}${N} шт., ${A.map(i=>BASE[i]).join(' и ')} <i class="coin"></i></span></div>`}).join('')}</div>`;
 const seg=(a,pre,O,val)=>`<div class="seg">${O.map(([v,t])=>btn(a,pre+v,t,'',`aria-pressed="${v===val}"`)).join('')}</div>`;
 function setup(first){
  const c=S.cfg,m=$('setup'),y=m.scrollTop;TK++;tb.hidden=$('end').hidden=layer.hidden=true;m.hidden=false;$('felt').className='';$('lamp').style.transform=`translate(${innerWidth/2}px,200px)`;
- const hero=first?`<div class="hero">${[0,1,2,3,4].map(i=>`<div class="card c${i}" style="--n:${i};--p:translate(${(i-2)*50}%,${Math.abs(i-2)**1.7*4}%) rotate(${(i-2)*9}deg);z-index:${i}"><span class="lift"><span class="in"><span class="f"><u></u><i>${BASE[i]}</i><i>${BASE[i]}</i></span></span></span></div>`).join('')}</div><h1>Card Trading Game</h1><p class="sub">Торгуйся с хостом, потом меняйся картами с друзьями. Один телефон на всех.</p>`:null;
+ const hero=first?`<div class="hero">${[0,3,4,7,8,10].map((c,i)=>`<div class="card c${c} r${kl(c)}" style="--n:${i};--p:translate(${(i-2.5)*50}%,${Math.abs(i-2.5)**1.7*4}%) rotate(${(i-2.5)*7}deg);z-index:${i}"><span class="lift"><span class="in"><span class="f"><u></u><i>${BASE[c]}</i><i>${CLS[i][0]}</i></span></span></span></div>`).join('')}</div><h1>Card Trading Game</h1><p class="sub">От Common до единственной Ultimate. Торгуйся с хостом и меняйся с друзьями на одном телефоне.</p>`:null;
  const rest=`<div class="ln sp"><h2>Игроки</h2><span>${c.players.length} из 5</span></div>
 ${c.players.map((p,i)=>`<div class="box"><div class="ln"><div class="g"><input type="text" id="n${i}" data-n="${i}" value="${esc(p.name)}" maxlength="14" aria-label="Имя игрока ${i+1}" autocomplete="off"></div>${seg('bot',i+',',[[0,'Друг'],[1,'Бот']],+p.bot)}${c.players.length>2?btn('del',i,'×','x',`aria-label="Убрать ${esc(p.name)}"`):''}</div>${seg('diff',i+',',DIFF.map((d,k)=>[k,`${d.n}<small>${kart(d.k)}</small>`]),p.d)}</div>`).join('')}
 ${c.players.length<5?btn('add','','Добавить игрока','b2'):''}
 <h2 style="margin-top:8px">Хост</h2><div class="box"><div class="ln"><div class="g"><input type="text" id="nh" data-n="h" value="${esc(c.host.name)}" maxlength="14" aria-label="Имя хоста" autocomplete="off"></div>${seg('bot','h,',[[0,'Друг'],[1,'Бот']],+c.host.bot)}</div><p>${c.host.bot?'Телефон сам решает, соглашаться ли на сделку.':'Хост сам принимает, отклоняет или меняет условия.'}</p></div>
-<h2 style="margin-top:8px">Партия</h2><div class="box"><p>Раундов</p>${seg('rounds','',[3,5,7,10].map(n=>[n,n]),c.rounds)}<p>Карт каждого цвета</p>${seg('per','',[6,8,10,12].map(n=>[n,n]),c.per)}<p>Бонусы за наборы</p>${seg('bonus','',[[1,'Включены'],[0,'Без них']],+c.bonus)}</div>
+<h2 style="margin-top:8px">Партия</h2><div class="box"><p>Раундов</p>${seg('rounds','',[3,5,7,10].map(n=>[n,n]),c.rounds)}<p>Колода</p>${seg('big','',[[0,'Обычная<small>'+kart(deckN(0))+'</small>'],[1,'Большая<small>'+kart(deckN(1))+'</small>']],+!!c.big)}${table()}<p>Бонусы за наборы</p>${seg('bonus','',[[1,'Включены'],[0,'Без них']],+c.bonus)}</div>
 <div class="bar">${btn('deal','','Раздать карты','b1')}${btn('rules','','Правила','b2')}</div>`;
  if(first||!m.querySelector('.rest'))m.innerHTML=`<div>${hero||''}<div class="rest" style="display:contents"></div></div>`;
  m.querySelector('.rest').innerHTML=rest;m.classList.toggle('still',!first);if(!first)$$('.box',m).forEach(b=>b.style.animation='none');m.scrollTop=first?0:y;save()}
 
 /* ---------- окна ---------- */
 const dlg=$('dlg'),shut='<div class="bar" style="position:static;background:none;padding-bottom:0"><button class="b1" data-a="close">Закрыть</button></div>',show=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
-const rules=()=>`<h2>Правила</h2><ul><li>В банке хоста пять цветов по ${kart(S.cfg.per)}. От дешёвых к дорогим: серый, синий, фиолетовый, красный, золотой.</li><li>Сложность решает, сколько карт дадут на старте: лёгкий ${DIFF[0].k}, средний ${DIFF[1].k}, сложный ${DIFF[2].k}. Монет у всех поровну, ${START}.</li><li>Число на карте показывает её цену. Чем меньше карт цвета осталось в банке, тем он дороже: последняя стоит примерно вдвое больше первой.</li><li>Сначала хост торгуется с каждым по очереди: одна сделка на игрока. Карты игроков хост берёт за 80% цены.</li><li>Потом игроки меняются между собой. За ход можно выбрать только одного партнёра.</li><li>В сделку кладут любые карты и доплачивают монетами. Боту можно предложить ${TRIES} раза.</li><li>Каждый новый раунд все получают ${monA(INCOME)}.</li>${S.cfg.bonus?`<li>Бонусы: три карты одного цвета дают +${TRIO}, все пять цветов дают +${RAINBOW}.</li>`:''}<li>Побеждает самый большой капитал: монеты, карты${S.cfg.bonus?' и бонусы':''}. Полоска под именем показывает, кто впереди.</li></ul>`+shut;
+const rules=()=>`<h2>Правила</h2>${table()}<ul style="margin-top:14px"><li>Чем выше класс, тем меньше карт и тем они дороже. Ultimate одна на всю игру. Буква в углу карты показывает класс, число показывает цену.</li><li>Чем меньше карт цвета осталось у хоста, тем дороже этот цвет. Когда его разобрали, он стоит в ${String(1+RISE).replace('.',',')} раза больше начальной цены.</li><li>Сложность решает, сколько карт дадут на старте: лёгкий ${DIFF[0].k}, средний ${DIFF[1].k}, сложный ${DIFF[2].k}. Монет у всех поровну, ${START}. Mythic и Ultimate на старте не раздают, их надо выторговать.</li><li>Сначала хост торгуется с каждым по очереди: одна сделка на игрока. Карты игроков хост берёт за 80% цены.</li><li>Потом игроки меняются между собой. За ход можно выбрать только одного партнёра.</li><li>В сделку кладут любые карты и доплачивают монетами. Боту можно предложить ${TRIES} раза.</li><li>У каждого бота есть два любимых цвета: за них он платит игрокам больше. Нажми на бота, чтобы их увидеть.</li><li>Каждый новый раунд все получают ${monA(INCOME)}.</li>${S.cfg.bonus?`<li>Бонус за пару: оба цвета одного класса дают ${PAIR.map((v,k)=>`+${v} (${CLS[k]})`).join(', ')}.</li><li>Бонус за коллекцию: карты ${LADN} разных классов дают +${LADDER}.</li>`:''}<li>Побеждает самый большой капитал: монеты, карты${S.cfg.bonus?' и бонусы':''}. Полоска под именем показывает, кто впереди.</li></ul>`+shut;
 const uiSave=()=>{try{localStorage.setItem(UK,JSON.stringify(UI))}catch(e){}};
 const menu=()=>show(`<h2>Меню</h2><div class="menu">${btn('rules','','Правила','b2')}${btn('log','','Журнал сделок','b2')}<p>Скорость</p>${seg('fast','',[[0,'Обычная'],[1,'Быстрая']],UI.fast)}<p>Звук</p>${seg('snd','',[[1,'Включён'],[0,'Выключен']],UI.snd)}${btn('ask','','Закончить партию','b2')}${HOSTED?`<a class="b2" style="color:inherit;text-decoration:none;display:grid;place-items:center" href="${esc(HOME)}">Выйти в лаунчер</a>`:''}${btn('close','','Играть дальше','b1')}</div>`);
 
@@ -479,29 +518,29 @@ const ACT={
  yes(){if(!busy){if(!possible(S.deal,cur(),S.partner))return;seal()}},
  no(){if(busy)return;const a=cur(),me=S.who==='a'?a:S.partner;refuse();
   if(isBot(a)){S.log.push({r:S.round,t:`${nameOf(a)} и ${nameOf(S.partner)} не договорились`});next();save();return run()}
-  S.msg=me===a?'Условия отклонены. Собери сделку заново.':`${nameOf(me)}: отказ. Попробуй другие условия.`;S.who='a';S.step='compose';save();paint()},
+  S.msg=me===a?'Условия отклонены':`${nameOf(me)}: отказ`;S.who='a';S.step='compose';save();paint()},
  edit(){if(busy)return;S.msg='';S.step='compose';save();paint()},
  menu,rules:()=>show(rules()),
  log:()=>show('<h2>Журнал сделок</h2><div class="lst">'+([...S.log].reverse().map((e,i,A)=>(i&&A[i-1].r===e.r?'':`<p class="r">Раунд ${e.r}</p>`)+`<p>${esc(e.t)}${e.w?`. Партнёр: ${esc(e.w)}`:''}.</p>`).join('')||'<p>Пока ни одной сделки.</p>')+'</div>'+shut),
- who(v){const p=S.players[+v],L=lefts(),n=counts(p.hand),b=bonus(p.hand);show(`<h2>${esc(p.name)}</h2><p>${CO}${mon(p.coins)}, ${kart(p.hand.length)}. Капитал ${capOf(+v)}${b?`, из них бонусы ${b}`:''}.</p><div class="sws">${[...p.hand].sort((x,y)=>col(x)-col(y)).map(i=>`<i class="sw c${col(i)}"></i>`).join('')||'Карт нет'}</div>${S.cfg.bonus?`<p>${n.every(k=>k)?'Все пять цветов собраны.':'До всех пяти цветов не хватает: '+NM.filter((_,i)=>!n[i]).map(x=>x.toLowerCase()).join(', ')+'.'}</p>`:''}`+shut)},
+ who(v){const p=S.players[+v],b=bonus(p.hand);show(`<h2>${esc(p.name)}</h2><p>${CO}${mon(p.coins)}, ${kart(p.hand.length)}. Капитал ${capOf(+v)}${b?`, из них бонусы ${b}`:''}.</p><div class="sws">${[...p.hand].sort((x,y)=>col(x)-col(y)).map(i=>`<i class="sw c${col(i)}"></i>`).join('')||'Карт нет'}</div>${p.fav&&p.fav.length?`<p>Любимые цвета: ${p.fav.map(c=>COL[c].n[2]).join(' и ')}. За них платит больше.</p>`:''}${S.cfg.bonus?`<p>Разных классов: ${classes(p.hand)}. Бонус +${LADDER} дают за ${LADN}.</p>`:''}`+shut)},
  fast(v){UI.fast=+v;uiSave();menu()},snd(v){UI.snd=+v;uiSave();menu();snd('coin')},
  ask:()=>show('<h2>Закончить партию?</h2><p>Карты и монеты этой партии пропадут, состав игроков останется.</p><div class="bar" style="position:static;background:none;padding-bottom:0"><button class="b1" data-a="quit">Закончить</button><button class="b2" data-a="close">Играть дальше</button></div>'),
  close(){dlg.close()},quit(){dlg.close();ACT.again()},
- again(){flush();S={v:2,step:'setup',cfg:S.cfg};$('fall').innerHTML='';busy=false;setup(true)},
+ again(){flush();S={v:3,step:'setup',cfg:S.cfg};$('fall').innerHTML='';busy=false;setup(true)},
  deal(){if(!busy){if(S.cfg.host.bot&&S.cfg.players.every(p=>p.bot))return show('<h2>Нужен человек</h2><p>Поставь «Друг» хотя бы одному игроку или хосту.</p>'+shut);startGame()}},
  add(){const N=['Аня','Дима','Тимур','Лиза','Марк'].find(n=>!S.cfg.players.some(p=>p.name===n))||'Игрок';S.cfg.players.push({name:N,bot:false,d:1});setup()},
  del(v){S.cfg.players.splice(+v,1);setup()},
  bot(v){const[i,b]=v.split(',');(i==='h'?S.cfg.host:S.cfg.players[i]).bot=b==='1';setup()},
  diff(v){const[i,d]=v.split(',');S.cfg.players[i].d=+d;setup()},
- rounds(v){S.cfg.rounds=+v;setup()},per(v){S.cfg.per=+v;setup()},bonus(v){S.cfg.bonus=v==='1';setup()}
+ rounds(v){S.cfg.rounds=+v;setup()},big(v){S.cfg.big=+v;setup()},bonus(v){S.cfg.bonus=v==='1';setup()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){const{a,v}=b.dataset,d=dlg.contains(b);ACT[a](v);if(!d&&!dlg.open&&S.step==='setup'){const f=$$('[data-a]',$('setup')).find(x=>x.dataset.a===a&&x.dataset.v===v);if(f)f.focus({preventScroll:true})}}else if(e.target===dlg)dlg.close();else if(!tb.hidden)flush()});
 document.addEventListener('input',e=>{const n=e.target.dataset?.n;if(n===undefined||S.step!=='setup')return;(n==='h'?S.cfg.host:S.cfg.players[n]).name=e.target.value;save()});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!tb.hidden&&E.length)paint({d:.25})},80)});
 
 function start(d){
- let o=d&&d.v===2?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
- if(o&&o.v===2&&o.cfg)S=o;
+ let o=d&&d.v===3?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ if(o&&o.v===3&&o.cfg)S=o;else try{const q=JSON.parse(localStorage.getItem(OLD));if(q&&q.cfg){const{per,...c}=q.cfg;S.cfg={...S.cfg,...c,big:+(per>6)};localStorage.removeItem(OLD)}}catch(e){}
  if(S.step==='setup')return setup(true);
  if(S.step==='end')return finish();
  tb.hidden=false;build();if(S.step==='run')run();else paint({d:0});}
