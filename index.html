@@ -350,6 +350,16 @@ select option{background:#1b2838}
 @media(min-width:1300px){html.lv #lib{grid-template-columns:262px minmax(0,1fr) 260px;grid-template-areas:"side main rail"}}
 @media(min-width:1560px){html.lv #a2hs{width:100%}}
 @supports(height:100dvh){@media(min-width:1000px){html.lv body{height:100dvh}}}
+
+/* друзья: разделы как в Steam, блок на странице игры, уведомления */
+.fsec{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:#6b7785;margin:10px 2px 4px;display:flex;gap:6px}.fsec:first-child{margin-top:0}.fsec span{color:#4f5a66}.fsec.r2{color:var(--pig)}.fsec.r1{color:var(--on)}
+.hcol{display:flex;flex-direction:column;gap:16px;min-width:0}.hcol .box+.box{margin-top:0}
+#ntf{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.ntf{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:12px;width:300px;max-width:calc(100vw - 32px);padding:10px 12px;background:linear-gradient(135deg,#2a3f5a,#1b2838);border:1px solid #3d5a78;border-left:3px solid var(--pig);border-radius:3px;box-shadow:0 12px 34px #000b;transform:translateX(30px);opacity:0;transition:.35s}
+.ntf.on{transform:none;opacity:1}.ntf .av{width:40px;height:40px;flex:none;box-shadow:0 0 0 2px var(--pig)}.ntf span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.ntf b{color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ntf small{color:#8f98a0;font-size:12px}.ntf em{font-style:normal;color:#a3cf06;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntf i{width:46px;height:46px;flex:none;border-radius:3px;background-size:cover;background-position:center}
+@media(max-width:699px){#ntf{left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));align-items:stretch}.ntf{width:auto}}
 </style>
 </head>
 <body>
@@ -510,7 +520,15 @@ function featHtml(g,s){const last=s[g.id],R=recent()[g.id],pt=ptAll()[g.id];
  '<div class="pbar">'+(canInv(g)?'<div class="pgo"><button class="ghost inv isml" onclick="invOpen(\''+esc(g.id)+'\')">'+IC.gift+'Пригласить друга</button><button class="play" data-id="'+esc(g.id)+'">'+IC.play+'Играть</button></div>':'<button class="play" data-id="'+esc(g.id)+'">'+IC.play+'Играть</button>')+'<div class="pst"><small>Наиграно</small><b>'+hrs(pt)+'</b></div><div class="pst"><small>Последний запуск</small><b>'+(R?ago(R.t):last?'раньше':'ещё не было')+'</b></div><div class="pst"><small>Версия</small><b>v'+esc(g.version)+'</b></div><div class="pst"><small>Обновлено</small><b>'+dRu(g.updated)+'</b></div><div class="pst"><small>Автор</small><b>'+esc(g.author||g.byNick||'?')+'</b></div></div>'}
 function infoHtml(g){const s=seen(),last=s[g.id],up=last&&last<g.version,R=recent()[g.id];
  const badge=!last?'<span class="badge new">Новая для вас</span>':up?'<span class="badge up">Обновление v'+last+' → v'+g.version+'</span>':'<span class="badge">Актуальная версия</span>';
- return'<div class="hgrid"><div class="box"><h4>Что нового '+badge+'</h4>'+(g.notes&&g.notes.length?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'<p class="meta">Описания обновления нет.</p>')+'</div><div class="box"><h4>Об игре</h4><div class="kv"><span>Доступ</span><b>'+(g.closed?'По паролю':g.only?'По приглашению':'Для всех')+'</b></div><div class="kv"><span>Наиграно</span><b>'+hrs(ptAll()[g.id])+'</b></div><div class="kv"><span>Ваши запуски</span><b>'+(R?R.n:0)+'</b></div><div class="kv"><span>Где лежит</span><b>'+(g.src==='fs'?'Студия LAT':'Репозиторий LAT')+'</b></div></div></div>'}
+ return'<div class="hgrid"><div class="box"><h4>Что нового '+badge+'</h4>'+(g.notes&&g.notes.length?'<ul>'+g.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'<p class="meta">Описания обновления нет.</p>')+'</div><div class="hcol"><div class="box"><h4>Об игре</h4><div class="kv"><span>Доступ</span><b>'+(g.closed?'По паролю':g.only?'По приглашению':'Для всех')+'</b></div><div class="kv"><span>Наиграно</span><b>'+hrs(ptAll()[g.id])+'</b></div><div class="kv"><span>Ваши запуски</span><b>'+(R?R.n:0)+'</b></div><div class="kv"><span>Где лежит</span><b>'+(g.src==='fs'?'Студия LAT':'Репозиторий LAT')+'</b></div></div>'+gFrBox(g)+'</div></div>'}
+/* на странице игры, как в Steam: кто из друзей играет сейчас, кто в сети, кто играл */
+function gFrBox(g){if(!ACT||LOCK)return'';const L=FRS.list;let h='<div class="box gfr" id="gfr"><h4>Друзья</h4>';
+ if(L===null)return h+'<p class="meta">Загрузка…</p></div>';if(!L.length)return h+'<p class="meta">Добавь друзей — тут будет видно, кто из них играет.</p></div>';
+ const pt=u=>+((FRS.pt[u]||{})[g.id])||0,now=L.filter(f=>frIg(f.uid)&&FRS.ing[f.uid]===g.id),has=L.filter(f=>!now.includes(f)&&pt(f.uid)>=60);
+ if(!now.length&&!has.length)return h+'<p class="meta">Никто из друзей ещё не играл.</p></div>';
+ const card=f=>'<div class="fcard sm'+fcls(f.uid)+'" onclick="openUser(\''+f.uid+'\')">'+avHtml({avatar:FRS.av[f.uid],nick:f.nick})+'<span><b>'+esc(f.nick)+'</b><small>'+esc(frIg(f.uid)&&FRS.ing[f.uid]===g.id?'Играет сейчас':ftxt(f.uid))+(pt(f.uid)>=60?' · '+hrs(pt(f.uid)):'')+'</small></span></div>';
+ return h+frSecs(now.concat(has),card,0,f=>now.includes(f)?2:frOn(f.uid)?1:0,['Не в сети','В сети','Играют сейчас'])+'</div>'}
+function infoRefresh(){if(AT!=='lib')return;const b=$('gfr');if(!b)return;const g=GAMES.find(x=>x.id===SEL)||gList()[0];if(!g)return;const t=document.createElement('div');t.innerHTML=gFrBox(g);if(t.firstChild)b.replaceWith(t.firstChild)}
 function gList(){const cl=GT==='cl';let A=GAMES.filter(g=>vis(g)&&!!g.closed===cl);
  if(GT==='rec'){const R=recent(),P=ptAll();A=A.filter(g=>R[g.id]||P[g.id]).sort((a,b)=>((R[b.id]||{}).t||0)-((R[a.id]||{}).t||0))}
  if(GT==='inv')A=A.filter(g=>g.only&&!g.closed);return A}
@@ -530,7 +548,7 @@ function renderGames(){const s=seen(),has=GAMES.some(g=>g.closed&&vis(g)),hasInv
  renderRail()}
 function selGame(id,scroll){SEL=id;try{localStorage.setItem('lat.sel',id)}catch(x){}renderGames();if(scroll){const mc=$('mainc');if(mc&&mc.scrollHeight>mc.clientHeight+1&&/auto|scroll/.test(getComputedStyle(mc).overflowY)){if(mc.scrollTop>40)mc.scrollTo({top:0,behavior:'smooth'});return}const y=$('hero').getBoundingClientRect().top+scrollY-20;if(scrollY-y>40)scrollTo({top:Math.max(0,y),behavior:'smooth'})}}
 function renderRail(){const r=$('rail');if(!r)return;if(!ACT||LOCK){r.innerHTML='';return}const L=FRS.list,on=L?L.filter(f=>frOn(f.uid)).length:0,s=seen();
- let h='<div class="box"><h4>Друзья <small class="onl">'+(L?on+' в сети':'')+'</small></h4>'+(L&&L.length?L.slice().sort((a,b)=>frRank(b.uid)-frRank(a.uid)||a.nick.localeCompare(b.nick)).slice(0,10).map(f=>'<div class="fcard sm'+fcls(f.uid)+'" onclick="openUser(\''+f.uid+'\')">'+avHtml({avatar:FRS.av[f.uid],nick:f.nick})+'<span><b>'+esc(f.nick)+'</b><small>'+esc(ftxt(f.uid))+'</small></span></div>').join(''):'<p class="meta">'+(L?'Пока никого.':'Загрузка…')+'</p>')+'<button class="ghost wide" onclick="setPage(\'me\',\'fr\')">'+(FRS.inc.length?'Заявки в друзья <span class="bdg">'+FRS.inc.length+'</span>':'Все друзья')+'</button></div>';
+ let h='<div class="box"><h4>Друзья <small class="onl">'+(L?on+' в сети':'')+'</small></h4>'+(L&&L.length?frSecs(L,f=>'<div class="fcard sm'+fcls(f.uid)+'" onclick="openUser(\''+f.uid+'\')">'+avHtml({avatar:FRS.av[f.uid],nick:f.nick})+'<span><b>'+esc(f.nick)+'</b><small>'+esc(ftxt(f.uid))+'</small></span></div>',12):'<p class="meta">'+(L?'Пока никого.':'Загрузка…')+'</p>')+'<button class="ghost wide" onclick="setPage(\'me\',\'fr\')">'+(FRS.inc.length?'Заявки в друзья <span class="bdg">'+FRS.inc.length+'</span>':'Все друзья')+'</button></div>';
  const U=GAMES.filter(g=>vis(g)&&(!g.closed||clOk())).sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||''))).slice(0,5);
  if(U.length)h+='<div class="box"><h4>Обновления</h4>'+U.map(g=>'<div class="news" data-sel="'+esc(g.id)+'"><b>'+esc(g.title)+' · v'+esc(g.version)+'</b><small>'+dRu(g.updated)+(gBadge(g,s)?' · <span class="onl">новое для тебя</span>':'')+'</small>'+(g.notes&&g.notes[0]?'<p>'+esc(g.notes[0])+'</p>':'')+'</div>').join('')+'</div>';
  r.innerHTML=h}
@@ -573,7 +591,7 @@ function profileView(){const pt=ptAll(),lib=libGames(),x=xpInfo(pt,lib.length),t
  const L=FRS.list,R=recent();
  h+='<div class="tiles"><div class="tile"><b>'+hrs(ptSum(pt))+'</b><small>в играх</small></div><div class="tile"><b>'+lib.length+'</b><small>игр в библиотеке</small></div><div class="tile"><b>'+playedN()+'</b><small>игр запущено</small></div><div class="tile"><b>'+(L?L.length:'…')+'</b><small>друзей</small></div></div>';
  h+='<div class="pgrid"><div><div class="box"><h4>Больше всего часов</h4>'+topHtml(pt,1)+'</div><div class="box"><h4>Мои игры <small>'+lib.length+'</small></h4>'+lib.map(g=>'<div class="grow" data-sel="'+esc(g.id)+'"><i style="'+gImg(g)+'"></i><span>'+esc(g.title)+'<small>'+(R[g.id]?'запуск '+ago(R[g.id].t):'ещё не запускал')+'</small></span><em>'+hrs(pt[g.id])+'</em></div>').join('')+'</div></div>';
- h+='<div><div class="box"><h4>Друзья <small>'+(L?L.length:'')+'</small>'+(L&&L.filter(f=>frOn(f.uid)).length?'<small class="onl">· '+L.filter(f=>frOn(f.uid)).length+' в сети</small>':'')+'</h4>'+(L===null?'<p class="meta">Загрузка…</p>':!L.length?'<p class="meta">Пока никого.</p>':L.slice().sort((a,b)=>frRank(b.uid)-frRank(a.uid)||a.nick.localeCompare(b.nick)).slice(0,6).map(f=>'<div class="fcard sm'+fcls(f.uid)+'" onclick="openUser(\''+f.uid+'\')">'+avHtml({avatar:FRS.av[f.uid],nick:f.nick})+'<span><b>'+esc(f.nick)+'</b><small>'+esc(ftxt(f.uid))+'</small></span></div>').join(''))+'<button class="ghost wide" onclick="PT=\'fr\';drawAcc()">'+(FRS.inc.length?'Заявки в друзья <span class="bdg">'+FRS.inc.length+'</span>':'Добавить друга')+'</button></div>'+(ACT.created?'<div class="box"><h4>В LAT</h4><p class="meta">с '+new Date(ACT.created).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})+'</p></div>':'')+'</div></div>';
+ h+='<div><div class="box"><h4>Друзья <small>'+(L?L.length:'')+'</small>'+(L&&L.filter(f=>frOn(f.uid)).length?'<small class="onl">· '+L.filter(f=>frOn(f.uid)).length+' в сети</small>':'')+'</h4>'+(L===null?'<p class="meta">Загрузка…</p>':!L.length?'<p class="meta">Пока никого.</p>':frSecs(L,f=>'<div class="fcard sm'+fcls(f.uid)+'" onclick="openUser(\''+f.uid+'\')">'+avHtml({avatar:FRS.av[f.uid],nick:f.nick})+'<span><b>'+esc(f.nick)+'</b><small>'+esc(ftxt(f.uid))+'</small></span></div>',8))+'<button class="ghost wide" onclick="PT=\'fr\';drawAcc()">'+(FRS.inc.length?'Заявки в друзья <span class="bdg">'+FRS.inc.length+'</span>':'Добавить друга')+'</button></div>'+(ACT.created?'<div class="box"><h4>В LAT</h4><p class="meta">с '+new Date(ACT.created).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})+'</p></div>':'')+'</div></div>';
  return h}
 function settingsView(){return'<div class="pgrid"><div><div class="box"><h4>Описание профиля</h4><textarea id="bio" maxlength="300" rows="3" placeholder="Пара слов о себе: во что играешь, что любишь">'+esc(ACT.bio||'')+'</textarea><div class="row" style="margin-top:10px"><span class="err" id="bio_e"></span><button style="flex:none" onclick="saveBio()">Сохранить</button></div></div>'+
  '<div class="box"><h4>Пароль</h4><form class="frm" onsubmit="event.preventDefault();chPass()"><input id="pw0" type="password" autocomplete="current-password" maxlength="64" placeholder="Текущий пароль"><input id="pw1" type="password" autocomplete="new-password" maxlength="64" placeholder="Новый пароль (от 6 символов)"><input id="pw2" type="password" autocomplete="new-password" maxlength="64" placeholder="Новый пароль ещё раз"><div class="err" id="pw_e"></div><button style="align-self:flex-start">Сменить пароль</button><p class="meta">После смены на других устройствах нужно будет войти заново.</p></form></div></div>'+
@@ -697,21 +715,32 @@ function a2hsOff(){try{localStorage.setItem('lat.a2hs','1')}catch(e){}$('a2hs').
 const fsAuto=()=>{try{return localStorage.getItem('lat.fs')!=='0'}catch(e){return true}};
 function fsSet(on){try{localStorage.setItem('lat.fs',on?'1':'0')}catch(e){}if(!on&&(document.fullscreenElement||document.webkitFullscreenElement)){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}drawAcc()}
 /* ===== Друзья (добавление и заявки; приглашения в пати — в самой игре) ===== */
-const FRS={list:null,inc:[],out:[],err:'',msg:'',busy:0,t:0,seen:{},av:{},lg:{},ing:{},ingn:{}};
+const FRS={list:null,inc:[],out:[],err:'',msg:'',busy:0,t:0,seen:{},av:{},lg:{},ing:{},ingn:{},pt:{},pig:null};
 const frKey=(a,b)=>a<b?a+'_'+b:b+'_'+a;
 const frOn=u=>{const v=FRS.seen[u];return!!v&&Math.abs(Date.now()-v)<150000};
 const frIg=u=>frOn(u)&&!!FRS.ing[u],frRank=u=>frIg(u)?2:frOn(u)?1:0;
 const fcls=u=>frIg(u)?' ig':frOn(u)?' on':'';
 function gName(id,n){const g=(typeof GAMES!=='undefined'?GAMES:[]).find(x=>x.id===id);return g?g.title:(n||'игре')}
 const ftxt=u=>frIg(u)?'В игре: '+gName(FRS.ing[u],FRS.ingn[u]):frOn(u)?'В сети':'Не в сети';
+/* списки друзей как в Steam: разделы «В игре», «В сети», «Не в сети» */
+const FSN=['Не в сети','В сети','В игре'];
+function frSecs(L,card,max,rk,nm){rk=rk||(f=>frRank(f.uid));nm=nm||FSN;const S=L.slice().sort((a,b)=>rk(b)-rk(a)||a.nick.localeCompare(b.nick)).slice(0,max||1e9);let h='',cur=-1;
+ for(const f of S){const r=rk(f);if(r!==cur){cur=r;const n=L.filter(x=>rk(x)===r).length;h+='<div class="fsec r'+r+'">'+nm[r]+' <span>'+n+'</span></div>'}h+=card(f)}return h}
+/* уведомление, когда друг заходит в игру (как в Steam) */
+function frNotify(){if(!FRS.list)return;const now={};for(const f of FRS.list)now[f.uid]=frIg(f.uid)?FRS.ing[f.uid]:'';
+ const P=FRS.pig;FRS.pig=now;if(!P)return;let k=0;for(const f of FRS.list){const g=now[f.uid];if(g&&g!==P[f.uid]&&k++<3)ntfShow(f,g)}}
+function ntfShow(f,gid){let box=$('ntf');if(!box){box=document.createElement('div');box.id='ntf';document.body.appendChild(box)}
+ const g=GAMES.find(x=>x.id===gid),e=document.createElement('div');e.className='ntf';e.onclick=()=>{e.remove();if(g&&vis(g)){setPage('lib');selGame(g.id,1)}else openUser(f.uid)};
+ e.innerHTML=avHtml({avatar:FRS.av[f.uid],nick:f.nick})+'<span><b>'+esc(f.nick)+'</b><small>сейчас играет в</small><em>'+esc(gName(gid,FRS.ingn[f.uid]))+'</em></span>'+(g?'<i style="'+gImg(g)+'"></i>':'');
+ box.appendChild(e);while(box.children.length>3)box.firstChild.remove();requestAnimationFrame(()=>e.classList.add('on'));setTimeout(()=>{e.classList.remove('on');setTimeout(()=>e.remove(),400)},7000)}
 async function frQuery(col,field,op,val){const r=await fsReq(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:col}],where:{fieldFilter:{field:{fieldPath:field},op,value:fsV(val)}},limit:100}})});return(r||[]).filter(x=>x.document).map(x=>fsDoc(x.document))}
 async function frNickDoc(){if(!ACT||(ACT.nkOk&&ACT.nkAv===(ACT.avatar||'')&&ACT.nkN===(ACT.nick||ACT.login)))return;try{await fsReq('/nicks/'+ACT.login.toLowerCase()+'?updateMask.fieldPaths=uid&updateMask.fieldPaths=nick&updateMask.fieldPaths=login&updateMask.fieldPaths=avatar',{method:'PATCH',body:JSON.stringify(fsBody({uid:ACT.uid,nick:ACT.nick||ACT.login,login:ACT.login,avatar:ACT.avatar||''}))});ACT.nkOk=1;ACT.nkAv=ACT.avatar||'';ACT.nkN=ACT.nick||ACT.login;save()}catch(e){}}
 async function frSeen(){if(!ACT||LOCK||document.hidden)return;try{await fsReq('/nicks/'+ACT.login.toLowerCase()+'?updateMask.fieldPaths=seen&updateMask.fieldPaths=ing',{method:'PATCH',body:JSON.stringify(fsBody({seen:Date.now(),ing:''}))})}catch(e){}}
 async function frLoad(force){if(!ACT||LOCK||FRS.busy)return;if(!force&&Date.now()-FRS.t<20000)return;FRS.busy=1;FRS.t=Date.now();
  try{await frNickDoc();const[fl,inc,out]=await Promise.all([frQuery('friends','u','ARRAY_CONTAINS',ACT.uid),frQuery('freq','to','EQUAL',ACT.uid),frQuery('freq','from','EQUAL',ACT.uid)]);
   FRS.list=fl.map(d=>{const o=d.a===ACT.uid?'b':'a';return{uid:d[o],nick:d[o+'n']||'Друг',id:d._id}}).sort((x,y)=>x.nick.localeCompare(y.nick));FRS.inc=inc;FRS.out=out;FRS.err='';
-  const ids=FRS.list.map(f=>f.uid).slice(0,30);if(ids.length){try{const L=await frQuery('nicks','uid','IN',ids);for(const d of L){FRS.av[d.uid]=d.avatar||'';FRS.seen[d.uid]=+d.seen||0;FRS.lg[d.uid]=d.login||d._id;FRS.ing[d.uid]=d.ing||'';FRS.ingn[d.uid]=d.ingn||'';const f=FRS.list.find(x=>x.uid===d.uid);if(f&&d.nick)f.nick=d.nick}}catch(e){}}
- }catch(e){FRS.err=errText(e)}FRS.busy=0;paintMe();if(!LOCK&&(AT==='me'||AT==='u')&&!(document.activeElement&&/^(fr_in|bio|pw[012])$/.test(document.activeElement.id)))drawAcc();if(MD)mdShow();renderRail()}
+  const ids=FRS.list.map(f=>f.uid).slice(0,30);if(ids.length){try{const L=await frQuery('nicks','uid','IN',ids);for(const d of L){FRS.av[d.uid]=d.avatar||'';FRS.seen[d.uid]=+d.seen||0;FRS.lg[d.uid]=d.login||d._id;FRS.ing[d.uid]=d.ing||'';FRS.ingn[d.uid]=d.ingn||'';FRS.pt[d.uid]=d.pt&&typeof d.pt==='object'?d.pt:{};const f=FRS.list.find(x=>x.uid===d.uid);if(f&&d.nick)f.nick=d.nick}}catch(e){}}
+ }catch(e){FRS.err=errText(e)}FRS.busy=0;try{frNotify()}catch(e){}paintMe();if(!LOCK&&(AT==='me'||AT==='u')&&!(document.activeElement&&/^(fr_in|bio|pw[012])$/.test(document.activeElement.id)))drawAcc();if(MD)mdShow();renderRail();infoRefresh()}
 async function frAdd(){const i=$('fr_in'),e=$('fr_e'),l=(i.value||'').trim().toLowerCase();FRS.msg='';
  if(!/^[a-z0-9_]{3,16}$/.test(l)){e.textContent='Введи логин друга (латиница, цифры, _).';return}if(l===ACT.login.toLowerCase()){e.textContent='Это твой логин 🙂';return}e.textContent='Ищу…';
  try{let d;try{d=fsDoc(await fsReq('/nicks/'+l))}catch(x){if(x.code==='NOT_FOUND'){e.textContent='Игрок с таким логином не найден. Пусть он один раз зайдёт в свой аккаунт в лаунчере.';return}throw x}
@@ -725,7 +754,7 @@ async function frUnfriend(uid){const f=(FRS.list||[]).find(x=>x.uid===uid);if(!f
 function friendsView(){const L=FRS.list,on=L?L.filter(f=>frOn(f.uid)).length:0;
  let b='<div class="box"><h4>Друзья'+(L?' <small>'+L.length+'</small>':'')+(on?' <small class="onl">· '+on+' в сети</small>':'')+'</h4>';
  if(L===null)b+='<p class="meta">Загрузка…</p>';else if(!L.length)b+='<p class="meta">Пока никого. Добавь друга по логину.</p>';
- else b+=L.slice().sort((x,y)=>frRank(y.uid)-frRank(x.uid)||x.nick.localeCompare(y.nick)).map(f=>'<div class="fcard'+fcls(f.uid)+'" onclick="openUser(\''+f.uid+'\')">'+avHtml({avatar:FRS.av[f.uid],nick:f.nick})+'<span><b>'+esc(f.nick)+'</b><small>'+esc(ftxt(f.uid))+'</small></span><button class="ghost sm" onclick="event.stopPropagation();openUser(\''+f.uid+'\')">Профиль</button></div>').join('');
+ else b+=frSecs(L,f=>'<div class="fcard'+fcls(f.uid)+'" onclick="openUser(\''+f.uid+'\')">'+avHtml({avatar:FRS.av[f.uid],nick:f.nick})+'<span><b>'+esc(f.nick)+'</b><small>'+esc(ftxt(f.uid))+'</small></span><button class="ghost sm" onclick="event.stopPropagation();openUser(\''+f.uid+'\')">Профиль</button></div>');
  b+='</div>';
  let a='<div><div class="box"><h4>Добавить друга</h4><p class="meta">Твой логин: <b style="color:var(--tx)">'+esc(ACT.login)+'</b> — скажи его другу.</p><div class="fadd"><input id="fr_in" maxlength="16" placeholder="Логин друга" autocomplete="off" autocapitalize="off" onkeydown="if(event.key===\'Enter\')frAdd()"><button onclick="frAdd()">Добавить</button></div><div class="err ok" id="fr_e">'+esc(FRS.msg)+'</div>'+(FRS.err?'<div class="err">'+esc(FRS.err)+'</div>':'')+'</div>';
  if(FRS.inc.length)a+='<div class="box"><h4>Заявки <span class="bdg">'+FRS.inc.length+'</span></h4>'+FRS.inc.map(q=>'<div class="prow"><span><b>'+esc(q.fromNick)+'</b> хочет дружить</span><button onclick="frAccept(FRS.inc.find(z=>z._id===\''+q._id+'\'))">Принять</button><button class="ghost" onclick="frDel(\'freq/'+q._id+'\')">Нет</button></div>').join('')+'</div>';
@@ -811,7 +840,7 @@ setInterval(chatPoll,4000);
 async function chatSend(){const i=$('chi');if(!i||muted())return;const v=i.value.trim();if(!v)return;if(Date.now()-(chatSend.t||0)<2500){toast('Не так быстро');return}chatSend.t=Date.now();i.value='';
  try{await fsReq('/chat',{method:'POST',body:JSON.stringify(fsBody({uid:ACT.uid,login:ACT.login,nick:ACT.nick||ACT.login,text:v.slice(0,400),ts:Date.now()}))});while(chatPoll.b)await new Promise(r=>setTimeout(r,100));await chatPoll(1)}catch(e){i.value=v;toast(errText(e))}}
 
-setInterval(()=>{if(ACT&&!LOCK&&!document.hidden){frSeen();frLoad()}},45000);
+setInterval(()=>{if(ACT&&!LOCK&&!document.hidden){frSeen();frLoad()}},45000);setInterval(()=>{if(ACT&&!LOCK&&!document.hidden)frLoad()},25000);
 setTimeout(()=>{frSeen();frLoad(1);grLoad()},2500);
 setInterval(()=>{if(ACT&&!LOCK&&!document.hidden){ptSync();grLoad()}},120000);
 addEventListener('pageshow',()=>{if(ACT&&!LOCK){ptSync();if(GAMES.length)renderGames()}});
