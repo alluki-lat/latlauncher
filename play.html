@@ -21,15 +21,23 @@
  }
  function get(p){return tok().then(function(t){return fetch(DOC+p,{headers:{Authorization:'Bearer '+t}})}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})}
  function str(d,k){var f=d.fields&&d.fields[k];return f?(f.stringValue!=null?f.stringValue:f.integerValue!=null?f.integerValue:''):''}
+ function arr(d,k){var f=d.fields&&d.fields[k];return f&&f.arrayValue?(f.arrayValue.values||[]):[]}
+ function mp(v){var o={},f=v.mapValue&&v.mapValue.fields||{};for(var k in f){var x=f[k];o[k]=x.stringValue!=null?x.stringValue:x.integerValue!=null?+x.integerValue:null}return o}
+ function blob(u){var i=u.indexOf(','),h=u.slice(5,i),t=h.split(';')[0]||'application/octet-stream',s=u.slice(i+1);if(!/;base64/.test(h))return new Blob([decodeURIComponent(s)],{type:t});var bin=atob(s),a=new Uint8Array(bin.length);for(var j=0;j<bin.length;j++)a[j]=bin.charCodeAt(j);return new Blob([a],{type:t})}
+ function chunks(base,n){var P=[];for(var i=0;i<Math.max(1,n);i++)P.push(get('/gamefiles/'+base+'_'+i));return Promise.all(P).then(function(L){return L.map(function(d){return str(d,'d')}).join('')})}
+ var FILES=[];
  get('/games/'+id).then(function(m){
-  var n=Math.max(1,+str(m,'chunks')||1),title=str(m,'title');if(title)document.title=title;
-  box.textContent='Загрузка «'+(title||id)+'»…';
-  var P=[];for(var i=0;i<n;i++)P.push(get('/gamefiles/'+id+'_'+i));
-  return Promise.all(P);
+  var title=str(m,'title');if(title)document.title=title;
+  var only=arr(m,'only').map(function(v){return String(v.stringValue||'').toLowerCase()});
+  FILES=arr(m,'files').map(mp).filter(function(f){return f.n&&f.k});
+  var ok=!only.length||only.indexOf(String(acc.login||'').toLowerCase())>=0?Promise.resolve():get('/grants/'+id+'_'+acc.uid).then(function(){},function(){throw new Error('priv')});
+  return ok.then(function(){box.textContent='Загрузка «'+(title||id)+'»…';return Promise.all([chunks(id,+str(m,'chunks')||1)].concat(FILES.map(function(f){return chunks(id+'_x'+f.k,+f.c||1)})))});
  }).then(function(parts){
-  var html=parts.map(function(d){return str(d,'d')}).join('');
+  var html=parts[0],map={};
   if(!/<script|<body|<html/i.test(html)){fail('Файл игры пустой или повреждён.');return}
-  document.open();document.write(/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,function(m){return m+NZH}):NZH+html);document.close();
- }).catch(function(e){fail(String(e.message)==='auth'?'Вход устарел — открой лаунчер и войди заново.':'Не удалось загрузить игру. Проверь интернет.')});
+  FILES.forEach(function(f,ix){try{var url=URL.createObjectURL(blob(parts[ix+1]));map[f.n]=url;var e=f.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),re=new RegExp('(["\'(=])((?:\\.{0,2}/)?(?:[^"\'()\\s<>]*/)?)'+e+'(?=["\')\\s>])','g');html=html.replace(re,function(_,a){return a+url})}catch(x){}});
+  var inj=NZH+(FILES.length?'<script>window.LATFILES='+JSON.stringify(map)+'<\/script>':'');
+  document.open();document.write(/<head[^>]*>/i.test(html)?html.replace(/<head[^>]*>/i,function(m){return m+inj}):inj+html);document.close();
+ }).catch(function(e){fail(String(e.message)==='priv'?'Это приватная игра. Попроси автора пригласить тебя.':String(e.message)==='auth'?'Вход устарел — открой лаунчер и войди заново.':'Не удалось загрузить игру. Проверь интернет.')});
 })();
 </script></body></html>
