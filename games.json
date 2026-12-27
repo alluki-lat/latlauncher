@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 144
+    "version": 145
   },
   "games": [
     {
@@ -130,20 +130,20 @@
     {
       "id": "wildhex",
       "title": "Wildhex",
-      "tagline": "Low poly шутер от третьего лица: 3 на 3 на линиях и осада зачарованного леса. Боты и комнаты по ссылке",
+      "tagline": "Low poly шутер от третьего лица: 3 на 3 на линиях и осада зачарованного леса. Боты и онлайн с друзьями",
       "author": "null_zxc",
       "path": "games/wildhex/index.html",
-      "version": 1,
-      "updated": "2026-12-26",
+      "version": 2,
+      "updated": "2026-12-27",
       "color": "#ff8a3c",
       "notes": [
-        "Новая игра: герои Selva, Wilson, Stoffer и Ford, режимы 3 на 3 и Осада, онлайн с друзьями по ссылке"
+        "Игра теперь по приглашению: друга зови кнопкой «Пригласить друга»",
+        "Герои Selva, Wilson, Stoffer и Ford, режимы 3 на 3 и Осада"
       ],
       "icon": "games/wildhex/icon.jpg",
       "only": [
         "null_zxc"
-      ],
-      "link": true
+      ]
     }
   ]
 }

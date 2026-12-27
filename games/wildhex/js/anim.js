@@ -1,5 +1,5 @@
 // Wildhex — анимация кодом: бег, стойки, удары, смерть. Углы: отрицательный X поднимает руку или ногу вперёд.
-import { F } from './data.js?v=1';
+import { F } from './data.js?v=2';
 const { sin, cos, max, min, abs, PI, exp } = Math, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ease = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
 const DUR = { m0: .4, m1: .4, m2: .6, thr: .4, cast: .45, cast2: .65, bow: .3, bolt: .2, gun: .45, slam: .55, a: .55, c: .9, stomp: 1.3, fuse: .6, chg: .72, dash: .25, jump2: .4, leap: .6 };
 export const actDur = a => DUR[a] || .4;

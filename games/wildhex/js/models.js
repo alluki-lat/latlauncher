@@ -1,6 +1,6 @@
 // Wildhex — low poly модели. Всё собирается кодом из простых тел с цветом в вершинах.
 import * as T from '../three.module.min.js?v=160';
-import { rng } from './map.js?v=1';
+import { rng } from './map.js?v=2';
 
 export const UNI = { t: { value: 0 }, rim: { value: new T.Color('#88aaff') } };
 const _m = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _p = new T.Vector3(), _s = new T.Vector3(), _c = new T.Color(), _c2 = new T.Color();

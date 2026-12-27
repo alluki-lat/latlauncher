@@ -1,5 +1,5 @@
 // Wildhex — эффекты: осколки, кольца, молнии, снаряды, зоны
-import { T, Geo, lit, G } from './models.js?v=1';
+import { T, Geo, lit, G } from './models.js?v=2';
 const m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), s3 = new T.Vector3(), col = new T.Color(), Y = new T.Vector3(0, 1, 0), d3 = new T.Vector3(), R = (a = 1) => (Math.random() - .5) * 2 * a;
 const RING = new T.RingGeometry(.9, 1, 32).rotateX(-Math.PI / 2), DISC = new T.CircleGeometry(1, 32).rotateX(-Math.PI / 2), BALL = new T.IcosahedronGeometry(1, 1), DOME = new T.SphereGeometry(1, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2), CYL = new T.CylinderGeometry(1, 1, 1, 24, 1, true).translate(0, .5, 0), BOX = new T.BoxGeometry(1, 1, 1);
 // Дуга удара: острый хвост, широкая голова

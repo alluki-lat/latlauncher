@@ -1,6 +1,6 @@
 // Прогон баланса Wildhex ботами: node balance.mjs arena|siege [матчей] [сложность 0-2] [героев в осаде 1-3]
-import { Sim } from '../../games/wildhex/js/sim.js?v=1';
-import { HEROES } from '../../games/wildhex/js/data.js?v=1';
+import { Sim } from '../../games/wildhex/js/sim.js?v=2';
+import { HEROES } from '../../games/wildhex/js/data.js?v=2';
 const mode=process.argv[2]||'arena', N=+process.argv[3]||3, diff=+(process.argv[4]??1), np=+process.argv[5]||3;
 let W=[0,0,0]; const agg=HEROES.map(()=>({n:0,k:0,d:0,a:0,dd:0,dt:0,tot:0,w:0})); let tt=0;
 for(let g=0;g<N;g++){

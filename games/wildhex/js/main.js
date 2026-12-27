@@ -1,14 +1,15 @@
 // Wildhex — запуск, управление, игровой цикл, комнаты
-import { VER, F, OWN, HEROES, TEAM, TOW, TI, MON, BOONS, boonById, itemById } from './data.js?v=1';
-import { GMap } from './map.js?v=1';
-import { Sim } from './sim.js?v=1';
-import { heroStep, newCtl, blankInp, useOf } from './hero.js?v=1';
-import { View, clampP } from './view.js?v=1';
-import { T, lit } from './models.js?v=1';
-import { poseHero } from './anim.js?v=1';
-import { Room, Mir, snap, cleanNick } from './net.js?v=1';
-import * as A from './audio.js?v=1';
-import { $, esc, toast, show, open, IC, ICO, UPK, Hud, drawMenu, drawRoom, drawJoin, drawSet, drawHelp, drawShop, setTab, table } from './ui.js?v=1';
+import { VER, F, OWN, HEROES, TEAM, TOW, TI, MON, BOONS, boonById, itemById } from './data.js?v=2';
+import { GMap } from './map.js?v=2';
+import { Sim } from './sim.js?v=2';
+import { heroStep, newCtl, blankInp, useOf } from './hero.js?v=2';
+import { View, clampP } from './view.js?v=2';
+import { T, lit } from './models.js?v=2';
+import { poseHero } from './anim.js?v=2';
+import { Room, Mir, snap, cleanNick } from './net.js?v=2';
+import * as A from './audio.js?v=2';
+import { access, HOME } from './access.js?v=2';
+import { $, esc, toast, show, open, IC, ICO, UPK, Hud, drawMenu, drawRoom, drawJoin, drawSet, drawHelp, drawShop, setTab, table } from './ui.js?v=2';
 
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
 const touch = matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints > 1 && !matchMedia('(pointer:fine)').matches), acc = LS.get('medieval-acc', null);
@@ -178,7 +179,7 @@ const tEnd = e => { for (const t of e.changedTouches) { if (t.identifier === sti
 // ───────── кнопки меню и окон ─────────
 const link = () => location.origin + location.pathname + '?r=' + (G.room ? G.room.code : '');
 function copy() { const l = link(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Ссылка скопирована')).catch(() => { toast('Ссылка: ' + l, 8) }) }
-function home() { if (APP) { location.href = location.origin + location.pathname.replace(/games\/.*$/, '') + '?closewin=1'; return } let h = '../../'; try { h = localStorage.getItem('lat.home') || h } catch (e) { } location.href = h }
+function home() { if (APP) { location.href = location.origin + location.pathname.replace(/games\/.*$/, '') + '?closewin=1'; return } let h = HOME; try { h = localStorage.getItem('lat.home') || h } catch (e) { } location.href = h }
 const ACTS = {
   play: () => { G.host = 1; G.lob = mkLob(); G.room = null; startHost() }, room: () => drawJoin(), create: hostRoom, join: () => joinRoom($('jc').value), copy, share: () => navigator.share({ title: 'Wildhex', text: 'Заходи в мою комнату', url: link() }).catch(() => { }), start: startHost, leave: leaveRoom,
   team: () => { if (G.host) { const s = G.lob.slots[0], t = 1 - s.tm; if (inTeam(t) < 3) { s.tm = t; s.ty = freeHero(t, s.ty, 1) } lobOut() } else G.room.send({ t: 'set', team: 1 }) }, help: () => { if (G.on) G.ui = 'help'; $('dlg')._h = null; drawHelp(touch) }, set: () => { if (G.on) G.ui = 'set'; $('dlg')._h = null; drawSet(S) },
@@ -196,12 +197,15 @@ addEventListener('resize', () => { G.view && G.view.size(); hud && hud.size(); i
 function remake() { const o = $('cv'), n = o.cloneNode(); const L = G.view; L.stop(); L.r.dispose(); o.replaceWith(n); bindCv(n); G.view = new View(n, +S.q); stageOn() }
 function bindCv(c) { c.addEventListener('mousedown', e => { A.unlock(); if (!G.on || G.ui || touch) return; if (!locked()) { lock(); return } if (e.button === 0) mb |= 1; if (e.button === 2) { mb |= 2; G.inp.altE = 1 } }) }
 
-// ───────── запуск ─────────
-const bar = (p, t) => { $('lb').style.width = p + '%'; if (t) $('lt').textContent = t };
+// ───────── доступ и запуск ─────────
+const GATE_T = { login: ['Игра по приглашению', 'Войди в свой аккаунт в LAT Launcher и открой Wildhex оттуда.'], inv: ['Игра по приглашению', 'На твоём аккаунте её пока нет. Попроси друга, у которого есть Wildhex: в лаунчере у игры есть кнопка «Пригласить друга».'], net: ['Не получилось проверить доступ', 'Проверь интернет и обнови страницу.'] };
+function gate(why) { if (G.no) return; if (G.room) { const r = G.room; G.room = null; r.close() } if (G.on) toMenu(); G.no = 1; stageOff(); A.music(''); show('menu', 0); show('dlg', 0); let l = $('load'); if (!l) { l = document.createElement('div'); l.id = 'load'; document.body.append(l) } const t = GATE_T[why]; l.innerHTML = `<h1>Wildhex</h1><h2>${t[0]}</h2><p style="max-width:460px">${t[1]}</p><button class="go" data-a="home">В лаунчер</button>`; window.WH_OK = 1 }
+// Код комнаты из ссылки переживает вход в лаунчер в этой же вкладке
+const RK = 'wildhex.r', roomArg = () => { let c = new URLSearchParams(location.search).get('r'); if (c) history.replaceState(null, '', location.pathname); try { if (c) sessionStorage.setItem(RK, JSON.stringify([c, Date.now()])); else { const q = JSON.parse(sessionStorage.getItem(RK) || 'null'); if (q && Date.now() - q[1] < 18e5) c = q[0] } } catch (e) { } return c };
+const bar = (p, t) => { if (G.no) return; $('lb').style.width = p + '%'; if (t) $('lt').textContent = t };
 (async () => {
-  bar(35); await new Promise(r => setTimeout(r, 20)); try { G.view = new View($('cv'), +S.q) } catch (e) { $('lt').textContent = 'Браузер не смог включить 3D (WebGL). Попробуй другой браузер или включи аппаратное ускорение.'; window.WH_OK = 1; return }
-  hud = new Hud(G); bar(60, 'Развожу костёр…'); await new Promise(r => setTimeout(r, 20)); stageOn(); bar(85); try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) } catch (e) { } stageStep(.016); toMenu(); window.WH_OK = 1; $('load').remove(); requestAnimationFrame(frame);
-  try { const L = LS.get('wildhex.lnk', 0); localStorage.setItem('wildhex.lnk', '1'); const o = LS.get('lat.lnk', {}); if (!o.wildhex) { o.wildhex = 1; LS.set('lat.lnk', o) } } catch (e) { }
-  const r = new URLSearchParams(location.search).get('r'); if (r) { history.replaceState(null, '', location.pathname); joinRoom(r) }
+  const code = roomArg(), acc = access(gate); bar(35); await new Promise(r => setTimeout(r, 20)); try { G.view = new View($('cv'), +S.q) } catch (e) { $('lt').textContent = 'Браузер не смог включить 3D (WebGL). Попробуй другой браузер или включи аппаратное ускорение.'; window.WH_OK = 1; return }
+  hud = new Hud(G); bar(60, 'Развожу костёр…'); await new Promise(r => setTimeout(r, 20)); if (G.no) return; stageOn(); bar(85); try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) } catch (e) { } const why = await acc; if (why) gate(why); if (G.no) { stageOff(); return } stageStep(.016); toMenu(); window.WH_OK = 1; $('load').remove(); requestAnimationFrame(frame);
+  try { sessionStorage.removeItem(RK) } catch (e) { } if (code) joinRoom(code);
 })();
 window.WH = { G, S, M, A, Sim, step };
