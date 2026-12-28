@@ -1,7 +1,7 @@
 // случайные действия игроков: партия не должна падать
 import fs from 'fs'; const R = fs.existsSync(new URL('./game/js/map.js', import.meta.url)) ? './game/js/' : '../../games/volier-8/js/', { GMap } = await import(R + 'map.js'), { Sim } = await import(R + 'sim.js'), { SEC, snap, Mir } = await import(R + 'net.js'), { ITEMS, UPS, CMD } = await import(R + 'data.js');
 const A = process.argv[2] || './out/', J = f => JSON.parse(fs.readFileSync(A + f)), mk = () => ({ yard: new GMap(J('yard.json'), 'yard'), lab: new GMap(J('lab.json'), 'lab'), pad: new GMap(J('pad.json'), 'pad') });
-const r = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], junk = () => pick([undefined, null, NaN, Infinity, -1, 1e9, '', 'x', {}, [], '__proto__', 0, 1, 5]); const names = ['buy', 'sell', 'up', 'ready', 'em', 'col', 'place', 'prog', 'pick', 'throw', 'self', 'sig', 'use', 'rope', 'knock', 'taunt', 'next', 'lamp', 'zzz'];
+const r = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], junk = () => pick([undefined, null, NaN, Infinity, -1, 1e9, '', 'x', {}, [], '__proto__', 0, 1, 5]); const names = ['gag', 'buy', 'sell', 'up', 'ready', 'em', 'col', 'place', 'prog', 'pick', 'throw', 'self', 'sig', 'use', 'rope', 'knock', 'taunt', 'next', 'lamp', 'zzz'];
 let n = 0, bad = {}; for (let g = 0; g < +(process.argv[3] || 4); g++) {
   const M = mk(), S = new Sim(M); S.bots = 3; const p = S.addPlayer('Я', 0); S.fill(); S.setPh('lab'); const C = new Mir(mk()); C.me = 99; for (const k in SEC) C.sec(k, JSON.parse(JSON.stringify(SEC[k](S))));
   for (let i = 0; i < 42000; i++) {

@@ -44,6 +44,7 @@ export class GMap {
       for (const c of S) { const d = dist(c, x, z); if (d > 1.25) continue; if (c.door) { if (d < .45) this.DC[k] = c.door.i; continue } if (c.y0 < g + 1.2 && c.y1 > g + .4) { if (d < .30) w = 0; else if (d < .55 && w) w = 2 } if (c.f === 1 && c.y1 > 1) { if (d < .4) m = m ? 5 : 0 } else if (c.y0 < 1.3 && c.y1 > 1.15) { if (d < .46) m = 0; else if (d < 1.1 && m) m = Math.max(m, 3) } else if (c.y0 < .5 && c.y1 > .5 && d < .2 && m) m = Math.max(m, 2); if (d <= .02 && c.y1 > 1.15 && c.y1 < 9.2 && !(c.f === 1) && Math.max(Math.abs(c.x), Math.abs(c.z)) < 44) this.RH[k] = Math.max(this.RH[k], c.y1); if (d < .25 && c.y0 > 1.3) this.SKY[k] = 0 }
       this.W[k] = w; this.M[k] = m
     }
+    this.roofs = []; for (let j = 3; j < NG - 3; j++) for (let i = 3; i < NG - 3; i++) { const k = j * NG + i, h = this.RH[k]; if (h < 2.1 || h > 6.5) continue; let ok = 1; for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) if (Math.abs(this.RH[k + a + b * NG] - h) > .4) { ok = 0; break } if (ok) this.roofs.push(k) }
   }
   cell(x, z) { const i = Math.max(0, Math.min(NG - 1, Math.floor((x + NH) / NC))), j = Math.max(0, Math.min(NG - 1, Math.floor((z + NH) / NC))); return j * NG + i }
   cx(k) { return -NH + (k % NG + .5) * NC } cz(k) { return -NH + ((k / NG | 0) + .5) * NC }
