@@ -18,7 +18,7 @@ export async function pack(name) {
     g.setIndex(new T.BufferAttribute(m.is === 2 ? new Uint16Array(b, o + m.ix, m.i) : new Uint32Array(b, o + m.ix, m.i), 1)); g.boundingBox = new T.Box3(V3(...m.lo), V3(m.lo[0] + m.ex[0], m.lo[1] + m.ex[1], m.lo[2] + m.ex[2])); g.boundingSphere = g.boundingBox.getBoundingSphere(new T.Sphere()); G[m.n] = g
   } return { G, h }
 }
-const TL = new T.TextureLoader(), TX = {}; export const loads = [];
+export const TX = {}; export const loads = [];
 export function tex(name, srgb = 0, rep = 0, q = Q.tex) { const k = name + q; if (TX[k]) return TX[k]; need++; const t = TX[k] = new T.Texture(); loads.push(new Promise(ok => { const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; step(1); ok() }; im.onerror = () => { step(1); ok() }; im.src = A + name + q + '.webp' + VQ })); t.flipY = false; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Q.aniso; return t }
 export const json = async n => { need++; const j = await (await fetch(A + n + '.json' + VQ)).json(); step(1); return j };
 // ── материалы ──
@@ -80,4 +80,6 @@ export function init(cv) {
 }
 export function resize() { const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight), d = Math.min(devicePixelRatio || 1, Q.dpr) * dprK; R.setPixelRatio(d); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); post && post.size(Math.round(w * d), Math.round(h * d)) }
 export function setScale(k) { k = Math.max(.55, Math.min(1, k)); if (Math.abs(k - dprK) > .04) { dprK = k; resize() } }
+// прогрев: шейдер зависит от того, куда рисуем, поэтому собираем их для настоящего буфера, иначе всё соберётся заново уже в игре
+export function warm() { R.setRenderTarget(post ? post.rt : null); R.compile(scene, cam); R.setRenderTarget(null) }
 export function render() { R.info.reset(); if (post) post.render(scene, cam); else { R.toneMappingExposure = PF.uExp.value * .95; R.setRenderTarget(null); R.render(scene, cam) } }

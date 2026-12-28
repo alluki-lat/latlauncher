@@ -1,5 +1,5 @@
 // Вольер 8 — робот и клон: скелет, позы, походка с опорой ног, лицо на экране
-import { T, uni, patch, U, Q } from './gfx.js?v=2';
+import { T, uni, patch, U, Q } from './gfx.js?v=3';
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, cl = (x, a, b) => x < a ? a : x > b ? b : x, mixf = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x) };
 // номера чисел позы
 const N = ['px', 'py', 'pz', 'hx', 'hy', 'hz', 'sx', 'sy', 'sz', 'nx', 'ny', 'nz', 'ax', 'ay', 'az', 'ae', 'aw', 'ai', 'af', 'bx', 'by', 'bz', 'be', 'bw', 'bi', 'bf', 'lx', 'ly', 'lz', 'lp', 'lq', 'rx', 'ry', 'rz', 'rp', 'rq', 'rox', 'roy', 'roz', 'rx2'], I = {}; N.forEach((k, i) => I[k] = i); const NP = N.length;

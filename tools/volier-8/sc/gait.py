@@ -1,0 +1,8 @@
+# походка числами: сколько шагов делает каждая лапа и насколько отстаёт от дома. python3 t.py gait 480 300 "dict(dt=1/60)"
+A = eval(sys.argv[4]) if len(sys.argv) > 4 else {}
+with sync_playwright() as pw:
+    b = chrome(pw); p = page(b, 'q=0&t=1'); ready(p); p.evaluate('()=>{V8.stop=1;V8.cfg.seen=1;V8.play()}')
+    p.evaluate('()=>{const G=V8.G;G.setPh("prep")}'); adv(p, 1.0); p.evaluate('()=>{const G=V8.G;G.mut=[];G.wx="moon";G.setPh("hunt")}'); adv(p, 13)
+    r = p.evaluate("""(a)=>{const G=V8.G,m=G.M[0],me=G.by(V8.me),R=V8.X.R;R.render=()=>{};G.pt=20;me.mhp=me.hp=1e6;G.P.forEach((q,i)=>{if(q!==me){q.x=40;q.z=40+i;q.st='obs';q.dead=1}});m.x=-20;m.z=8;m.yaw=1.57;me.x=4;me.z=8;me.y=G.map.ter(4,8);me.st='ok';m.st='chase';m.t=0;m.tgt=me.id;m.lx=me.x;m.lz=me.z;m.cd=9;m.roarT=G.now;const L=[],g=()=>V8.VW.mons.get(m.id);let n=[0,0,0,0,0,0,0,0],was=[],mx=0;
+      for(let i=0;i<a.n;i++){V8.run(a.dt);const r=g(),F=r.F;const c=Math.cos(r.Y),s=Math.sin(r.Y),H=[[1.60,2.50],[2.62,1.02],[2.72,-.80],[2.02,-2.60]];const e=F.map((f,k)=>{const sd=k<4?1:-1,h=H[k%4],hx=h[0]*sd*r.q[24]||h[0]*sd,hz=h[1];return Math.hypot(f.x-(m.x+h[0]*sd*c+hz*s),f.z-(m.z-h[0]*sd*s+hz*c))});F.forEach((f,k)=>{if(f.st&&!was[k])n[k]++;was[k]=f.st});mx=Math.max(mx,...e);if(i%a.k===0)L.push(m.st+' t'+m.t.toFixed(2)+' v'+Math.hypot(r.vx,r.vz).toFixed(1)+' x'+m.x.toFixed(1)+' dt '+a.dt.toFixed(3)+' | '+F.map((f,k)=>(f.st?'↑':'·')+(f.st?f.t.toFixed(1):'')+' '+e[k].toFixed(1)).join('  '))}
+      return {L,n,mx}}""", {**{'dt': 1/60, 'n': 72, 'k': 3}, **A}); print('\n'.join(r['L'])); print('шагов', r['n'], 'макс. отставание', round(r['mx'], 2)); b.close()

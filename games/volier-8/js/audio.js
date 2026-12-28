@@ -1,5 +1,5 @@
 // Вольер 8 — звук: пакет mp3, объём по расстоянию и стороне, петли, голоса роботов
-import { VQ } from './gfx.js?v=2';
+import { VQ } from './gfx.js?v=3';
 let AC = null, H = null, B = null, base = 0, MG, SG, MUS; const D = {}, L = {}; export const vol = { m: .8, mus: .55 }; const E = { x: 0, y: 0, z: 0, rx: 1, rz: 0 };
 export async function load() { B = await (await fetch('a/snd.bin' + VQ)).arrayBuffer(); const n = new DataView(B).getUint32(0, true); H = JSON.parse(new TextDecoder().decode(new Uint8Array(B, 4, n))); base = 4 + n }
 export function start() { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (!C || !H) return; AC = new C(); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 7; lim.connect(AC.destination); MG = AC.createGain(); MG.gain.value = vol.m; MG.connect(lim); SG = AC.createGain(); SG.connect(MG); MUS = AC.createGain(); MUS.gain.value = vol.mus; MUS.connect(MG); for (const k of Object.keys(H)) get(k) } if (AC.state === 'suspended') AC.resume().catch(() => { }) }

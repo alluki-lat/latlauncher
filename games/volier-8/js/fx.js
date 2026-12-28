@@ -1,6 +1,6 @@
 // Вольер 8 — частицы, следы, вспышки, буря
-import { T, U, Q, PF, patch, scene, cam } from './gfx.js?v=2';
-import { W } from './world.js?v=2';
+import { T, U, Q, PF, patch, scene, cam } from './gfx.js?v=3';
+import { W } from './world.js?v=3';
 const rnd = (a, b) => a + Math.random() * (b - a), PI = Math.PI; let A, B, mote, storm, foot, fi = 0; export const lit = { c: new T.Color(1, 1, 1) }; const smokes = [], beams = [], foams = new Map(), tmp = new T.Object3D(), C1 = new T.Color;
 function atlas() {
   const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), P = (i, f) => { x.save(); x.translate((i % 4) * 128 + 64, (i >> 2) * 128 + 64); f(x); x.restore() }, rad = (x, r, L) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, r); L.forEach(([p, a]) => g.addColorStop(p, `rgba(255,255,255,${a})`)); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill() };

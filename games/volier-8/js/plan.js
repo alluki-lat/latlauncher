@@ -1,9 +1,9 @@
 // Вольер 8 — план вольера: карта, программа клона, готовые планы, проигрывание маршрута
-import { CMD, WAITS, MUT, WX, QUEST, qPay, TINT } from './data.js?v=2';
-import { icon } from './robot.js?v=2';
-import { VW, K } from './view.js?v=2';
-import * as AU from './audio.js?v=2';
-import { UI, $, esc, svg, fmt, my, myC, toast, closeWheel, CALM } from './ui.js?v=2';
+import { CMD, WAITS, MUT, WX, QUEST, qPay, TINT } from './data.js?v=3';
+import { icon } from './robot.js?v=3';
+import { VW, K } from './view.js?v=3';
+import * as AU from './audio.js?v=3';
+import { UI, $, esc, svg, fmt, my, myC, toast, closeWheel, CALM } from './ui.js?v=3';
 const sc = '<i class="sc a"></i><i class="sc b"></i><i class="sc c"></i><i class="sc d"></i>', dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), yardPh = G => G.ph === 'prep' || G.ph === 'hunt' || G.ph === 'evac';
 // цвет команды одинаков на карте, в программе и на кнопках
 export const CC = { go: '#2b7a72', run: '#c5341f', wait: '#8a6a17', lis: '#1d6f9c', sig: '#1d6f9c', noise: '#c26d0c', use: '#6b53a6', boom: '#a8820a' };

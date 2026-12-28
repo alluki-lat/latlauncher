@@ -1,11 +1,11 @@
 // Вольер 8 — интерфейс: меню, окна на клешне, склад, ведомость, экран в игре
-import { ITEMS, UPS, QUEST, qPay, EMO, TINT, calc, EAT } from './data.js?v=2';
-import { icon } from './robot.js?v=2';
-import { VW, proj } from './view.js?v=2';
-import * as AU from './audio.js?v=2';
-import { VQ, PF, TOUCH } from './gfx.js?v=2';
-import { openMap, closeMap, drawMap, panel } from './plan.js?v=2';
-export { openMap, closeMap, initMap, drawMap } from './plan.js?v=2';
+import { ITEMS, UPS, QUEST, qPay, EMO, TINT, calc, EAT } from './data.js?v=3';
+import { icon } from './robot.js?v=3';
+import { VW, proj } from './view.js?v=3';
+import * as AU from './audio.js?v=3';
+import { VQ, PF, TOUCH } from './gfx.js?v=3';
+import { openMap, closeMap, drawMap, panel } from './plan.js?v=3';
+export { openMap, closeMap, initMap, drawMap } from './plan.js?v=3';
 export const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const UI = { act: null, G: null, me: 0, win: '', map: 0, wheel: 0, sel: 0, mode: '', aim: 0, dead: 0, cb: {}, cfg: null, hsel: '' };
@@ -27,6 +27,8 @@ export const face = (c, st = 'ok', cls = '') => `<svg class="rb ${st} ${cls}" vi
 // клешня Палыча держит каждое окно
 const CLAW = '<div class="clw" aria-hidden="true"><i></i><svg viewBox="0 0 132 92"><path class="s" d="M60 0h12v18H60z"/><g class="f l"><path d="M50 36L26 46 14 66 26 90l9-5-7-19 9-12 18-8z"/></g><g class="f r"><path d="M82 36l24 10 12 20-12 24-9-5 7-19-9-12-18-8z"/></g><path class="s" d="M58 40h16l3 24-11 20-11-20z"/><path class="h" d="M42 16q0-5 5-5h38q5 0 5 5v20q0 9-9 9H51q-9 0-9-9z"/><path class="z" d="M48 45l12-34h9L57 45zM68 45l12-34h9L78 45z"/></svg></div>';
 const sc = '<i class="sc a"></i><i class="sc b"></i><i class="sc c"></i><i class="sc d"></i>', pic = k => `<img src="a/ic_${k}.webp${VQ}" alt="" draggable="false">`;
+// картинки вещей качаем, пока человек в меню: склад откроется сразу с ними
+const ICO = []; export const icons = () => setTimeout(() => { for (const k of ['clone', 'box', ...Object.keys(ITEMS)]) { const i = new Image(); i.src = 'a/ic_' + k + '.webp' + VQ; ICO.push(i) } }, 700);
 const pulse = (e, c, ms = 500) => { if (!e) return; e.classList.remove(c); void e.offsetWidth; e.classList.add(c); clearTimeout(e['t_' + c]); e['t_' + c] = setTimeout(() => e.classList.remove(c), ms) };
 // число плавно досчитывает до нового значения
 function count(e, to, pre = '$', ms = 520) { const from = e.n_ ?? to; e.n_ = to; if (from === to || CALM) { e.textContent = pre + to; return } const t0 = performance.now(), k = e.c_ = (e.c_ || 0) + 1; const f = t => { if (e.c_ !== k) return; const u = Math.min(1, (t - t0) / ms), q = 1 - (1 - u) ** 3; e.textContent = pre + Math.round(from + (to - from) * q); if (u < 1) requestAnimationFrame(f) }; requestAnimationFrame(f); pulse(e, to > from ? 'up' : 'dn', 450) }
@@ -160,10 +162,19 @@ function ekg(G, p, mo) {
 export function slots(G, p) { const L = []; const n = p.S.clones - myC().length; if (n > 0) L.push({ k: 'clone', n, t: 'Клон' }); for (const k in ITEMS) if (p.inv[k]) L.push({ k, n: p.inv[k], t: ITEMS[k].n }); return L }
 
 // ── подписи над миром ──
-function bubble(x, P, b, t) { x.font = '600 15px Golos'; const L = wrapT(x, b.s, 220), W = Math.max(...L.map(s => x.measureText(s).width)) + 24, H = L.length * 19 + 13, u = Math.min(1, (t - b.a) * 6), k = CALM ? 1 : 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2, o = Math.min(1, (b.t - t) * 6), y = P[1] - 34 - H / 2; x.save(); x.globalAlpha = o; x.translate(P[0] + (b.mim && Math.random() < .10 ? (Math.random() - .5) * 9 : 0), y + H / 2); x.scale(k, k); x.rotate(Math.sin(b.a * 9) * .03); x.translate(0, -H / 2); x.fillStyle = '#eef4ec'; x.strokeStyle = '#17201b'; x.lineWidth = 2.4; x.beginPath(); x.roundRect(-W / 2, -H / 2, W, H, 10); x.stroke(); x.fill(); x.beginPath(); x.moveTo(-7, H / 2 - 1); x.lineTo(1, H / 2 + 10); x.lineTo(8, H / 2 - 1); x.fill(); x.fillStyle = '#17201b'; L.forEach((s, i) => x.fillText(s, 0, (i - (L.length - 1) / 2) * 19 + 1)); x.restore() }
+// облачко не режется краем экрана, не прячется под панелями и не ложится на соседнее: отъезжает само, хвостик тянется к говорящему. Ушёл за край — гаснет
+let pnl = [], pnT = 0, bbs = []; const panels = () => { const n = performance.now(); if (n - pnT > 400) { pnT = n; pnl = ['tl', 'cl', 'qs', 'tr', 'tm'].map($).filter(e => e && e.offsetWidth && e.offsetHeight).map(e => e.getBoundingClientRect()) } return pnl };
+function bubble(x, P, b, t) {
+  const IW = innerWidth, off = Math.max(-P[0], P[0] - IW, 0), o = Math.min(1, (b.t - t) * 6, 1 - off / 90); if (o <= 0) return;
+  x.font = '600 15px Golos'; const L = wrapT(x, b.s, 220), W = Math.max(...L.map(s => x.measureText(s).width)) + 24, H = L.length * 19 + 13, w = W / 2, u = Math.min(1, (t - b.a) * 6), k = CALM ? 1 : 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2, in_ = v => Math.max(w + 10, Math.min(IW - w - 10, v));
+  let X = in_(P[0]), Y = Math.max(H + 10, P[1] - 34); const hit = r => Y - H < r.bottom + 6 && Y + 8 > r.top && X - w < r.right + 8 && X + w > r.left - 8;
+  for (const r of panels()) if (hit(r)) { const c = (r.left + r.right) / 2; if (c < IW * .36) X = in_(r.right + 8 + w); else if (c > IW * .64) X = in_(r.left - 8 - w); else Y = r.bottom + H + 8 }
+  for (const r of bbs) if (hit(r)) Y = r.top - 14 - H > 8 ? r.top - 14 : r.bottom + H + 14;
+  const dx = X - P[0], dy = Y - P[1]; if (b.ox === undefined) { b.ox = dx; b.oy = dy } b.ox += (dx - b.ox) * .22; b.oy += (dy - b.oy) * .22; X = in_(P[0] + b.ox); Y = P[1] + b.oy; bbs.push({ left: X - w, right: X + w, top: Y - H, bottom: Y }); const q = Math.max(18 - w, Math.min(w - 18, P[0] - X));
+  x.save(); x.globalAlpha = o; x.translate(X + (b.mim && Math.random() < .10 ? (Math.random() - .5) * 9 : 0), Y); x.scale(k, k); x.rotate(Math.sin(b.a * 9) * .03); x.translate(0, -H / 2); x.fillStyle = '#eef4ec'; x.strokeStyle = '#17201b'; x.lineWidth = 2.4; x.beginPath(); x.roundRect(-w, -H / 2, W, H, 10); x.stroke(); x.fill(); x.beginPath(); x.moveTo(q - 7, H / 2 - 1); x.lineTo(q + 1 + Math.sign(Math.round(P[0] - X - q)) * 7, H / 2 + 10); x.lineTo(q + 8, H / 2 - 1); x.fill(); x.fillStyle = '#17201b'; L.forEach((s, i) => x.fillText(s, 0, (i - (L.length - 1) / 2) * 19 + 1)); x.restore() }
 const tag = (x, P, s, c, D) => { x.font = '700 14px Golos'; x.globalAlpha = Math.max(.35, 1 - D / 42); x.lineWidth = 4; x.strokeStyle = '#0d1310b0'; x.strokeText(s, P[0], P[1] - 8); x.fillStyle = c; x.fillText(s, P[0], P[1] - 8); x.globalAlpha = 1 };
 export function overlay(G, p) {
-  const c = $('ov'), d = Math.min(2, devicePixelRatio || 1), w = Math.round(innerWidth * d), h = Math.round(innerHeight * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, innerWidth, innerHeight); if (UI.map) return; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; const t = VW.t, px = p ? p.x : 0, pz = p ? p.z : 0; if (p && p.st === 'grab') return;
+  const c = $('ov'), d = Math.min(2, devicePixelRatio || 1), w = Math.round(innerWidth * d), h = Math.round(innerHeight * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h } const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, innerWidth, innerHeight); if (UI.map) return; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; bbs = []; const t = VW.t, px = p ? p.x : 0, pz = p ? p.z : 0; if (p && p.st === 'grab') return;
   for (const q of G.P) { const r = VW.rigs.get(q.id); if (!r || !r.g.visible || !r.pos) continue; const P = proj(r.pos.x, r.pos.y + 1.72, r.pos.z), D = hyp(r.pos.x - px, r.pos.z - pz); if (!P[2]) continue; if (q.id !== UI.me && D < 40 && q.st !== 'dead') tag(x, P, q.nick, TINT[q.col], D); const b = VW.bub.get(q.id); if (b && b.t > t) bubble(x, P, b, t) }
   // подражает чужому голосу: подпись и реплика как у робота, а стоит там не он
   for (const m of G.M) { const b = VW.bub.get('m' + m.id); if (!b || b.t < t) continue; const P = proj(m.x, m.y + 1.72, m.z), D = hyp(m.x - px, m.z - pz); if (P[2] && D < 44) { tag(x, P, b.nick, TINT[b.col], D); bubble(x, P, b, t) } }

@@ -1,5 +1,5 @@
 // Вольер 8 — ИИ «Объекта 8»: слышит, видит, ищет, лезет через крыши, ломает двери
-import { WX, EAT } from './data.js?v=2';
+import { WX, EAT } from './data.js?v=3';
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a), hyp = Math.hypot;
 export const newBeast = (id, x, z, sc = 1) => ({ id, x, y: 0, z, yaw: 0, lay: 0, sc, st: 'pen', t: 0, tgt: 0, lx: x, lz: z, path: null, pi: 0, rt: 0, sp: 0, stun: 0, cd: 0, aw: {}, ign: {}, heard: null, frus: 0, lost: 0, roarT: -99, web: 4, pt: 0, leap: 0, wise: 0, fz: 0, vic: 0, stT: -99, mt: rnd(13, 24) });
 const ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x) };

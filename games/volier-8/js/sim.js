@@ -1,9 +1,9 @@
 // Вольер 8 — вся игра у хоста: фазы дня, клоны, оборудование, вертолёт, деньги
-import { START, MAXP, BOTN, ITEMS, UPS, calc, CMD, MUT, WX, QUEST, qPay, huntT, PAL, SAY, TAUNT, EMO, MIM, EAT } from './data.js?v=2';
-import { GMap } from './map.js?v=2';
-import { move, setFlags } from './ctl.js?v=2';
-import { newBeast, beastTick, hear, flashed } from './beast.js?v=2';
-import { botInit, botTick } from './bots.js?v=2';
+import { START, MAXP, BOTN, ITEMS, UPS, calc, CMD, MUT, WX, QUEST, qPay, huntT, PAL, SAY, TAUNT, EMO, MIM, EAT } from './data.js?v=3';
+import { GMap } from './map.js?v=3';
+import { move, setFlags } from './ctl.js?v=3';
+import { newBeast, beastTick, hear, flashed } from './beast.js?v=3';
+import { botInit, botTick } from './bots.js?v=3';
 const rnd = (a, b) => a + Math.random() * (b - a), hyp = Math.hypot; export const pick = a => a[Math.random() * a.length | 0];
 export const LAB_SPAWN = [[-1.6, 3.6], [1.6, 3.6], [-3.2, 2.6], [3.2, 2.6]];
 export const TPAD = 46, TFLY = 11, TPREP = 100, TEVAC = 38, STRIKES = 3;

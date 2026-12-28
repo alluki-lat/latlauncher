@@ -1,6 +1,6 @@
 // Вольер 8 — друзья-боты: ходят по лаборатории, уворачиваются от клешни, ставят клонов, прячутся и убегают
-import { move, RAD } from './ctl.js?v=2';
-import { ITEMS, EAT } from './data.js?v=2';
+import { move, RAD } from './ctl.js?v=3';
+import { ITEMS, EAT } from './data.js?v=3';
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], hyp = Math.hypot, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function botInit(S, p) { p.ai = { t: rnd(.5, 3), st: 'idle', gx: 0, gz: 0, path: null, pi: 0, rt: 0, look: 0, brave: rnd(.2, 1), sl: rnd(1, 4) } }
 function walk(S, p, A, x, z, run, dt, av) {

@@ -1,0 +1,13 @@
+# раскадровка настоящей погони: python3 t.py film W H "dict(n=12,dt=.066,cam=[6,2.4,0],turn=1,out='film')"
+A = eval(sys.argv[4]) if len(sys.argv) > 4 else {}
+from PIL import Image
+with sync_playwright() as pw:
+    b = chrome(pw); p = page(b, A.get('q', 'q=2&t=1')); ready(p); p.evaluate('()=>{V8.stop=1;V8.cfg.seen=1;V8.play();for(const k of ["hud","ov","shut"])document.getElementById(k).style.display="none"}')
+    p.evaluate('()=>{const G=V8.G;G.setPh("prep")}'); adv(p, 1.0); p.evaluate('()=>{const G=V8.G;G.mut=[];G.wx="moon";G.setPh("hunt")}'); adv(p, 13)
+    p.evaluate("""(a)=>{const G=V8.G,m=G.M[0],me=G.by(V8.me);G.pt=20;me.mhp=me.hp=1e6;G.P.forEach((q,i)=>{if(q!==me){q.x=40;q.z=40+i;q.st='obs';q.dead=1}});G.cl&&0;m.x=a.m?a.m[0]:-20;m.z=a.m?a.m[1]:8;m.yaw=a.yaw??1.57;me.x=a.p?a.p[0]:4;me.z=a.p?a.p[1]:8;me.y=G.map.ter(me.x,me.z);me.st='ok';m.st=a.st||'chase';m.t=a.t0||0;m.tgt=me.id;m.lx=me.x;m.lz=me.z;m.cd=a.cd??9;m.roarT=G.now;m.aw={[me.id]:9};G.hold_=me;Object.assign(m,a.set||{});const g=V8.VW.mons.get(m.id);if(g)g.fv=a.v}""", A)
+    adv(p, A.get('pre', .5)); ims = []
+    if A.get('turn'): p.evaluate('(t)=>{const G=V8.G,m=G.M[0],me=G.by(V8.me);me.x=m.x+t[0];me.z=m.z+t[1];me.y=G.map.ter(me.x,me.z)}', A['turn'])
+    for i in range(A.get('n', 12)):
+        st = p.evaluate("""([c,ex,a])=>{const R=V8.X.R,r=R.render,G=V8.G,m=G.M[0],me=G.by(V8.me);if(a.fix){m.st=a.st;m.tgt=me.id}V8.run(a.dt);const C=V8.X.cam,g=V8.VW.mons.get(m.id),W=V8.W.light,y=a.world?0:g.Y,cs=Math.cos(y),sn=Math.sin(y),X=m.x+c[0]*cs+c[2]*sn,Z=m.z-c[0]*sn+c[2]*cs;C.position.set(X,m.y+c[1],Z);C.up.set(0,1,0);C.lookAt(m.x+(c[3]||0)*sn,m.y+(c[4]??1.4),m.z+(c[3]||0)*cs);C.fov=c[5]||46;C.updateProjectionMatrix();C.updateMatrixWorld();[W.p1,W.p2].forEach((l,i)=>{if(l){l.position.set(X,m.y+4.2,Z);l.intensity=i?0:70;l.color.set('#ffe2c0');l.distance=26}});const F=V8.X.PF;F.uVig.value=.5;F.uFear.value=0;F.uFlash.value=0;F.uHurt.value=0;F.uGl.value=0;F.uPunch.value=0;F.uExp.value=ex;V8.X.render();return m.st+' '+m.t.toFixed(2)+' v'+Math.hypot(g.vx,g.vz).toFixed(1)}""", [A.get('cam', [6.2, 2.3, .4, .3, 1.3, 46]), A.get('ex', 1.35), {**{'dt': .066}, **{k: A[k] for k in ('dt', 'fix', 'st', 'world') if k in A}}])
+        p.wait_for_timeout(40); f = f'/home/claude/v8/shots/fl{i}.png'; p.screenshot(path=f); ims.append(Image.open(f).convert('RGB')); print(i, st, end=' | ')
+    k = A.get('cols', 4); w, h = ims[0].size; S = Image.new('RGB', (w * k, h * ((len(ims) + k - 1) // k))); [S.paste(m, (i % k * w, i // k * h)) for i, m in enumerate(ims)]; S.save(f'/home/claude/v8/shots/{A.get("out", "film")}.jpg', quality=88); print('\nкадров', len(ims), S.size); b.close()

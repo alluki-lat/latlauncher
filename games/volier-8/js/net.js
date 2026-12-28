@@ -1,6 +1,6 @@
 // Вольер 8 — онлайн через PeerJS: хост считает игру, остальные шлют своё движение и действия
-import { VER, calc } from './data.js?v=2';
-import { setFlags, flags } from './ctl.js?v=2';
+import { VER, calc } from './data.js?v=3';
+import { setFlags, flags } from './ctl.js?v=3';
 const loadPeer = () => window.Peer ? Promise.resolve() : (() => { const one = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = () => window.Peer ? ok() : no(new Error('peer')); s.onerror = () => { s.remove(); no(new Error('peer')) }; document.head.appendChild(s) }); return one('peerjs.min.js').catch(() => one('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')) })();
 function opts() { if (window.V8_PEER) return window.V8_PEER; const ice = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }, { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }]; try { const t = JSON.parse(localStorage.getItem('medieval-turn') || 'null'); if (t && t.u) ice.push({ urls: t.u.split(/[\s,]+/).filter(Boolean), username: t.n, credential: t.p }) } catch (e) { } return { config: { iceServers: ice } } }
 const PFX = 'vol8x1-', code5 = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += A[Math.random() * A.length | 0]; return s }; export const cleanNick = s => String(s || '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 16) || 'Робот';

@@ -1,7 +1,7 @@
 // Вольер 8 — сцены: вольер, лаборатория, крыша, пустыня, вертолёт, свет по времени суток
-import { T, U, Q, SKY, PF, pack, tex, json, uni, tile, lampM, glassM, decalM, patch, mats, setEnv, skyMesh, noiseTex, loads, scene, R, cam, VQ } from './gfx.js?v=2';
-import { setRobots } from './robot.js?v=2';
-import { setMon } from './mon.js?v=2';
+import { T, U, Q, SKY, PF, pack, tex, json, uni, tile, lampM, glassM, decalM, patch, mats, setEnv, skyMesh, noiseTex, loads, scene, R, cam, VQ } from './gfx.js?v=3';
+import { setRobots } from './robot.js?v=3';
+import { setMon } from './mon.js?v=3';
 const V = (x, y, z) => new T.Vector3(x, y, z), C = h => new T.Color(h), PI = Math.PI, ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x) };
 export const PO = V(70, 14, 560), LO = V(70, 5, 560), YO = V(0, 0, 0);
 // время суток: солнце, цвета, туман, окружение

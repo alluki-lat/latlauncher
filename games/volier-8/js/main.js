@@ -1,16 +1,16 @@
 // Вольер 8 — запуск, управление, кадр, комната с друзьями
-import * as X from './gfx.js?v=2';
-import { load, build, W, envLab } from './world.js?v=2';
-import * as VV from './view.js?v=2';
-import * as FX from './fx.js?v=2';
-import * as AU from './audio.js?v=2';
-import * as I from './ui.js?v=2';
-import { GMap } from './map.js?v=2';
-import { Sim } from './sim.js?v=2';
-import { move, flags } from './ctl.js?v=2';
-import { Room, Mir, SEC, snap, cleanNick } from './net.js?v=2';
-import { access, account, HOSTED, HOME } from './access.js?v=2';
-import { ITEMS, calc } from './data.js?v=2';
+import * as X from './gfx.js?v=3';
+import { load, build, W, envLab } from './world.js?v=3';
+import * as VV from './view.js?v=3';
+import * as FX from './fx.js?v=3';
+import * as AU from './audio.js?v=3';
+import * as I from './ui.js?v=3';
+import { GMap } from './map.js?v=3';
+import { Sim } from './sim.js?v=3';
+import { move, flags } from './ctl.js?v=3';
+import { Room, Mir, SEC, snap, cleanNick } from './net.js?v=3';
+import { access, account, HOSTED, HOME } from './access.js?v=3';
+import { ITEMS, calc } from './data.js?v=3';
 const { $, UI } = I, { K, VW } = VV, LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)) } catch (e) { return null } }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PI = Math.PI;
 const acc = account(), cfg = Object.assign({ nick: cleanNick((acc && (acc.nick || acc.login)) || ''), col: 0, q: -1, vol: .8, mus: .55, sens: 1, inv: 0, fp: 0, bots: 3, seen: 0 }, LS('v8.cfg') || {}); const saveCfg = () => LS('v8.cfg', cfg); const QS = new URLSearchParams(location.search); let rc = (QS.get('r') || '').toUpperCase(); try { if (rc) sessionStorage.setItem('v8.r', rc); else rc = sessionStorage.getItem('v8.r') || '' } catch (e) { }
 let G = null, me = 0, mode = 'load', maps = null, room = null, host = true, last = 0, sndT = 0, mvT = 0, evQ = [], lastPh = '', saveT = 0, ctx = null, tpN = 0, zoomI = 0; const key = {}, inp = { jx: 0, jy: 0, run: 0, cr: 0, jump: 0 };
@@ -19,9 +19,9 @@ const p_ = () => G && G.by(me), act = (a, m = {}) => { if (!G) return; if (host)
 if (cfg.q < 0) cfg.q = X.PHONE ? 1 : X.TOUCH ? 1 : 2; if (QS.get('q')) cfg.q = +QS.get('q'); X.setQ(cfg.q); X.PF.post = X.Q.post; if (X.TOUCH && !matchMedia('(hover:hover) and (pointer:fine)').matches) document.body.classList.add('touch');
 const stage = s => { $('lt').textContent = s };
 async function boot() {
-  try { X.init($('cv')) } catch (e) { return I.gate('gl', HOSTED ? HOME : '') } X.prog.cb = k => I.loading(k * .94); const ac = access(s => I.gate(s, HOME)), ld = Promise.all([load(), AU.load().catch(() => { })]); stage('Проверяем пропуск…'); const st = await ac; if (st) return I.gate(st, HOME); stage('Заряжаем клонов…'); await ld; stage('Монстр просыпается…'); await new Promise(r => setTimeout(r, 30)); build(); await Promise.all(X.loads); envLab(); FX.init(); maps = { yard: new GMap(W.maps.yard, 'yard'), lab: new GMap(W.maps.lab, 'lab'), pad: new GMap(W.maps.pad, 'pad') }; stage('Палыч заводит вертолёт…'); await new Promise(r => setTimeout(r, 30)); newSim(LS('v8.save')); warm(); mode = 'menu'; I.loading(1); await new Promise(r => setTimeout(r, I.CALM || QS.get('t') ? 0 : 620)); $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 600); showMenu(); I.initMap(); last = performance.now(); requestAnimationFrame(loop); if (rc) I.joinWin(rc)
+  try { X.init($('cv')) } catch (e) { return I.gate('gl', HOSTED ? HOME : '') } X.prog.cb = k => I.loading(k * .94); const ac = access(s => I.gate(s, HOME)), ld = Promise.all([load(), AU.load().catch(() => { })]); stage('Проверяем пропуск…'); const st = await ac; if (st) return I.gate(st, HOME); stage('Заряжаем клонов…'); await ld; stage('Монстр просыпается…'); await new Promise(r => setTimeout(r, 30)); build(); VV.wake(); for (const n of ['clone_c', 'clone_n', 'clone_r']) X.tex(n, n === 'clone_c' ? 1 : 0); await Promise.all(X.loads); envLab(); FX.init(); maps = { yard: new GMap(W.maps.yard, 'yard'), lab: new GMap(W.maps.lab, 'lab'), pad: new GMap(W.maps.pad, 'pad') }; stage('Палыч заводит вертолёт…'); await new Promise(r => setTimeout(r, 30)); newSim(LS('v8.save')); warm(); mode = 'menu'; I.loading(1); await new Promise(r => setTimeout(r, I.CALM || QS.get('t') ? 0 : 620)); $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 600); showMenu(); I.initMap(); I.icons(); last = performance.now(); requestAnimationFrame(loop); if (rc) I.joinWin(rc)
 }
-function warm() { VV.frame(G, me, .016); X.cam.position.set(75, 7, 556); X.R.compile(X.scene, X.cam) }
+function warm() { for (const n in X.TX) if (X.TX[n].image && !/_env/.test(n)) X.R.initTexture(X.TX[n]); VV.frame(G, me, .016); X.cam.position.set(75, 7, 556); X.warm() }
 function newSim(s) { host = true; VV.reset(); for (const id of [...VW.rigs.keys()]) VV.drop(id); G = new Sim(maps); G.bots = cfg.bots; const p = G.addPlayer(cfg.nick || 'Робот', cfg.col); me = p.id; if (s && s.v === 1) { G.load(s, p); G.bots = cfg.bots } G.fill(); G.setPh('lab'); UI.G = G; UI.me = me; lastPh = 'lab'; p.x = 1.2; p.z = 1.9; p.yaw = 2.4 }
 const showMenu = () => { mode = 'menu'; unlock(); const s = LS('v8.save'); I.menu({ nick: cfg.nick, col: cfg.col, bots: cfg.bots, host, room: room && room.on, code: room && room.code, st: room && room.st, save: host && s && s.day > 1 ? s.day : 0, home: HOSTED }) };
 function play() { mode = 'game'; I.hideMenu(); AU.start(); K.yaw = PI; K.pit = .12; const p = p_(); if (p && host && G.ph === 'lab') { p.nick = cfg.nick || 'Робот'; G.dirty('pl') } if (!cfg.seen) { cfg.seen = 1; saveCfg(); I.how() } }
