@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 159
+    "version": 160
   },
   "games": [
     {
@@ -68,7 +68,7 @@
       "tagline": "Редактор горнолыжной карты Доломитовых Альп",
       "author": "null_zxc",
       "path": "games/dolomiti/index.html",
-      "version": 9,
+      "version": 10,
       "updated": "2026-12-26",
       "color": "#ff5a14",
       "only": [
