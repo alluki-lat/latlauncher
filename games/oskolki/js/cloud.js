@@ -1,0 +1,33 @@
+// Осколки — аккаунт лаунчера: рейтинг Эло, друзья, таблица лучших.
+// Рейтинг лежит в публичной карточке игрока nicks/{логин}, поле osk; пишет его только сам владелец. Писать туда можно лишь с updateMask.
+import { account, token, DOC, HOSTED } from './access.js?v=1';
+const base = () => window.OSK_DOC || DOC;
+const V = v => v === null || v === undefined ? { nullValue: null } : typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v } : typeof v === 'string' ? { stringValue: v } : Array.isArray(v) ? { arrayValue: v.length ? { values: v.map(V) } : {} } : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, V(x)])) } };
+const U = v => !v || 'nullValue' in v ? null : 'booleanValue' in v ? v.booleanValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? v.doubleValue : 'stringValue' in v ? v.stringValue : 'arrayValue' in v ? (v.arrayValue.values || []).map(U) : 'mapValue' in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, U(x)])) : null;
+const D = d => ({ ...U({ mapValue: { fields: d.fields || {} } }), _id: d.name.split('/').pop() }), FRESH = { r: 1000, g: 0, w: 0, l: 0, d: 0, pk: 1000, ts: 0, last: null, p: null };
+
+// Эло: первые 15 партий рейтинг двигается быстрее
+export const gain = (r, o, s, g) => Math.round((g < 15 ? 40 : r >= 1700 ? 16 : 24) * (s - 1 / (1 + 10 ** ((o - r) / 400))));
+
+export class Cloud {
+  constructor(X) { this.X = X; const a = account() || {}; this.ok = 0; this.me = { ...FRESH, uid: a.uid || '', login: String(a.login || '').toLowerCase(), nick: a.nick || a.login || 'Гость', ...this.local() } }
+  key() { return 'osk.elo.' + (this.me?.uid || account()?.uid || 'guest') } local() { try { return JSON.parse(localStorage.getItem(this.key()) || 'null') || {} } catch (e) { return {} } }
+  pack() { const m = this.me; return { r: m.r, g: m.g, w: m.w, l: m.l, d: m.d, pk: m.pk, ts: m.ts, last: m.last, p: m.p } }
+  async req(path, o = {}) { const r = await fetch(base() + path, { ...o, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await token() } }); if (!r.ok) throw r.status; return r.json() }
+  on() { return !!(this.me.uid && this.me.login && (HOSTED || window.OSK_DOC)) }
+  async patch(path, k, v) { return this.req(`${path}?updateMask.fieldPaths=${k}&currentDocument.exists=true`, { method: 'PATCH', body: JSON.stringify({ fields: { [k.split('.')[0]]: V(v) } }) }) }
+  nickPath(l = this.me.login) { return '/nicks/' + encodeURIComponent(l) }
+  async init() {
+    if (!this.on()) return; let best = null; const take = q => { if (q && typeof q.r === 'number' && (!best || (q.ts || 0) > (best.ts || 0))) best = q }; try { const d = D(await this.req(this.nickPath())); take(d.osk); if (d.nick) this.me.nick = d.nick; this.ok = 1 } catch (e) { } try { const u = D(await this.req('/users/' + this.me.uid)); take(u.osk); if (u.nick) this.me.nick = u.nick; this.ok = 1 } catch (e) { } const l = this.local(); take(l.r ? l : null); if (best) Object.assign(this.me, FRESH, best); this.keep(); if (l.r && best && best.ts === l.ts && l.dirty) this.push(); await this.settle();
+  }
+  keep(dirty) { try { localStorage.setItem(this.key(), JSON.stringify({ ...this.pack(), dirty: dirty ? 1 : 0 })) } catch (e) { } }
+  // сохранить рейтинг: карточка игрока, запасное место — документ аккаунта
+  async push() { this.me.ts = Math.max(Date.now(), this.me.ts + 1); this.keep(1); if (!this.on()) return 0; const v = this.pack(); for (let i = 0; i < 3; i++) { for (const p of [this.nickPath(), '/users/' + this.me.uid]) try { await this.patch(p, 'osk', v); this.ok = 1; if (this.me.ts === v.ts) this.keep(0); return 1 } catch (e) { } await new Promise(r => setTimeout(r, 1500 * (i + 1))) } return 0 }
+  // партия на рейтинг началась: если выйти и не вернуться, результат сверим с карточкой соперника
+  start(g, o) { this.me.p = { g, o: o.login || '', r: o.r, ts: Date.now() }; this.push() }
+  finish(g, or, s, o) { const m = this.me; if (m.last && m.last.g === g) return { from: m.r - m.last.d, d: m.last.d }; const from = m.r, d = gain(m.r, or, s, m.g); m.r = Math.max(100, m.r + d); m.g++; if (s === 1) m.w++; else if (s === 0) m.l++; else m.d++; m.pk = Math.max(m.pk, m.r); m.last = { g, s, d: m.r - from, o: o || '' }; m.p = null; this.push(); this.X.who && this.X.who(); return { from, d: m.r - from } }
+  async settle() { const p = this.me.p; if (!p || !p.g) return; let net = null; try { net = JSON.parse(localStorage.getItem('osk.net') || 'null') } catch (e) { } if (net && net.info?.gid === p.g && Date.now() - net.at < 6e5) return; let s = null; if (p.o) try { const d = D(await this.req(this.nickPath(p.o))); if (d.osk?.last?.g === p.g) s = 1 - d.osk.last.s } catch (e) { return } if (s === null) { if (Date.now() - p.ts < 9e5) return; this.me.p = null; this.push(); return } const e = this.finish(p.g, p.r, s, p.o); this.X.toast(`Прошлая партия завершилась без тебя: ${s === 1 ? 'победа' : s ? 'ничья' : 'поражение'}, рейтинг ${e.d >= 0 ? '+' : '−'}${Math.abs(e.d)}`, { ms: 5000 }) }
+  async query(q) { return (await this.req(':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: q }) }) || []).filter(x => x.document).map(x => D(x.document)) }
+  async top() { if (!this.on()) return this.me.g ? [this.me] : []; const L = await this.query({ from: [{ collectionId: 'nicks' }], orderBy: [{ field: { fieldPath: 'osk.r' }, direction: 'DESCENDING' }], limit: 40 }); return L.filter(d => d.osk && d.osk.g > 0).map(d => ({ uid: d.uid, nick: d.nick || d.login || d._id, r: d.osk.r, g: d.osk.g })) }
+  async friends() { if (!this.on()) return []; const u = this.me.uid, L = (await this.query({ from: [{ collectionId: 'friends' }], where: { fieldFilter: { field: { fieldPath: 'u' }, op: 'ARRAY_CONTAINS', value: V(u) } }, limit: 100 })).map(d => { const o = d.a === u ? 'b' : 'a'; return { uid: d[o], nick: d[o + 'n'] || 'Друг', st: 0, tx: 'не в сети', r: 0 } }); for (let i = 0; i < L.length; i += 30) try { const N = await this.query({ from: [{ collectionId: 'nicks' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'IN', value: V(L.slice(i, i + 30).map(f => f.uid)) } }, limit: 30 }); for (const n of N) { const f = L.find(x => x.uid === n.uid); if (!f) continue; if (n.nick) f.nick = n.nick; f.r = n.osk?.r || 0; const on = Date.now() - (+n.seen || 0) < 150000; f.st = !on ? 0 : n.ing === 'oskolki' ? 3 : n.ing ? 2 : 1; f.tx = ['не в сети', 'в лаунчере', 'играет в ' + (n.ingn || 'другую игру'), 'сейчас в Осколках'][f.st] } } catch (e) { } return L.sort((a, b) => b.st - a.st || a.nick.localeCompare(b.nick)) }
+}

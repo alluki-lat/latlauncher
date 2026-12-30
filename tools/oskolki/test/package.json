@@ -1,0 +1,5 @@
+{
+  "name": "oskolki-net-test",
+  "private": true,
+  "dependencies": { "peer": "^1.0.2" }
+}
