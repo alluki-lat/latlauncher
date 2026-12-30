@@ -1,5 +1,5 @@
 // Осколки — бот: перебор с отсечениями поверх rules.js. Работает и в воркере, и в node (прогоны баланса)
-import { Game, P, N, B, R, Q, K, O1, O2, BUFF, CURSE, REPH, PRICE, NORM, EP, ONE, CHAIN, CASTLE, RESPAWN, payout, slotFree, price, perm, reph } from './rules.js?v=1';
+import { Game, P, N, B, R, Q, K, O1, O2, BUFF, CURSE, REPH, PRICE, NORM, EP, ONE, CHAIN, CASTLE, RESPAWN, payout, slotFree, price, perm, reph } from './rules.js?v=2';
 
 const MATE = 30000, INF = 32000;
 // Таблицы позиций PeSTO (Ronald Friederich): первая строка — 8-я горизонталь

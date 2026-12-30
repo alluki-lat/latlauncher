@@ -1,8 +1,8 @@
 // Осколки — одна партия: выбор фигур, ходы, прокачка, часы, соперник (бот, друг рядом или сеть)
-import { Game, P, N, B, R, Q, K, O1, O2, BUFF, CURSE, REPH, NORM, DBL, EP, CASTLE, ONE, CHAIN, RESPAWN, WEIGHT, PRICE, mTo, mTo2, mKind, mPromo, mEnd, upCode, slotFree, payout, source, via, perm, one, col, sqName } from './rules.js?v=1';
-import { NAME, ACC, UPS, KIND, slots } from './cards.js?v=1';
-import { $, IC, SHARD, pic, head, deck, card, buyBtn, win, shut, toast, plural, esc, rankSvg } from './ui.js?v=1';
-import { LEVELS } from './bot.js?v=1';
+import { Game, P, N, B, R, Q, K, O1, O2, BUFF, CURSE, REPH, NORM, DBL, EP, CASTLE, ONE, CHAIN, RESPAWN, WEIGHT, PRICE, mTo, mTo2, mKind, mPromo, mEnd, upCode, slotFree, payout, source, via, perm, one, col, sqName } from './rules.js?v=2';
+import { NAME, ACC, UPS, KIND, slots } from './cards.js?v=2';
+import { $, IC, SHARD, pic, head, deck, card, buyBtn, win, shut, toast, plural, esc, rankSvg } from './ui.js?v=2';
+import { LEVELS } from './bot.js?v=2';
 
 const LET = ['', '', 'К', 'С', 'Л', 'Ф', 'Кр'], sleep = ms => new Promise(r => setTimeout(r, ms)), fmt = ms => { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); return s < 20 && ms > 0 ? (ms / 1000).toFixed(1).replace('.', ',') : (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0') };
 export const START_TIP = 'Нажми на фигуру: увидишь её ходы и прокачки.';

@@ -1,6 +1,6 @@
 // Осколки — эффекты: черепки с простой физикой, золотая пыль, бумажный ярлык
 import * as THREE from '../three.module.min.js';
-import { LOOK } from './piece.js?v=1';
+import { LOOK } from './piece.js?v=2';
 const V = THREE.Vector3, Qn = THREE.Quaternion, rnd = (a = 1, b = 0) => b + Math.random() * (a - b), col = h => new THREE.Color(h);
 
 // ───────── фигура, разбитая на черепки: одна сетка, у каждого черепка своё место и поворот ─────────

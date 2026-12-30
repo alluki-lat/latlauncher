@@ -1,7 +1,7 @@
 {
   "platform": {
     "name": "LAT Launcher",
-    "version": 161
+    "version": 162
   },
   "games": [
     {
@@ -192,7 +192,7 @@
       "tagline": "Шахматы с прокачкой: срубил фигуру, получил её ценность и усилил свою. Против бота, друга или случайного соперника, рейтинг Эло",
       "author": "null_zxc",
       "path": "games/oskolki/index.html",
-      "version": 1,
+      "version": 2,
       "updated": "2026-12-30",
       "color": "#3f9a78",
       "notes": [

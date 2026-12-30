@@ -1,6 +1,6 @@
 // Осколки — аккаунт лаунчера: рейтинг Эло, друзья, таблица лучших.
 // Рейтинг лежит в публичной карточке игрока nicks/{логин}, поле osk; пишет его только сам владелец. Писать туда можно лишь с updateMask.
-import { account, token, DOC, HOSTED } from './access.js?v=1';
+import { account, token, DOC, HOSTED } from './access.js?v=2';
 const base = () => window.OSK_DOC || DOC;
 const V = v => v === null || v === undefined ? { nullValue: null } : typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v } : typeof v === 'string' ? { stringValue: v } : Array.isArray(v) ? { arrayValue: v.length ? { values: v.map(V) } : {} } : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, V(x)])) } };
 const U = v => !v || 'nullValue' in v ? null : 'booleanValue' in v ? v.booleanValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? v.doubleValue : 'stringValue' in v ? v.stringValue : 'arrayValue' in v ? (v.arrayValue.values || []).map(U) : 'mapValue' in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, U(x)])) : null;
@@ -22,7 +22,7 @@ export class Cloud {
   }
   keep(dirty) { try { localStorage.setItem(this.key(), JSON.stringify({ ...this.pack(), dirty: dirty ? 1 : 0 })) } catch (e) { } }
   // сохранить рейтинг: карточка игрока, запасное место — документ аккаунта
-  async push() { this.me.ts = Math.max(Date.now(), this.me.ts + 1); this.keep(1); if (!this.on()) return 0; const v = this.pack(); for (let i = 0; i < 3; i++) { for (const p of [this.nickPath(), '/users/' + this.me.uid]) try { await this.patch(p, 'osk', v); this.ok = 1; if (this.me.ts === v.ts) this.keep(0); return 1 } catch (e) { } await new Promise(r => setTimeout(r, 1500 * (i + 1))) } return 0 }
+  async push() { this.me.ts = Math.max(Date.now(), this.me.ts + 1); this.keep(1); if (!this.on()) return 0; const v = this.pack(); for (let i = 0; i < 3; i++) { for (const p of [this.nickPath(), '/users/' + this.me.uid]) try { await this.patch(p, 'osk', v); this.ok = 1; if (this.me.ts === v.ts) this.keep(0); return 1 } catch (e) { } await new Promise(r => setTimeout(r, 1500 * (i + 1))) } if (this.me.ts === v.ts) { this.ok = 0; this.X.toast?.('Рейтинг не записался в аккаунт. Пока он только на этом устройстве', { ms: 5000 }) } return 0 }
   // партия на рейтинг началась: если выйти и не вернуться, результат сверим с карточкой соперника
   start(g, o) { this.me.p = { g, o: o.login || '', r: o.r, ts: Date.now() }; this.push() }
   finish(g, or, s, o) { const m = this.me; if (m.last && m.last.g === g) return { from: m.r - m.last.d, d: m.last.d }; const from = m.r, d = gain(m.r, or, s, m.g); m.r = Math.max(100, m.r + d); m.g++; if (s === 1) m.w++; else if (s === 0) m.l++; else m.d++; m.pk = Math.max(m.pk, m.r); m.last = { g, s, d: m.r - from, o: o || '' }; m.p = null; this.push(); this.X.who && this.X.who(); return { from, d: m.r - from } }

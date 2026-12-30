@@ -1,7 +1,7 @@
 // Осколки — обучение: четыре коротких шага на живой доске
-import { Game, R, K, BUFF, PRICE, sqOf, mTo } from './rules.js?v=1';
-import { Match } from './match.js?v=1';
-import { pic, win } from './ui.js?v=1';
+import { Game, R, K, BUFF, PRICE, sqOf, mTo } from './rules.js?v=2';
+import { Match } from './match.js?v=2';
+import { pic, win } from './ui.js?v=2';
 const say = (t, d) => `<div class="ph">${pic(K)}<div class="tx"><b class="t">${t}</b><p>${d}</p></div><button class="btn s" data-a="tomenu">Выйти</button></div>`;
 export function tutor(X) {
   const pr = PRICE[R][BUFF], q = sqOf, g = new Game().fen('4k3/8/8/4n3/4n3/3R1N2/5PPP/6K1 w - - 0 1'); g.bank[0] = Math.max(0, pr - 3); g.sync(); let n = 0;

@@ -1,5 +1,5 @@
 // Осколки — названия и тексты прокачек. Схемы ходов считает движок, поэтому они всегда совпадают с правилами
-import { Game, P, N, B, R, Q, K, O1, O2, BUFF, CURSE, REPH, PRICE, WEIGHT, upCode, sqOf, mTo, mTo2, mKind, CHAIN, ONE, typ, perm, reph, one, weight, source } from './rules.js?v=1';
+import { Game, P, N, B, R, Q, K, O1, O2, BUFF, CURSE, REPH, PRICE, WEIGHT, upCode, sqOf, mTo, mTo2, mKind, CHAIN, ONE, typ, perm, reph, one, weight, source } from './rules.js?v=2';
 
 export const NAME = ['', 'Пешка', 'Конь', 'Слон', 'Ладья', 'Ферзь', 'Король'], ACC = ['', 'пешку', 'коня', 'слона', 'ладью', 'ферзя', 'короля'], GEN = ['', 'пешки', 'коня', 'слона', 'ладьи', 'ферзя', 'короля'], KEY = ' PNBRQK';
 // Виды прокачки: id — класс в стилях и цвет на доске

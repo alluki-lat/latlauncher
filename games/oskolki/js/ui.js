@@ -1,7 +1,7 @@
 // Осколки — кирпичики интерфейса: значки, карточки прокачек, окна
-import A from './art.js?v=1';
-import { NAME, KIND, UPS, KEY, slots, rule, diagram } from './cards.js?v=1';
-import { PRICE, slotFree, clash, upCode, perm, reph, one, weight, payout, K, O1, O2, BUFF, CURSE, REPH } from './rules.js?v=1';
+import A from './art.js?v=2';
+import { NAME, KIND, UPS, KEY, slots, rule, diagram } from './cards.js?v=2';
+import { PRICE, slotFree, clash, upCode, perm, reph, one, weight, payout, K, O1, O2, BUFF, CURSE, REPH } from './rules.js?v=2';
 export const $ = i => document.getElementById(i), el = (h, p) => { const t = document.createElement('template'); t.innerHTML = h.trim(); const n = t.content.firstElementChild; if (p) p.appendChild(n); return n }, esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const S = (d, x = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${x}>${d}</svg>`;
 export const IC = {

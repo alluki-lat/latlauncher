@@ -1,16 +1,16 @@
 // Осколки — запуск, меню и окна
-import { Gfx } from './gfx.js?v=1';
-import { Match } from './match.js?v=1';
-import { Bot, LEVELS } from './bot.js?v=1';
-import { Lab } from './lab.js?v=1';
-import { tutor } from './tutor.js?v=1';
-import { snd, wake, volume } from './audio.js?v=1';
-import { access, HOSTED, HOME, account, ID } from './access.js?v=1';
-import { Cloud } from './cloud.js?v=1';
-import { Online } from './online.js?v=1';
-import { $, IC, SHARD, pic, title, crackSvg, win, shut, toast, untoast, esc, plural, rank, rankSvg, RANKS } from './ui.js?v=1';
-import { P, N, B, R, Q, K } from './rules.js?v=1';
-export const VER = 1;
+import { Gfx } from './gfx.js?v=2';
+import { Match } from './match.js?v=2';
+import { Bot, LEVELS } from './bot.js?v=2';
+import { Lab } from './lab.js?v=2';
+import { tutor } from './tutor.js?v=2';
+import { snd, wake, volume } from './audio.js?v=2';
+import { access, HOSTED, HOME, account, ID } from './access.js?v=2';
+import { Cloud } from './cloud.js?v=2';
+import { Online } from './online.js?v=2';
+import { $, IC, SHARD, pic, title, crackSvg, win, shut, toast, untoast, esc, plural, rank, rankSvg, RANKS } from './ui.js?v=2';
+import { P, N, B, R, Q, K } from './rules.js?v=2';
+export const VER = 2;
 
 const cfg = { v: .8, m: .3, fast: 0, q: 'a', tilt: .45, lvl: 1, side: 2, flip: 1, tc: 1, rated: 1, risk: 1 }; try { Object.assign(cfg, JSON.parse(localStorage.getItem('osk.cfg') || '{}')) } catch (e) { }
 const save = () => { try { localStorage.setItem('osk.cfg', JSON.stringify(cfg)) } catch (e) { } }, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(pointer:coarse)').matches;
@@ -61,7 +61,7 @@ const W = {
   set() { win('Настройки', { body: `<div class="set"><label>Звуки<input type="range" min="0" max="1" step=".05" value="${cfg.v}" data-rng="v"></label><label>Музыка<input type="range" min="0" max="1" step=".05" value="${cfg.m}" data-rng="m"></label><label>Наклон камеры<input type="range" min="0" max="1" step=".02" value="${cfg.tilt}" data-rng="tilt"><small>Левее — доска под углом, правее — вид сверху</small></label><div><b>Отмечать мои фигуры в опасности</b><div style="height:6px"></div>${seg('risk', [[1, 'Да'], [0, 'Нет']])}</div><div><b>Анимации</b><div style="height:6px"></div>${seg('fast', [[0, 'Обычные'], [1, 'Быстрые']])}</div><div><b>Графика</b><div style="height:6px"></div>${seg('q', [['a', 'Авто'], ['0', 'Легче'], ['1', 'Средняя'], ['2', 'Лучшая']])}<p style="margin:6px 0 0;font-size:14.5px">Новая графика включится после перезапуска игры.</p></div></div>` }) },
   gm() { const m = X.match; if (!m) return; const net = m.o.mode === 'net'; win('Партия', { body: `<div class="lst">${m.canUndo() ? `<button class="btn s" data-a="undo">${IC.undo}Вернуть ход</button>` : ''}${net && !m.res ? `<button class="btn s" data-a="draw">${IC.hand}Предложить ничью</button>` : ''}${m.o.mode !== 'tut' && !m.res ? `<button class="btn s r" data-a="resign">${IC.flag}Сдаться</button>` : ''}<button class="btn s" data-a="help">${IC.q}Правила коротко</button><button class="btn s" data-a="set">${IC.gear}Настройки</button>${net && !m.res ? '' : `<button class="btn s" data-a="tomenu">${IC.back}В меню</button>`}</div>` }) },
   help() { win('Правила коротко', { body: `<p>Это обычные шахматы: цель — мат. Но за каждую срубленную фигуру ты получаешь её вес в ценности.</p><div class="kv"><span>Пешка</span><b>1</b><span>Конь и слон</span><b>3</b><span>Ладья</span><b>5</b><span>Ферзь</span><b>9</b></div><h3>Прокачка</h3><p>В свой ход перед ходом можно прокачать одну фигуру. В этот ход она сохнет, поэтому ходить надо другой.</p><div class="kinds"><div><i style="background:var(--paper)"></i><p><b>Разовая</b>: ярлык. Сгорает, когда используешь.</p></div><div><i style="background:var(--gold)"></i><p><b>Вечная</b>: золотой шов. С проклятием шов красный.</p></div><div><i style="background:var(--cob)"></i><p><b>Перефразировка</b>: роспись. Новое правило вместо старого.</p></div></div><p style="margin-top:12px">На фигуре помещается по одной прокачке каждого вида. Вечная делает фигуру тяжелее на свою цену: срубят её, и вложенное достанется врагу. Разовая и перефразировка вес не меняют.</p><p>Разовым приёмом и вторым ударом за ход короля не рубят, поэтому шаха они не дают.</p>` }) },
-  async rating() { const p = X.cloud.me, k = rank(p.r); win('Рейтинг', { body: `<div class="it me" style="grid-template-columns:52px minmax(0,1fr) auto">${rankSvg(p.r).replace('class="rk"', 'class="rk" width="48" height="48"')}<div><b>${esc(p.nick)}</b><small>${k.n}${k.i < 5 ? `, до ранга «${RANKS[k.i + 1][1]}» ${RANKS[k.i + 1][0] - p.r}` : ''}</small></div><b class="num" style="font-size:26px;font-weight:900">${p.r}</b></div><p style="margin:10px 2px 4px">${p.g ? `Побед ${p.w}, поражений ${p.l}, ничьих ${p.d}. Лучший рейтинг ${p.pk}.` : 'Сыграй первую партию на рейтинг. Все начинают с 1000.'}</p>${X.cloud.ok ? '' : '<p>Рейтинг сейчас хранится только на этом устройстве: нет связи с аккаунтом.</p>'}<h3>Лучшие игроки</h3><div id="top" class="lst"><p>Загружаю…</p></div>` }); const L = await X.cloud.top().catch(() => null), e = $('top'); if (!e) return; e.innerHTML = !L ? '<p>Не получилось загрузить список. Попробуй позже.</p>' : !L.length ? '<p>Пока никто не сыграл на рейтинг. Будь первым.</p>' : L.map((q, i) => `<div class="it${q.uid === p.uid ? ' me' : ''}"><b class="num" style="min-width:1.6em">${i + 1}</b><div><b>${esc(q.nick)}</b><small>${rank(q.r).n}, ${q.g} ${plural(q.g, 'партия', 'партии', 'партий')}</small></div><b class="num">${q.r}</b></div>`).join('') },
+  async rating() { const p = X.cloud.me, k = rank(p.r); win('Рейтинг', { body: `<div class="it me" style="grid-template-columns:52px minmax(0,1fr) auto">${rankSvg(p.r).replace('class="rk"', 'class="rk" width="48" height="48"')}<div><b>${esc(p.nick)}</b><small>${k.n}${k.i < 5 ? `, до ранга «${RANKS[k.i + 1][1]}» ${RANKS[k.i + 1][0] - p.r}` : ''}</small></div><b class="num" style="font-size:26px;font-weight:900">${p.r}</b></div><p style="margin:10px 2px 4px">${p.g ? `Побед ${p.w}, поражений ${p.l}, ничьих ${p.d}. Лучший рейтинг ${p.pk}.` : 'Сыграй первую партию на рейтинг. Все начинают с 1000.'}</p>${X.cloud.ok ? '' : '<p>Рейтинг пока только на этом устройстве: записать его в аккаунт не вышло. Игра попробует снова при следующем запуске.</p>'}<h3>Лучшие игроки</h3><div id="top" class="lst"><p>Загружаю…</p></div>` }); const L = await X.cloud.top().catch(() => null), e = $('top'); if (!e) return; e.innerHTML = !L ? '<p>Не получилось загрузить список. Попробуй позже.</p>' : !L.length ? '<p>Пока никто не сыграл на рейтинг. Будь первым.</p>' : L.map((q, i) => `<div class="it${q.uid === p.uid ? ' me' : ''}"><b class="num" style="min-width:1.6em">${i + 1}</b><div><b>${esc(q.nick)}</b><small>${rank(q.r).n}, ${q.g} ${plural(q.g, 'партия', 'партии', 'партий')}</small></div><b class="num">${q.r}</b></div>`).join('') },
 };
 X.W = W;
 // итог партии

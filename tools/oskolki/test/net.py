@@ -1,5 +1,5 @@
-# Осколки — партия по сети между двумя окнами: python3 net.py room|link|random|friend [reload draw rematch late nortc]
-# Один раз поставь сервер: npm install в этой папке. nortc — без прямого канала, ходы идут через сервер приглашений
+# Осколки — партия по сети между двумя окнами: python3 net.py room|link|random|friend [reload draw rematch late nortc deny]
+# Один раз поставь сервер: npm install в этой папке. nortc — без прямого канала, ходы идут через сервер приглашений. deny — база не даёт записать рейтинг
 import sys,time,subprocess,json,pathlib,urllib.request; from browser import serve,chrome,local,URL
 mode=sys.argv[1] if len(sys.argv)>1 else 'room'
 fake=subprocess.Popen(['node',str(pathlib.Path(__file__).with_name('fake.cjs'))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1.2)
@@ -43,11 +43,14 @@ me=A.evaluate("()=>OSK.match.me"); W,Z=(A,B) if me==0 else (B,A); print('  бе�
 t0=time.time(); play(W,'e2-e4'); play(Z,'d7-d5'); play(W,'e4-d5'); play(Z,'d8-d5'); play(W,'b1-c3'); 
 ok('ходы дошли',until(Z,"()=>OSK.match.log.length===5",25)); print('  канал прямой:',A.evaluate("()=>!!(OSK.net.L.c&&OSK.net.L.c.open)"),B.evaluate("()=>!!(OSK.net.L.c&&OSK.net.L.c.open)"),'за',round(time.time()-t0,1),'с'); ok('позиции совпали',same()); print('  банк',A.evaluate("()=>[...OSK.match.g.bank]"))
 play(Z,'d5-a5'); play(W,'a2-a3',[8+1,0]); ok('прокачка дошла',until(Z,"()=>OSK.match.log.length===7&&!OSK.match.busy",25)); ok('позиции совпали после прокачки',same()); 
+if 'deny' in sys.argv: urllib.request.urlopen('http://127.0.0.1:9200/_deny?p=nicks,users').read()
 if 'reload' in sys.argv:
     Z.reload(); Z.wait_for_function('window.OSK_OK',timeout=120000); Z.evaluate("()=>{OSK.gfx.st.render=()=>{};OSK.gfx.speed=6}"); ok('после перезагрузки вернулся в партию',until(Z,"()=>OSK.match&&OSK.match.log.length===7",25)); time.sleep(1); ok('позиции совпали',same()); play(Z,'e7-e5'); ok('ход после возврата дошёл',until(W,"()=>OSK.match.log.length===8",30)); play(W,'d2-d4'); ok('и обратно',until(Z,"()=>OSK.match.log.length===9",30)); print('  часы',W.evaluate("()=>OSK.match.clk.map(Math.round)"),Z.evaluate("()=>OSK.match.clk.map(Math.round)"))
 if 'draw' in sys.argv: W.evaluate("()=>OSK.net.offerDraw()"); ok('ничья предложена',until(Z,"()=>document.getElementById('toast').innerText.includes('ничью')",20)); Z.evaluate("()=>document.querySelector('[data-a=drawok]').click()")
 else: Z.evaluate("()=>OSK.net.resign()")
 ok('итог у обоих',until(A,"()=>document.querySelector('.res')?.innerText",25) and until(B,"()=>document.querySelector('.res')?.innerText",25)); print('  A:',A.evaluate("()=>document.getElementById('dlg').innerText.replace(/\\n+/g,' | ')")); print('  B:',B.evaluate("()=>document.getElementById('dlg').innerText.replace(/\\n+/g,' | ')")); print('  Эло',elo(A),elo(B)); time.sleep(1.2)
 D=json.loads(urllib.request.urlopen('http://127.0.0.1:9200/_dump').read()); g=lambda n:{k:list(v.values())[0] for k,v in D['nicks/'+n]['fields'].get('osk',{}).get('mapValue',{}).get('fields',{}).items() if k in 'rgwld'}; print('  в аккаунте:',g('null_zxc'),g('stariy_bog')); ok('чужие поля целы',D['nicks/null_zxc']['fields']['nick']['stringValue']=='null_zxc' and 'seen' in D['nicks/null_zxc']['fields'])
+if 'deny' in sys.argv:
+    ok('игра честно сказала, что рейтинг не записался',until(A,"()=>document.getElementById('toast').innerText.includes('не записался')",15)); A.evaluate("()=>OSK.A.rating()"); ok('и в окне рейтинга тоже',until(A,"()=>document.getElementById('dlg').innerText.includes('только на этом устройстве')")); urllib.request.urlopen('http://127.0.0.1:9200/_deny?p=').read(); A.reload(); A.wait_for_function('window.OSK_OK',timeout=120000); A.wait_for_timeout(4000); D=json.loads(urllib.request.urlopen('http://127.0.0.1:9200/_dump').read()); ok('при следующем запуске записался',g('null_zxc').get('g')=='1'); print('  ',g('null_zxc'))
 if 'rematch' in sys.argv: A.evaluate("()=>document.querySelector('[data-a=again]').click()"); time.sleep(1.5); B.evaluate("()=>document.querySelector('[data-a=again]').click()"); ok('реванш начался',until(A,"()=>OSK.match&&!OSK.match.res&&OSK.match.log.length===0",25) and until(B,"()=>OSK.match&&!OSK.match.res&&OSK.match.log.length===0",25)); ok('цвета сменились',A.evaluate("()=>OSK.match.me")!=me); print('  Эло в шапке',A.evaluate("()=>OSK.match.o.sub"),B.evaluate("()=>OSK.match.o.sub"))
 print('ошибок:',len(errs)); b.close(); pw.stop(); srv.shutdown(); fake.terminate()

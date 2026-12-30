@@ -1,8 +1,8 @@
 // Осколки — справочник: каждая прокачка показывается на настоящей доске
-import { Game, P, N, B, R, Q, K, CURSE, mTo, mTo2, mKind, mEnd, RESPAWN, CASTLE, typ } from './rules.js?v=1';
-import { UPS, NAME, KIND, demo, cells, slots } from './cards.js?v=1';
-import { $, IC, pic, head, deck } from './ui.js?v=1';
-import { Match } from './match.js?v=1';
+import { Game, P, N, B, R, Q, K, CURSE, mTo, mTo2, mKind, mEnd, RESPAWN, CASTLE, typ } from './rules.js?v=2';
+import { UPS, NAME, KIND, demo, cells, slots } from './cards.js?v=2';
+import { $, IC, pic, head, deck } from './ui.js?v=2';
+import { Match } from './match.js?v=2';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 export class Lab {
   constructor(X, t = P) { this.X = X; this.G = X.gfx; this.t = t; this.k = -1; this.n = 0 }

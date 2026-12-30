@@ -1,5 +1,5 @@
 // Осколки — уровни бота и обёртка над воркером
-import { AI } from './ai.js?v=1';
+import { AI } from './ai.js?v=2';
 // noise — разброс оценки в сотых пешки, depth — глубина, ms — время на ход
 export const LEVELS = [
   { id: 'clay', n: 'Глина', d: 'Делает первые шаги и часто зевает фигуры', o: { depth: 1, noise: 230, buys: 2, greed: -90, amp: 70 } },
@@ -11,7 +11,7 @@ export const LEVELS = [
 ];
 export class Bot {
   constructor(ver) { this.id = 0; this.w = null; this.cb = null; this.ver = ver; this.fresh = 1; this.boot() }
-  boot() { try { this.w = new Worker(new URL('./worker.js?v=1', import.meta.url), { type: 'module' }); this.w.onmessage = e => { const d = e.data; if (this.cb && d.id === this.id) { const c = this.cb; this.cb = null; c(d.r || null) } }; this.w.onerror = () => { this.w = null; if (this.cb && this.job) this.local() } } catch (e) { this.w = null } }
+  boot() { try { this.w = new Worker(new URL('./worker.js?v=2', import.meta.url), { type: 'module' }); this.w.onmessage = e => { const d = e.data; if (this.cb && d.id === this.id) { const c = this.cb; this.cb = null; c(d.r || null) } }; this.w.onerror = () => { this.w = null; if (this.cb && this.job) this.local() } } catch (e) { this.w = null } }
   local() { const { g, opt } = this.job, id = this.id; setTimeout(() => { if (!this.ai) this.ai = new AI(16); const o = { ...opt }; if (o.ms) o.ms = Math.min(o.ms, 700); const r = this.ai.think(g, o); if (this.cb && id === this.id) { const c = this.cb; this.cb = null; c(r) } }, 30) }
   think(g, opt) { this.id++; return new Promise(ok => { this.cb = ok; this.job = { g: g.clone(), opt }; if (!this.w) return this.local(); this.w.postMessage({ id: this.id, key: g.key(), hist: g.hist.slice(), n: g.n, opt, fresh: this.fresh }); this.fresh = 0 }) }
   stop() { this.id++; this.cb = null; this.fresh = 1; if (this.w && this.job && this.job.opt.ms > 1500) { this.w.terminate(); this.boot() } }

@@ -1,9 +1,9 @@
 // Осколки — вся графика партии: фигуры на доске, ходы, удары, прокачка, камера
 import * as THREE from '../three.module.min.js';
-import { Stage, sqPos } from './stage.js?v=1';
-import { loadPieces, pieceMaterial, NAMES, LOOK, tickPieces, seamWidth } from './piece.js?v=1';
-import { Shards, Dust, tagMesh, badge } from './fx.js?v=1';
-import { typ, col, perm, reph, one, P, N, B, R, Q, K } from './rules.js?v=1';
+import { Stage, sqPos } from './stage.js?v=2';
+import { loadPieces, pieceMaterial, NAMES, LOOK, tickPieces, seamWidth } from './piece.js?v=2';
+import { Shards, Dust, tagMesh, badge } from './fx.js?v=2';
+import { typ, col, perm, reph, one, P, N, B, R, Q, K } from './rules.js?v=2';
 
 const V = THREE.Vector3, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a = 1, b = 0) => b + Math.random() * (a - b);
 export const E = { io: t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, out: t => 1 - (1 - t) ** 3, in: t => t * t * t, q: t => t * t, back: t => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2, lin: t => t };
