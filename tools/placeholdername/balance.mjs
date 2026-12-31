@@ -1,0 +1,10 @@
+// Баланс: боты ведут контракт целиком. node tools/placeholdername/balance.mjs [размер 1..4] [партий] [kit] [mods] [lag]
+import { Sim, botLook } from '../../games/placeholdername/js/sim.js';
+import { Bot, Brain } from '../../games/placeholdername/js/bots.js';
+const [n = 1, runs = 4, kit = 'std', mods = '', lag = .18, verb = 0] = process.argv.slice(2); const N = +n;
+const A = []; for (let r = 0; r < +runs; r++) {
+  const S = new Sim({ size: N - 1, seed: 1000 + r * 77, mods: mods ? mods.split(',') : [] }), roles = N === 1 ? ['any'] : N === 2 ? ['any', 'mine'] : N === 3 ? ['seed', 'mine', 'any'] : ['seed', 'mine', 'any', 'mine'], B = []; for (let i = 0; i < N; i++) B.push(new Bot(S, S.addPlayer({ nick: 'b' + i, kit, look: botLook(i) }), roles[i], +lag)); const br = new Brain(S, B), dt = 1 / 20, log = {}; let nx = 1, e = [];
+  while (S.ph === 'play' && S.t < 3600) { br.step(dt); for (const b of B) b.step(dt); S.tick(dt); for (const v of S.ev) if (['heart', 'boom', 'store', 'die', 'rk', 'bld', 'done', 'ins'].includes(v.e)) e.push((S.t / S.dl + 1).toFixed(1) + ':' + v.e + (v.k ? '-' + v.k : v.i !== undefined ? v.i : '')); S.ev = []; S.dt_ = {}; S.gc.clear(); if (S.t >= nx * S.dl) { log[nx] = Math.round(S.pc * 100); nx++ } }
+  while (S.ph !== 'end') S.tick(.1); const s = S.sum; A.push(s); const c = {}; for (const b of S.B) c[b.k] = (c[b.k] || 0) + 1; console.log('#' + r, s.win ? 'ПОБЕДА' : 'срыв ', 'день', (S.t / S.dl + 1).toFixed(1), 'ракета', S.rk, s.fly ? 'улетели' : '', '%/день', Object.values(log).join(' '), '| смертей', S.st.die, 'взрывов', S.st.boom, 'облаков', S.st.cloud, 'сырьё', Math.round(S.st.mined), 'буры', Math.round(S.B.reduce((a, b) => a + (b.got || 0), 0)), 'керанит', S.st.k, 'аструм', S.st.star, JSON.stringify(c), 'оплата', s.T); if (+verb) console.log('   ', e.join(' '))
+}
+const w = A.filter(s => s.win); console.log('итого: побед', w.length + '/' + A.length, 'улетели', A.filter(s => s.fly).length, 'осталось суток в среднем', (w.reduce((a, s) => a + s.left / 150, 0) / (w.length || 1)).toFixed(2));

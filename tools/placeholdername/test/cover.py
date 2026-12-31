@@ -1,0 +1,19 @@
+# Обложка icon.jpg: сцена собирается прямо в игре. python3 tools/placeholdername/test/run.py 't=1&q=3' tools/placeholdername/test/cover.py 1920 1188
+# Снимок потом уменьшить до 960×594. window.CC — ровные места на планете, SS/SH/SU/SR — размер и место печати, TL/TR — наклон, UP — куда смотрит камера
+SEED = 11
+pg.add_style_tag(content='#hud,#ov,#menu,#tb,#mp,#wins{display:none!important}')
+pg.evaluate("()=>{PH.stop=1;PH.cfg.hint=0;PH.cfg.size=0;PH.cfg.bots=0;const S=new PH.Sim({planet:'zola',size:0,mods:[],pace:1,day:150,seed:%s});PH.begin(S)}"%SEED); time.sleep(.3); adv(1)
+print(pg.evaluate("""()=>{const G=PH.G,W=G.W,M=PH.math;PH.auto=1;const Gi=M.norm([-.8,.34,.5]),C=[];let s=1;const rnd=()=>(s=Math.imul(s,48271)&2147483647,(s&0xffffff)/0x1000000);
+for(let i=0;i<6000;i++){const n=W.cn(rnd()*W.I.nc|0),e=M.dot(n,Gi);if(e<.36||e>.56)continue;let bad=0;const g=W.ground(n);for(let a=0;a<12;a++)for(const r of [2,4,6,8]){const q=M.step(n,M.rot(M.anyT(n),n,a*.5236),r/W.R);bad+=Math.abs(W.ground(q)-g)/r*(r<5?3:1.5);for(const o of W.grid.at(q))if(o.amt!==0&&!o.gone&&G.dist(o.n,q)<o.r+.6)bad+=r<5?3:1}C.push([bad,n,W.bio[W.lot[W.cell(n)]]])}C.sort((a,b)=>a[0]-b[0]);const O=[];for(const c of C){if(O.every(o=>G.dist(o[1],c[1])>12))O.push(c);if(O.length>=12)break}window.CC=O;return O.map(o=>[o[0].toFixed(1),o[2]])}"""))
+JS="""(i)=>{const G=PH.G,W=G.W,M=PH.math,K=PH.K,X=PH.X;const n=window.CC[i][1],Gi=M.norm([-.8,.34,.5]),gd=M.tang(Gi,n);
+const u=M.rot(gd,n,window.TURN??-.42),r=M.cross(u,n),at=(a,b)=>M.step(M.step(n,u,a/W.R),M.tang(r,M.step(n,u,a/W.R)),b/W.R);
+for(let c=0;c<W.I.nc;c++){const q=W.cn(c),d=G.dist(q,n),x=M.dot(q,r)*W.R,y=M.dot(q,u)*W.R;G.g[c]=x<(-.4+Math.sin(y*.5)*.9)&&d<60?1:0;G.gc.add(c)}
+const L=[{col:'org',hat:'std',pack:'fic'},{col:'blu',hat:'cone',pack:'std'},{col:'cow',hat:'aqua',pack:'sam'},{col:'yel',hat:'mush',pack:'std'}],P=[[0,-1.05,.12,'sow'],[.9,.75,-.2,'help'],[.2,2.3,-.35,'here'],[1.3,-2.75,.35,'dance']];
+while(G.P.length<4)G.addPlayer({nick:'x',look:L[G.P.length]});G.P.forEach((p,j)=>{p.look={trail:'no',beam:'c',tag:'no',...L[j]};const q=at(P[j][0],P[j][1]);p.n=q;p.r=W.ground(q);p.st='ok';p.v=[0,0,0];p.spd=0;p.f=M.tang(M.rot(u.map(v=>-v),q,P[j][2]),q);p.pit=j===0?.1:-.9;p.em='';p.dm=j?P[j][3]:'';p.sow=j?0:1;p.aim=M.step(q,M.rot(p.f,q,.95),3/W.R);p.ammo=20});G.sun=M.norm([0,1,2].map(k=>n[k]*.62-u[k]*.62+r[k]*(window.SS2??.4)));K.sun=G.sun;G.sunAt=()=>G.sun;
+const e=at(-6.6,-.15),eg=W.ground(e)+1.05;K.cut={eye:e.map(v=>v*eg),at:[0,1,2].map(k=>e[k]*eg+u[k]*8+n[k]*(window.UP??2.35)),up:n,fov:50};G.wh.sp.b=99;window.ST={n,u,r}}"""
+def step_(sec):
+    pg.evaluate("""([sec])=>{const G=PH.G;const R=PH.X.R,rr=R.render;R.render=()=>{};for(let i=0;i<sec/.033;i++){for(const p of G.P)p.ammo=20;PH.VV.frame(.033,99,{});PH.VV.events;}R.render=rr}""",[sec])
+def cov(i,name):
+    pg.evaluate(JS,i); pg.evaluate("()=>{const G=PH.G;const L=[];for(const c of G.gc)L.push([c,G.g[c]]);PH.VV.W.green(L,PH.VV.time_()-9);PH.VV.W.gn=null;G.gc.clear()}"); step_(1.6)
+    pg.evaluate("""()=>{const {n,u,r}=window.ST,G=PH.G,W=G.W,M=PH.math,X=PH.X,T=X.T;PH.VV.frame(.016,99,{});const st=X.scene.children.find(o=>o.userData&&o.userData.k==='stamp');st.visible=true;st.matrixAutoUpdate=false;const S=window.SS??9,g=W.ground(n),c=[0,1,2].map(k=>n[k]*(g+(window.SH??16))+u[k]*(window.SU??15)+r[k]*(window.SR??9));const dn=M.norm([0,1,2].map(k=>n[k]*.8+u[k]*(window.TL??.62)+r[k]*(window.TR??.18))),z=M.tang(u,dn),x=M.cross(dn,z);st.matrix.makeBasis(new T.Vector3(...x),new T.Vector3(...dn),new T.Vector3(...z));st.matrix.scale(new T.Vector3(S,S,S));st.matrix.setPosition(...c);st.matrixWorldNeedsUpdate=true;X.PF.uFade.value=0;X.PF.uWarn.value=0;X.PF.uHurt.value=0;X.render()}"""); shot(name)
+pg.evaluate("()=>{Object.assign(window,{SS:10.5,SH:17.5,SU:18,SR:8.2,TL:.85,TR:.28,UP:2.45})}"); cov(3, 'cover')
