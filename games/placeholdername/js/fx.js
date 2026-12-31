@@ -1,5 +1,5 @@
-// Placeholdername — эффекты: рисованные клубы, искры, луч, дождь, ореолы. Частицы падают к центру планеты
-import { T, fx, glow, U, PF, Q, C3 } from './gfx.js?v=1';
+// Project Greenhouse — эффекты: рисованные клубы, искры, луч, дождь, ореолы. Частицы падают к центру планеты
+import { T, fx, glow, U, PF, Q, C3 } from './gfx.js?v=2';
 const R = Math.random, PI = Math.PI;
 // ── лист спрайтов 4×4, рисуется тушью при запуске ──
 const CELL = { puff: 0, dust: 1, leaf: 2, spark: 3, drop: 4, ring: 5, star: 6, shard: 7, petal: 8, paper: 9, blot: 10, seed: 11, smoke: 12, dot: 13, bolt: 14, heart: 15 };

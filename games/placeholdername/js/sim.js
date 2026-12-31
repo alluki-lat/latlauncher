@@ -1,7 +1,7 @@
-// Placeholdername — весь контракт у хоста: добыча, цех, стройка, озеленение, опасности, проверки, ракета. Без браузера
-import { Planet, step, ang, dot, rot, anyT, tang, cross, norm, rng, clamp, PI, TAU } from './planet.js?v=1';
-import { PLANETS, NODE, SPORE, MAT, BLD, CLOUD, ROCKET, PL, RAD, STAB, DUST, KITS, MODS, FINE, SAY, COLORS, BOTN, TUT } from './data.js?v=1';
-import { stats, spawn } from './ctl.js?v=1';
+// Project Greenhouse — весь контракт у хоста: добыча, цех, стройка, озеленение, опасности, проверки, ракета. Без браузера
+import { Planet, step, ang, dot, rot, anyT, tang, cross, norm, rng, clamp, PI, TAU } from './planet.js?v=2';
+import { PLANETS, NODE, SPORE, MAT, BLD, CLOUD, ROCKET, PL, RAD, STAB, DUST, KITS, MODS, FINE, SAY, COLORS, BOTN, TUT } from './data.js?v=2';
+import { stats, spawn } from './ctl.js?v=2';
 const R2 = Math.random, pick = a => a[R2() * a.length | 0], ok3 = n => Array.isArray(n) && n.length === 3 && n.every(Number.isFinite) && Math.hypot(...n) > .5, B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 export const enc = u => { let s = ''; for (let i = 0; i < u.length; i += 3) { const a = u[i], b = u[i + 1] || 0, c = u[i + 2] || 0; s += B64[a >> 2] + B64[(a & 3) << 4 | b >> 4] + B64[(b & 15) << 2 | c >> 6] + B64[c & 63] } return s };
 export const dec = (s, n) => { const u = new Uint8Array(n); for (let i = 0, o = 0; o < n; i += 4) { const a = B64.indexOf(s[i]), b = B64.indexOf(s[i + 1]), c = B64.indexOf(s[i + 2]), d = B64.indexOf(s[i + 3]); u[o++] = a << 2 | b >> 4; if (o < n) u[o++] = (b & 15) << 4 | c >> 2; if (o < n) u[o++] = (c & 3) << 6 | d } return u };

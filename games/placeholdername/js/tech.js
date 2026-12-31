@@ -1,8 +1,8 @@
-// Placeholdername — техника: модуль, станки, ракета, особые элементы, пыльник, печать Ликвидатора.
+// Project Greenhouse — техника: модуль, станки, ракета, особые элементы, пыльник, печать Ликвидатора.
 // make(имя) отдаёт группу с подвижными частями в userData.p, их крутит view.js
-import { T, ink } from './gfx.js?v=1';
-import { Kit, tr, rock, crystal } from './kit.js?v=1';
-import { rng } from './planet.js?v=1';
+import { T, ink } from './gfx.js?v=2';
+import { Kit, tr, rock, crystal } from './kit.js?v=2';
+import { rng } from './planet.js?v=2';
 const PI = Math.PI, C = { cr: '#f0e8d8', cr2: '#d9cdb9', ye: '#ffcd34', ye2: '#e0a51f', dk: '#43334f', dk2: '#5d4a6b', me: '#a9b3c4', me2: '#7f8aa0', wo: '#c58d56', wo2: '#a87142', gl: '#a5e6ec', l: '#ec7b46', g: '#41b6e0', v: '#7ac143', k: '#ff3f7f', a: '#9a7bff', re: '#e4483c' };
 let mat = null; export const M0 = () => mat || (mat = ink({}));
 const lib = {}, kit = f => { const k = new Kit; f(k); return k.build() };

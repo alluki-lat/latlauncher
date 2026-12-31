@@ -1,6 +1,6 @@
-// Placeholdername — планета-шар: икосфера, рельеф, 12 участков, залежи, декор.
+// Project Greenhouse — планета-шар: икосфера, рельеф, 12 участков, залежи, декор.
 // Без браузера. Всё считается из зерна (seed), поэтому у хоста и гостей планета одинаковая.
-import { BIO, PLANETS } from './data.js?v=1';
+import { BIO, PLANETS } from './data.js?v=2';
 
 export const PI = Math.PI, TAU = PI * 2;
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;

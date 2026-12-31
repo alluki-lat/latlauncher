@@ -1,6 +1,6 @@
-// Placeholdername — личное дело: валюта, покупки, бейджи, статистика. Хранится в браузере и, если получилось, в аккаунте лаунчера
-import { BADGES, COLORS, HATS, PACKS, KITS, TRAIL, BEAM, TITLES } from './data.js?v=1';
-import { account, token, DOC, HOSTED } from './access.js?v=1';
+// Project Greenhouse — личное дело: валюта, покупки, бейджи, статистика. Хранится в браузере и, если получилось, в аккаунте лаунчера
+import { BADGES, COLORS, HATS, PACKS, KITS, TRAIL, BEAM, TITLES } from './data.js?v=2';
+import { account, token, DOC, HOSTED } from './access.js?v=2';
 const KEY = 'ph.prof', D = { col: COLORS, hat: HATS, pack: PACKS, kit: KITS, trail: TRAIL, beam: BEAM, tag: TITLES };
 const fresh = () => ({ v: 1, cr: 0, own: Object.fromEntries(Object.keys(D).map(g => [g, []])), eq: { col: 'org', hat: 'std', pack: 'std', trail: 'no', beam: 'c', tag: 'no' }, badges: {}, st: { runs: 0, wins: 0, best: 0, mined: 0, cloud: 0, star: 0, die: 0 }, ts: 0 });
 const LS = v => { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.setItem(KEY, JSON.stringify(v)) } catch (e) { return null } };

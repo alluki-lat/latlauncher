@@ -1,11 +1,11 @@
-// Placeholdername — сцена меню: подрядчик шагает по крошечной планете, а она крутится под ним. Чем больше закрытых контрактов, тем она зеленее
-import { T, scene, ink, U, PF, cam, V, shadow, render, C3 } from './gfx.js?v=1';
-import { ico, LC, Noise, h01, clamp, norm, dot, anyT, rot, sst } from './planet.js?v=1';
-import { place } from './world.js?v=1';
-import * as MD from './models.js?v=1';
-import * as TE from './tech.js?v=1';
-import * as FX from './fx.js?v=1';
-import { Rig } from './rig.js?v=1';
+// Project Greenhouse — сцена меню: подрядчик шагает по крошечной планете, а она крутится под ним. Чем больше закрытых контрактов, тем она зеленее
+import { T, scene, ink, U, PF, cam, V, shadow, render, C3 } from './gfx.js?v=2';
+import { ico, LC, Noise, h01, clamp, norm, dot, anyT, rot, sst } from './planet.js?v=2';
+import { place } from './world.js?v=2';
+import * as MD from './models.js?v=2';
+import * as TE from './tech.js?v=2';
+import * as FX from './fx.js?v=2';
+import { Rig } from './rig.js?v=2';
 const R0 = 5.2, M = new T.Matrix4;
 export class MenuScene {
   constructor(green = .4) {

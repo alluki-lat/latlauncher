@@ -1,4 +1,4 @@
-// Placeholdername — рендер: плоский свет, тень, тушь по краям, небо, туман. Всё рисуется кодом, картинок нет
+// Project Greenhouse — рендер: плоский свет, тень, тушь по краям, небо, туман. Всё рисуется кодом, картинок нет
 import * as T from '../three.module.min.js?v=160';
 export { T };
 export const PHONE = /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 820), TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;

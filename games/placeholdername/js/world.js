@@ -1,8 +1,8 @@
-// Placeholdername — планета на экране: рельеф, вода, трава, цветы, деревья, камни. Зелень проступает там, где клетка ожила
-import { T, scene, ink, U, Q, C3 } from './gfx.js?v=1';
-import { ico, LF, ang, dot, step, rot, anyT, cross, h01, clamp, sst, mix } from './planet.js?v=1';
-import { BIO } from './data.js?v=1';
-import * as MD from './models.js?v=1';
+// Project Greenhouse — планета на экране: рельеф, вода, трава, цветы, деревья, камни. Зелень проступает там, где клетка ожила
+import { T, scene, ink, U, Q, C3 } from './gfx.js?v=2';
+import { ico, LF, ang, dot, step, rot, anyT, cross, h01, clamp, sst, mix } from './planet.js?v=2';
+import { BIO } from './data.js?v=2';
+import * as MD from './models.js?v=2';
 const M = new T.Matrix4, X3 = new T.Vector3, Y3 = new T.Vector3, Z3 = new T.Vector3, S3 = new T.Vector3;
 /** матрица предмета на планете: n — направление, r — высота от центра, yaw — поворот, tilt — нормаль склона и её доля */
 export function place(out, n, r, yaw, s = 1, up = null, k = 0) { Y3.set(n[0], n[1], n[2]); if (up) Y3.lerp(S3.set(up[0], up[1], up[2]), k).normalize(); const t = anyT(n), q = rot(t, n, yaw); Z3.set(q[0], q[1], q[2]); X3.crossVectors(Y3, Z3).normalize(); Z3.crossVectors(X3, Y3); out.makeBasis(X3, Y3, Z3); out.scale(S3.set(s, s, s)); out.setPosition(n[0] * r, n[1] * r, n[2] * r); return out }

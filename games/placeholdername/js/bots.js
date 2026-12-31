@@ -1,8 +1,8 @@
-// Placeholdername — боты: сами добывают, сеют, носят опасное, лечат. Brain умеет вести весь контракт (для проверки баланса)
-import { step, ang, dot, tang, rot, anyT, cross, norm, clamp } from './planet.js?v=1';
-import { move } from './ctl.js?v=1';
-import { NODE, BLD, PL, RAD, CLOUD, MAT, SPORE } from './data.js?v=1';
-import { rocketCost, canPay } from './sim.js?v=1';
+// Project Greenhouse — боты: сами добывают, сеют, носят опасное, лечат. Brain умеет вести весь контракт (для проверки баланса)
+import { step, ang, dot, tang, rot, anyT, cross, norm, clamp } from './planet.js?v=2';
+import { move } from './ctl.js?v=2';
+import { NODE, BLD, PL, RAD, CLOUD, MAT, SPORE } from './data.js?v=2';
+import { rocketCost, canPay } from './sim.js?v=2';
 const R = Math.random;
 export class Bot {
   /** role: any | mine | seed | run; lag — доля времени, когда бот «думает», как живой человек */

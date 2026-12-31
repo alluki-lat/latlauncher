@@ -1,6 +1,6 @@
-// Placeholdername — движение подрядчика по шару: ходьба, прыжок, ранец, камни, вода. Одинаково у хоста и гостей
-import { step, tang, ang, dot, anyT } from './planet.js?v=1';
-import { PL, KITS } from './data.js?v=1';
+// Project Greenhouse — движение подрядчика по шару: ходьба, прыжок, ранец, камни, вода. Одинаково у хоста и гостей
+import { step, tang, ang, dot, anyT } from './planet.js?v=2';
+import { PL, KITS } from './data.js?v=2';
 /** числа игрока с учётом стартового варианта и особых условий */
 export function stats(kit, mods = []) { const k = (KITS[kit] || KITS.std).s, q = (n, d = 1) => k[n] ?? d; return { hp: Math.round(PL.hp * q('hp')), air: PL.air * q('air') * (mods.includes('air') ? .65 : 1), bag: Math.round(PL.bag * q('bag')), ammo: PL.ammo, walk: PL.walk * q('walk'), run: PL.run * q('walk'), carry: PL.carry * q('walk'), jump: PL.jump * q('jump'), jet: PL.jet * q('jet'), mine: PL.mine * q('mine'), spray: PL.spray * q('spray'), dps: PL.dps * q('dps'), rad: q('rad'), stab: q('stab') * (mods.includes('frg') ? 1.4 : 1), seeds: q('seeds', 0) } }
 export function spawn(P, p, n, f) { p.n = n.slice(); p.r = P.ground(n); p.f = f ? tang(f, n) : anyT(n); p.v = [0, 0, 0]; p.vr = 0; p.gr = 1; p.jt = 0; p.jet = 0; p.jh = 0; return p }

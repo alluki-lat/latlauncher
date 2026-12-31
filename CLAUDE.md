@@ -5,7 +5,7 @@
 ## Проект
 - LAT Launcher — мой игровой лаунчер. Репозиторий `alluki-lat/latlauncher` (публичный), сайт https://alluki-lat.github.io/latlauncher/ (GitHub Pages через Actions). Есть программа для ПК (Tauri, теги app-v*).
 - Главная игра — **Medieval**: `games/medieval/index.html`. Это один огромный HTML-файл (~1,4 МБ, canvas 2D, MOBA). Список игр и версии — `games.json`.
-- Другие игры в репо: Infinite Pyramid, Basiwar (stariy_bog), Don't Disturb (`games/ne-bespokoit`, отель, three.js r160, модели со скелетом), Горный курорт (зашифрован, см. ниже), Вольер 8 (`games/volier-8`, кооп на выживание, см. ниже), Осколки (`games/oskolki`, шахматы с прокачкой фигур, см. ниже), Placeholdername (`games/placeholdername`, кооп: озеленить планету за 10 дней, см. ниже).
+- Другие игры в репо: Infinite Pyramid, Basiwar (stariy_bog), Don't Disturb (`games/ne-bespokoit`, отель, three.js r160, модели со скелетом), Горный курорт (зашифрован, см. ниже), Вольер 8 (`games/volier-8`, кооп на выживание, см. ниже), Осколки (`games/oskolki`, шахматы с прокачкой фигур, см. ниже), Project Greenhouse (`games/placeholdername`, кооп: озеленить планету за 10 дней, см. ниже).
 - Мой логин в лаунчере: **null_zxc**. Аккаунты — Firebase (проект `medieval-1753f`, Firestore). В игре текущий аккаунт — объект `ACT` (`ACT.login`, `ACT.nick`, `ACT.uid`, `ACT.admin`). В localStorage аккаунт лежит под ключом `medieval-acc`.
 - В репо коммитят и другие (stariy_bog, salat, другие чаты Claude), поэтому перед любой правкой — `git pull`.
 
@@ -91,7 +91,8 @@
 - `index.html` не правь руками: его собирает `tools/oskolki/page.py` (там же ставится `?v=` всем модулям, версия = `version` в `games.json`). Поменялись файлы в `a/` — тоже подними версию.
 - Тестовые крючки: `window.OSK_TEST`, `OSK_PEER`, `OSK_DOC`, `OSK_AUTH`, `OSK_HOSTED`. На localhost проверка доступа выключена.
 
-## Placeholdername (`games/placeholdername`) — кооп: озеленить планету за 10 дней
+## Project Greenhouse (`games/placeholdername`) — кооп: озеленить планету за 10 дней
+- Раньше называлась Placeholdername. В папке и `id` старое слово осталось нарочно: к `id` привязаны наигранные часы (`pt`), приглашения (`grants`) и настройка доступа (`games/{id}`).
 - По приглашению: `only` = null_zxc. Three.js r160, ES-модули без сборки в `js/`: `data` (все числа, рецепты, тексты, лавка), `planet` (шар, клетки зелени, рельеф, камни, горячие зоны), `ctl` (движение), `sim` (весь контракт у хоста), `bots`, `net` (комнаты PeerJS, снимки, зеркало `Mir` у гостя), `gfx` (рендер: тушь, небо, свет, тень), `kit`/`models`/`tech`/`rig` (все модели строятся кодом, картинок нет), `world`/`view`/`fx`/`menu` (сцена), `ui`, `audio` (звук синтезом), `prof` (личное дело), `access`, `main`. `planet`, `ctl`, `sim`, `bots` не зависят от браузера.
 - **Цепочка.** Камень, лёд, окаменелости → элементы Литон, Гидрен, Вивит → споры → материалы → постройки → ракета. Особые: Керанит (`k`, сердце горячей зоны: пока не срезано, вокруг ничего не растёт) и Аструм (`a`, падает с неба). Оба фонят и взрываются от бега и прыжков, носить шагом, сдавать на склад.
 - **Срок.** День 150 с. 12 участков, участок принят с 96,5%. Проверки после 3, 6 и 9 дня. 100% — победа, без ракеты платят половину. Не успели — печать «РАСТОРГНУТ» (`doom` в `view.js`).

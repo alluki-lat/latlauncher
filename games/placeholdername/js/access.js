@@ -1,4 +1,4 @@
-// Placeholdername — доступ по приглашению, как в соседних играх: логин из only в games.json, документ grants/placeholdername_{uid} или игра, открытая всем в студии
+// Project Greenhouse — доступ по приглашению, как в соседних играх: логин из only в games.json, документ grants/placeholdername_{uid} или игра, открытая всем в студии
 export const ID = 'placeholdername', KEY = 'AIzaSyAZOIKTInBnwQ_S1Cq80Nz2yeiACcIRwpE', DOC = 'https://firestore.googleapis.com/v1/projects/medieval-1753f/databases/(default)/documents'; const GATE = '0a83526b99233badb09205a2b6ad0edbb40fb22596bf6523a9b08c74d1843042';
 export const HOSTED = /\/games\/[^/]+\//.test(location.pathname) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 export const HOME = location.pathname.replace(/games\/[^/]+\/[^/]*$/, '') || './';

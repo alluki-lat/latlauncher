@@ -1,7 +1,7 @@
-// Placeholdername — подрядчик: тело из частей, все движения считаются кодом
-import { T, ink, C3 } from './gfx.js?v=1';
-import { Kit, tr } from './kit.js?v=1';
-import { COLORS, BEAM } from './data.js?v=1';
+// Project Greenhouse — подрядчик: тело из частей, все движения считаются кодом
+import { T, ink, C3 } from './gfx.js?v=2';
+import { Kit, tr } from './kit.js?v=2';
+import { COLORS, BEAM } from './data.js?v=2';
 const PI = Math.PI, sin = Math.sin, cos = Math.cos, cl = (v, a, b) => v < a ? a : v > b ? b : v, lib = {}, kit = (n, f) => lib[n] || (lib[n] = (() => { const k = new Kit; f(k); return k.build() })());
 const S1 = { em: 1 / 255 }, S2 = { em: 2 / 255 }, DK = '#43334f', DK2 = '#5f4d6d', ME = '#b4bccb', YE = '#ffd23f', CR = '#f3ecdf';
 // свет 1/255 — цвет костюма, 2/255 — вторая краска (жилет)

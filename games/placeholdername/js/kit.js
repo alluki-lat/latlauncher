@@ -1,7 +1,7 @@
-// Placeholdername — конструктор моделей: простые тела складываются в одну сетку с цветом, свечением и номером детали.
+// Project Greenhouse — конструктор моделей: простые тела складываются в одну сетку с цветом, свечением и номером детали.
 // По номеру детали постобработка проводит линию между частями, поэтому каждая add() получает свой номер.
-import { T, C3 } from './gfx.js?v=1';
-import { rng } from './planet.js?v=1';
+import { T, C3 } from './gfx.js?v=2';
+import { rng } from './planet.js?v=2';
 const M = new T.Matrix4, Q = new T.Quaternion, E = new T.Euler, S = new T.Vector3, P = new T.Vector3, N3 = new T.Matrix3, v = new T.Vector3;
 /** матрица: положение, поворот (радианы), масштаб */
 export const tr = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new T.Matrix4().compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), S.set(sx, sy, sz));

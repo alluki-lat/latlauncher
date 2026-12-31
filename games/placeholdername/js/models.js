@@ -1,7 +1,7 @@
-// Placeholdername — модели: природа, залежи, постройки, ракета, твари. Всё собрано из простых тел в kit.js
-import { T, C3 } from './gfx.js?v=1';
-import { Kit, tr, rock, crystal, smooth } from './kit.js?v=1';
-import { rng } from './planet.js?v=1';
+// Project Greenhouse — модели: природа, залежи, постройки, ракета, твари. Всё собрано из простых тел в kit.js
+import { T, C3 } from './gfx.js?v=2';
+import { Kit, tr, rock, crystal, smooth } from './kit.js?v=2';
+import { rng } from './planet.js?v=2';
 const PI = Math.PI, sin = Math.sin, cos = Math.cos;
 const memo = {}, once = (k, f) => memo[k] || (memo[k] = f());
 const ico1 = (r, d = 1) => { const g = new T.IcosahedronGeometry(r, d), a = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < a.count; i++) { const l = Math.hypot(a.getX(i), a.getY(i), a.getZ(i)); n.setXYZ(i, a.getX(i) / l, a.getY(i) / l, a.getZ(i) / l) } return g };

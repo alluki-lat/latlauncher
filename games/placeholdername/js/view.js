@@ -1,12 +1,12 @@
-// Placeholdername — сцена: переносит состояние игры на экран. Камера, персонажи, постройки, облака, бури, печать Ликвидатора
-import * as X from './gfx.js?v=1';
-import { T, scene, U, PF, Q, cam, C3 } from './gfx.js?v=1';
-import { World, place, Many } from './world.js?v=1';
-import * as TE from './tech.js?v=1';
-import * as FX from './fx.js?v=1';
-import { Rig, beamCol } from './rig.js?v=1';
-import { step, ang, dot, cross, tang, rot, anyT, norm, add, clamp, sst, mix, PI } from './planet.js?v=1';
-import { BLD, CLOUD, EL, RARE, NODE, PL, RAD } from './data.js?v=1';
+// Project Greenhouse — сцена: переносит состояние игры на экран. Камера, персонажи, постройки, облака, бури, печать Ликвидатора
+import * as X from './gfx.js?v=2';
+import { T, scene, U, PF, Q, cam, C3 } from './gfx.js?v=2';
+import { World, place, Many } from './world.js?v=2';
+import * as TE from './tech.js?v=2';
+import * as FX from './fx.js?v=2';
+import { Rig, beamCol } from './rig.js?v=2';
+import { step, ang, dot, cross, tang, rot, anyT, norm, add, clamp, sst, mix, PI } from './planet.js?v=2';
+import { BLD, CLOUD, EL, RARE, NODE, PL, RAD } from './data.js?v=2';
 const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), R = Math.random, M = new T.Matrix4, W3 = V3(), v3 = V3();
 export const K = { f: [0, 1, 0], pit: .16, dist: 5.2, fp: 0, orb: 0, om: 0, on: [0, 0, 1], ou: [0, 1, 0], od: 1, sh: 0, fov: 0, r: 0, cut: 0 };
 export let W = null, G = null; const rigs = new Map, blds = new Map, items = new Map, dus = new Map, crts = new Map, stars = new Map, hots = [], cls = new Map, sts = new Map; let base, rocket = {}, veins = [], ghost = null, stamp = null, wmk = null, cm = null, flies = null, time = 0, pcS = 0, amb = [], step_ = {}, rainN = 0;
