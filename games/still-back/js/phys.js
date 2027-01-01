@@ -1,5 +1,5 @@
 // Still back — движение тела. «Вверх» у каждого своё, размер тоже; сквозь проём тело проходит вместе со своими скоростью, взглядом и тяготением
-import { AX, BAS, toB, fromB, dot, sub, mp, md, axi, fwd, yawOf, clamp } from './m.js?v=1';
+import { AX, BAS, toB, fromB, dot, sub, mp, md, axi, fwd, yawOf, clamp } from './m.js?v=2';
 export const H = 1.78, EYE = 1.56, R = .27, G = 13.5, JV = 5.25, WALK = 3.3, RUN = 5.5, STEP = .44;
 
 /** куда ведёт проём для этого тела: обычная связь или особая, если тело пятится */

@@ -1,5 +1,5 @@
 // Still back — что видно из камеры сквозь проёмы. По этому дереву рисуется кадр, и по нему же лабиринт решает, смотрят на него или нет
-import { dot, sub, mi, mm, mp, msc } from './m.js?v=1';
+import { dot, sub, mi, mm, mp, msc } from './m.js?v=2';
 
 /** границы многоугольника на экране (−1..1) или null, если он за спиной */
 function bounds(inv, pts, tx, ty) {

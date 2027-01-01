@@ -1,8 +1,8 @@
 // Still back — хозяин лабиринта: кто на что смотрит, плиты, щиты, аномалии, общий заряд и лифт. Считается у хозяина комнаты
-import { AN } from './an.js?v=1';
-import { RNG, AX, dot, sub, dist, hash, fwd, angd, cross } from './m.js?v=1';
-import { tree, seesBox } from './vis.js?v=1';
-import { body, camM, isOpen, stepBolt } from './phys.js?v=1';
+import { AN } from './an.js?v=2';
+import { RNG, AX, dot, sub, dist, hash, fwd, angd, cross } from './m.js?v=2';
+import { tree, seesBox } from './vis.js?v=2';
+import { body, camM, isOpen, stepBolt } from './phys.js?v=2';
 /** сложность: потеря заряда в секунду, цена возврата на табличку, прибавка за знак */
 export const DIFF = [{ n: 'Прогулка', d: 0, f: 2, g: 30, t: 'Заряд не тает, возвраты почти бесплатны' }, { n: 'Смена', d: 100 / 1500, f: 5, g: 25, t: 'Заряда хватает минут на двадцать пять' }, { n: 'Аварийный режим', d: 100 / 840, f: 9, g: 20, t: 'Четырнадцать минут и дорогие ошибки' }];
 export const padAt = e => e.spots ? { p: e.spots[e.v[3]][0], n: e.spots[e.v[3]][1], u: e.u } : e;

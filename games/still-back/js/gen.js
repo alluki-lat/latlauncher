@@ -1,8 +1,8 @@
 // Still back — сборка яруса: зал с лифтом, переходы, дикие аномалии и камеры. Одинаковое зерно даёт всем один и тот же лабиринт
-import { World } from './geo.js?v=1';
-import { RNG, AX, hash } from './m.js?v=1';
-import { THEMES, ORDER } from './theme.js?v=1';
-import { AN } from './an.js?v=1';
+import { World } from './geo.js?v=2';
+import { RNG, AX, hash } from './m.js?v=2';
+import { THEMES, ORDER } from './theme.js?v=2';
+import { AN } from './an.js?v=2';
 
 /** помощник строителя: типовые детали комнат */
 export class Bld {

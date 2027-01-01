@@ -1,7 +1,7 @@
 // Still back — личный каталог: какие аномалии обозначены, внешность, рекорды. Хранится в браузере и, если получилось, в аккаунте лаунчера
-import { AN } from './an.js?v=1';
-import { HATS, COLS } from './look.js?v=1';
-import { account, token, DOC, HOSTED } from './access.js?v=1';
+import { AN } from './an.js?v=2';
+import { HATS, COLS } from './look.js?v=2';
+import { account, token, DOC, HOSTED } from './access.js?v=2';
 const A0 = account(), KEY = 'sb.prof' + (A0 && A0.uid ? '.' + A0.uid : ''), LS = v => { try { if (v === undefined) return JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.setItem(KEY, JSON.stringify(v)) } catch (e) { return null } };
 const n = v => Number.isFinite(+v) ? Math.max(0, Math.round(+v)) : 0, fresh = () => ({ v: 1, an: {}, look: { col: 1, hat: 'no' }, top: 0, runs: 0, wins: 0, signs: 0, ts: 0 });
 /** привести запись к правильному виду: из облака или старой версии может прийти что угодно */

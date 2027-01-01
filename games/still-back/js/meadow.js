@@ -1,5 +1,5 @@
 // Still back — луг за настоящим выходом: холмы, трава на ветру, цветы, забор, птицы и чужие двери вдали
-import * as X from './gfx.js?v=1';
+import * as X from './gfx.js?v=2';
 const { T, U, lin } = X, D = Math.PI * 2, CX = 0, CZ = 28;
 const EXT = `uniform vec4 uTr[4],uCut[4];
 float hh(vec2 p){vec2 q=abs(p-vec2(0.,28.))-vec2(30.,32.);float d=length(max(q,0.)),k=smoothstep(0.,110.,d);return k*(vn(p*.016+vec2(3.37,3.71))*34.-7.+vn(p*.047+vec2(9.43,8.59))*7.)+smoothstep(0.,16.,d)*(vn(p*.085+vec2(.41,.63))*2.2-.5);}

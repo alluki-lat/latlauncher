@@ -1,9 +1,9 @@
 // Still back — рука от первого лица и то, что в ней: стрелка, гайка, зеркальце, табличка наблюдения
-import * as X from './gfx.js?v=1';
-import { mesh, at, NUT, rgb, merge } from './view.js?v=1';
-import { glyph } from './atlas.js?v=1';
-import { COLS } from './look.js?v=1';
-import { tree } from './vis.js?v=1';
+import * as X from './gfx.js?v=2';
+import { mesh, at, NUT, rgb, merge } from './view.js?v=2';
+import { glyph } from './atlas.js?v=2';
+import { COLS } from './look.js?v=2';
+import { tree } from './vis.js?v=2';
 const { T } = X, V = T.Vector3, M4 = T.Matrix4, BOX = new T.BoxGeometry(1, 1, 1), QD = new T.PlaneGeometry(1, 1), CYL = new T.CylinderGeometry(1, 1, 1, 24), SPH = new T.SphereGeometry(1, 20, 14);
 const caps = (r0, r1, l) => { const g = new T.CylinderGeometry(r1, r0, l, 18, 1, true).translate(0, l / 2, 0), a = new T.SphereGeometry(r1, 18, 10).translate(0, l, 0); return merge([g, a]) };
 export class Hand {
@@ -20,7 +20,7 @@ export class Hand {
   mirror(W, c, cam, open, V2) { const m = cam, n = [-m[0], -m[1], -m[2], 0, m[4], m[5], m[6], 0, -m[8], -m[9], -m[10], 0, m[12], m[13], m[14], 1], t = Math.tan(74 * Math.PI / 360), r = tree(W, c, n, t, t, open, { max: X.X.q > 1 ? 14 : 8 }); V2.inMir = 1; X.side(r, this.tg, t, t, this.pj); V2.inMir = 0 }
   update(dt, o) {
     const want = o.hide ? 0 : o.tool; this.t += dt; if (want !== this.cur) { this.k -= dt * 6; if (this.k <= 0) { this.k = 0; if (this.T[this.cur]) this.T[this.cur].visible = false; this.cur = want; if (this.T[want]) this.T[want].visible = true } } else this.k = Math.min(1, this.k + dt * 4.5); this.kick *= Math.exp(-dt * 8); const e = this.k * this.k * (3 - 2 * this.k), w = Math.sin(o.ph) * o.sp, w2 = Math.abs(Math.cos(o.ph)) * o.sp; this.bx += (clampv(o.dx * 5) - this.bx) * Math.min(1, dt * 10); this.by += (clampv(o.dy * 5) - this.by) * Math.min(1, dt * 10);
-    const pt = innerWidth < innerHeight, mir = this.cur === 3, px = (mir ? pt ? .1 : .26 : pt ? .16 : .34), py = mir ? -.62 : -.58; const m = new M4().makeRotationFromEuler(new T.Euler(-.5 + (mir ? .42 : 0) - this.kick * .8, (mir ? .12 : .2) - this.bx * .5, (mir ? .02 : .16) + this.bx * .6, 'YXZ')); m.setPosition(px + w * .012 - this.bx * .1, py - (1 - e) * .5 + w2 * .014 + this.by * .08 + Math.sin(this.t * 1.5) * .003, -.62 - this.kick * .12); this.cb.visible = this.cur === 4 && !o.out; const C = new M4().fromArray(o.cam); this.g.matrixWorld.multiplyMatrices(C, m); this.g.visible = this.cur > 0 && e > .01; if (this.g.visible) for (const c of this.g.children) c.traverse(x => { x.matrixWorld.multiplyMatrices(x.parent.matrixWorld, x.matrix) }); return this.g.visible
+    const pt = X.VP.w < X.VP.h, mir = this.cur === 3, px = (mir ? pt ? .1 : .26 : pt ? .16 : .34), py = mir ? -.62 : -.58; const m = new M4().makeRotationFromEuler(new T.Euler(-.5 + (mir ? .42 : 0) - this.kick * .8, (mir ? .12 : .2) - this.bx * .5, (mir ? .02 : .16) + this.bx * .6, 'YXZ')); m.setPosition(px + w * .012 - this.bx * .1, py - (1 - e) * .5 + w2 * .014 + this.by * .08 + Math.sin(this.t * 1.5) * .003, -.62 - this.kick * .12); this.cb.visible = this.cur === 4 && !o.out; const C = new M4().fromArray(o.cam); this.g.matrixWorld.multiplyMatrices(C, m); this.g.visible = this.cur > 0 && e > .01; if (this.g.visible) for (const c of this.g.children) c.traverse(x => { x.matrixWorld.multiplyMatrices(x.parent.matrixWorld, x.matrix) }); return this.g.visible
   }
 }
 const clampv = v => Math.max(-.5, Math.min(.5, v));

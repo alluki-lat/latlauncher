@@ -1,11 +1,13 @@
 // Still back — рендер. Каждая видимая комната рисуется своей камерой, проёмы вырезает трафаретный буфер, поэтому пространство может быть каким угодно
 import * as T from '../three.module.min.js?v=160';
-import { makeTex, LSC } from './tex.js?v=1';
-import { Baker, plan, mesh, decals, mat, lin, TRACE, PRB } from './bake.js?v=1';
-import { quad } from './vis.js?v=1';
-import { msc, dist, clamp } from './m.js?v=1';
+import { makeTex, LSC } from './tex.js?v=2';
+import { Baker, plan, mesh, decals, mat, lin, TRACE, PRB } from './bake.js?v=2';
+import { quad } from './vis.js?v=2';
+import { msc, dist, clamp } from './m.js?v=2';
 export { T, lin };
 export const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window, PHONE = TOUCH && Math.min(screen.width, screen.height) < 600;
+/** размер картинки: на вертикальном телефоне она повёрнута, поэтому innerWidth не годится */
+export const VP = window.VP || { get w() { return innerWidth }, get h() { return innerHeight }, pt: (x, y) => [x, y], upd() { } };
 const V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), V4 = (x = 0, y = 0, z = 0, w = 0) => new T.Vector4(x, y, z, w);
 /** общие числа всех шейдеров: меняются перед рисованием каждой комнаты */
 export const U = { uLM: { value: null }, uLS: { value: new T.Vector2(1, 1) }, uPr: { value: Array.from({ length: 18 }, () => new T.Vector2) }, uPo: { value: V3() }, uPi: { value: V3() }, uPn: { value: new T.Vector2 }, tBx: { value: null }, uBx: { value: new T.Vector2 }, tA: { value: null }, tN: { value: null }, tG: { value: null }, tS: { value: null }, uFog: { value: V4(.8, .85, .85, .014) }, uPort: { value: V3() }, uSkyA: { value: V3() }, uSkyB: { value: V3() }, uSunD: { value: V3(0, 1, 0) }, uSunC: { value: V3() }, uSky: { value: 0 }, uSkyK: { value: 0 }, uOc: { value: Array.from({ length: 10 }, () => V4()) }, uOk: { value: Array.from({ length: 10 }, () => V3()) }, uOn: { value: 0 }, uT: { value: 0 }, uWv: { value: V4() }, uWc: { value: V3(1, .2, .1) }, uQ: { value: 2 }, uDim: { value: 1 }, uGl: { value: 1 }, uCh: { value: 0 }, uInk: { value: 0 } };
@@ -157,7 +159,7 @@ export const own = (m, v) => { m.userData.u = v; m.onBeforeRender = (r, s, c, g,
 
 export const X = { R: null, W: null, q: 2, dpr: 1, fov: 70, tx: 1, ty: 1, cells: [], fx: { flat: 0, warp: 0, dark: 0, fade: 1, tint: [1, 1, 1], ch: 0 } };
 let cam, baker, skyS, skyM, pS, pQ, pB, mMark, mFar, mBack, mFog, post = {}, rtM, rtR, blo = [], GL, st, sMat, dMat, wMat, wdMat;
-const Q = [{ tex: 256, dens: 3, b: [8, 24, 2, 2], ms: 0, dpr: 1, max: 14 }, { tex: 512, dens: 4, b: [16, 48, 3, 2], ms: 2, dpr: 1.35, max: 20 }, { tex: 512, dens: 5, b: [16, 64, 5, 2], ms: 4, dpr: 1.75, max: 30 }];
+const Q = [{ tex: 256, dens: 3, b: [8, 24, 2, 2], ms: 0, dpr: 1.5, max: 14 }, { tex: 512, dens: 4, b: [16, 48, 3, 2], ms: 2, dpr: 1.35, max: 20 }, { tex: 512, dens: 5, b: [16, 64, 5, 2], ms: 4, dpr: 1.75, max: 30 }];
 export const QN = Q;
 export function init(cv, q, o = {}) {
   X.q = q; const R = X.R = new T.WebGLRenderer({ canvas: cv, antialias: false, stencil: false, depth: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep }); GL = R.getContext(); R.autoClear = false; R.outputColorSpace = T.LinearSRGBColorSpace; R.toneMapping = T.NoToneMapping; st = R.state; R.debug.checkShaderErrors = !!o.dbg; X.ms = Math.min(o.ms == null ? Q[q].ms : o.ms, GL.getParameter(GL.MAX_SAMPLES) || 0); X.fix = !!o.bake; X.b = o.bake || Q[q].b; X.dens = o.dens || Q[q].dens; U.uQ.value = q;
@@ -182,7 +184,8 @@ function buffers(w, h) {
   const t = new T.WebGLRenderTarget(w, h, { type: HF, depthBuffer: true, stencilBuffer: true }); X.R.setRenderTargetFramebuffer(t, fb); rtM = { fb, c, d, t, w, h }; rtR = rt(w, h); X.R.initRenderTarget ? X.R.initRenderTarget(rtR) : X.R.setRenderTarget(rtR); blo = []; let a = w >> 1, b = h >> 1; for (let i = 0; i < 5 && a > 8 && b > 8; i++) { blo.push({ a: rt(a, b), b: rt(a, b) }); a >>= 1; b >>= 1 }
 }
 const R_reset = () => { X.R.resetState() };
-export function size() { const w = innerWidth, h = innerHeight, k = Math.min(devicePixelRatio || 1, Q[X.q].dpr) * X.dpr, W = Math.max(64, Math.round(w * k)), H = Math.max(64, Math.round(h * k)); X.R.setPixelRatio(1); X.R.setSize(W, H, false); buffers(W, H); X.w = W; X.h = H; fovSet(X.fov) }
+/** sh — на сколько холст шире экрана: в меню на телефоне так картинка уезжает вправо, из-под указателя */
+export function size(sh) { if (sh != null) X.sh = sh; const w = VP.w + (X.sh || 0), h = VP.h, c = X.R.domElement; c.style.width = X.sh ? w + 'px' : ''; const k = Math.min(devicePixelRatio || 1, Q[X.q].dpr) * X.dpr, W = Math.max(64, Math.round(w * k)), H = Math.max(64, Math.round(h * k)); X.R.setPixelRatio(1); X.R.setSize(W, H, false); buffers(W, H); X.w = W; X.h = H; fovSet(X.fov) }
 export function fovSet(f) { X.fov = f; const a = X.w / X.h; let v = f; if (a < 1) v = Math.min(100, f * 1.28); else if (a > 1.9) v = f * .9; X.ty = Math.tan(v * Math.PI / 360); X.tx = X.ty * a; cam.fov = v; cam.aspect = a; cam.updateProjectionMatrix() }
 
 // ── подготовка комнат ──
@@ -229,9 +232,9 @@ function initPost() {
   post.fin = m(`uniform sampler2D a;uniform float ex,bl,T0,fl,wr,dk,fd,ch,as;uniform vec3 tn,ga,gb;uniform vec2 px;
 vec3 aces(vec3 x){x*=.62;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-void main(){vec2 c=u-.5,q=u;float r2=dot(c*vec2(as,1.),c*vec2(as,1.));if(wr>0.){float w=sin(r2*38.-T0*9.)*.012*wr;q+=c*w*3.;q=.5+(q-.5)*(1.-wr*.06*(1.-r2));}
+void main(){vec2 c=u-.5,q=u;vec2 cv=c*vec2(min(as,1.6),1.);float r2=dot(cv,cv);if(wr>0.){float w=sin(r2*38.-T0*9.)*.012*wr;q+=c*w*3.;q=.5+(q-.5)*(1.-wr*.06*(1.-r2));}
 vec3 k;float s=ch*(.25+r2*2.2)*.006+wr*.004;if(s>.0002){k.r=texture(t,q+c*s).r;k.g=texture(t,q).g;k.b=texture(t,q-c*s).b;}else k=texture(t,q).rgb;
-k+=texture(a,q).rgb*bl;k*=ex*tn;k*=1.-r2*.42;k*=1.-dk*smoothstep(.02,.55,r2+.1*sin(T0*2.));k=aces(k);k=pow(k,vec3(1./2.2));float l=dot(k,vec3(.3,.6,.1));k=mix(k,k*mix(ga,gb,l),.8);k=mix(vec3(l),k,1.06);
+k+=texture(a,q).rgb*bl;k*=ex*tn;k*=max(0.,1.-r2*.42);k*=1.-dk*smoothstep(.02,.55,r2+.1*sin(T0*2.));k=aces(k);k=pow(k,vec3(1./2.2));float l=dot(k,vec3(.3,.6,.1));k=mix(k,k*mix(ga,gb,l),.8);k=mix(vec3(l),k,1.06);
 if(fl>0.){float e=abs(l-texture(t,q+vec2(px.x*1.5,0.)).g*.6)+abs(l-texture(t,q+vec2(0.,px.y*1.5)).g*.6);float b=smoothstep(.36,.42,l);vec3 z=mix(vec3(.0,.36,.22),vec3(.93,1.,.9),b);k=mix(k,z,fl);}
 k+=(h(u*913.+fract(T0))-.5)*.022*(1.-fl);o=vec4(k*fd,1.);}`, { a: { value: null }, ex: { value: 1 }, bl: { value: .09 }, T0: U.uT, fl: { value: 0 }, wr: { value: 0 }, dk: { value: 0 }, fd: { value: 1 }, ch: { value: 0 }, as: { value: 1 }, tn: { value: V3(1, 1, 1) }, ga: { value: V3(1, 1, 1) }, gb: { value: V3(1, 1, 1) }, px: { value: new T.Vector2 } })
 }

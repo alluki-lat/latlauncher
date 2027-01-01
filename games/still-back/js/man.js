@@ -1,7 +1,7 @@
 // Still back — человечек с таблички: одна сетка, 14 костей, позы считаются кодом
-import { T, dyn, own, lin } from './gfx.js?v=1';
-import { clamp, mix, sst, angd } from './m.js?v=1';
-import { COLS, HATS } from './look.js?v=1';
+import { T, dyn, own, lin } from './gfx.js?v=2';
+import { clamp, mix, sst, angd } from './m.js?v=2';
+import { COLS, HATS } from './look.js?v=2';
 export { COLS, HATS };
 const NB = 14, HIP = .86, SH = 1.33, UA = .28, FA = .27, TH = .412, SN = .408;
 /** вытянутая форма по кольцам [y, rx, rz, сдвиг z] */

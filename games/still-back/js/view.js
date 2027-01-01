@@ -1,13 +1,13 @@
 // Still back — всё, что стоит, движется и светится в комнатах: щиты, двери, плиты, человечки, гайки, стрелки
-import * as X from './gfx.js?v=1';
-import { Man, COLS } from './man.js?v=1';
-import { glyph, Signs, notice, exitPlate, put, plate, lines } from './atlas.js?v=1';
-import { AN } from './an.js?v=1';
-import { AX, cross, add, sub, mul, dot, dist, mix, clamp, sst, mp, md, mm, mi, fwd, BAS, fromB, angd, axi } from './m.js?v=1';
-import { mirror, seesPt } from './vis.js?v=1';
-import { padAt } from './sim.js?v=1';
-import { EYE } from './phys.js?v=1';
-import { meadow } from './meadow.js?v=1';
+import * as X from './gfx.js?v=2';
+import { Man, COLS } from './man.js?v=2';
+import { glyph, Signs, notice, exitPlate, put, plate, lines } from './atlas.js?v=2';
+import { AN } from './an.js?v=2';
+import { AX, cross, add, sub, mul, dot, dist, mix, clamp, sst, mp, md, mm, mi, fwd, BAS, fromB, angd, axi } from './m.js?v=2';
+import { mirror, seesPt } from './vis.js?v=2';
+import { padAt } from './sim.js?v=2';
+import { EYE } from './phys.js?v=2';
+import { meadow } from './meadow.js?v=2';
 const { T, U, dyn, own, lin } = X, V = T.Vector3, BOX = new T.BoxGeometry(1, 1, 1), CYL = new T.CylinderGeometry(1, 1, 1, 28), SPH = new T.SphereGeometry(1, 18, 12), QD = new T.PlaneGeometry(1, 1);
 const EDGE = 'vec3 eq=abs(vO)*2.;vec3 wd=vec3(.05)/max(uSc,vec3(.02));vec3 ek=smoothstep(1.-wd*1.5,1.-wd*.6,eq);float ed=max(max(ek.x*ek.y,ek.y*ek.z),ek.x*ek.z);c+=uRim.rgb*ed*uRim.a*3.;';
 const MT = {}; const M = k => MT[k] || (MT[k] = ({
