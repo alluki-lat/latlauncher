@@ -1,5 +1,5 @@
 // Still back — звук. Всё синтезируется на месте, а до ушей доходит тем же путём, что и взгляд: сквозь проёмы
-import { clamp, mix, mp, md, mm, mi, dist, sub, dot, len } from './m.js?v=2';
+import { clamp, mix, mp, md, mm, mi, dist, sub, dot, len } from './m.js?v=3';
 let C = null, out, sfx, amb, mus, voice, revS, revL, sS, sL, nz = null; const S = { vol: .8, mus: .6, voc: 1, room: .4, am: '', on: 0 }; export const state = S;
 export const ctx = () => C;
 function ir(sec, lp) { const n = C.sampleRate * sec | 0, b = C.createBuffer(2, n, C.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const t = i / n, k = lp * (1 - t * .75); y += ((Math.random() * 2 - 1) - y) * k; d[i] = y * Math.pow(1 - t, 2.6) * (i < 400 ? i / 400 : 1) } } return b }

@@ -1,6 +1,6 @@
 // Still back — два атласа: трафареты краски (поле расстояний, края резкие на любом расстоянии) и цветные таблички с текстом
 import * as T from '../three.module.min.js?v=160';
-import { PIC, put, plate } from './pict.js?v=2';
+import { PIC, put, plate } from './pict.js?v=3';
 const W = 1024, HH = 2048, CELL = 128;
 const GL = ['arrow', 'chev', 'dot', 'ring', 'ringt', 'cross', 'tri', 'half', 'quart', 'stairs', 'diag', 'bars', 'man', 'run', 'exit', 'here', 'eye', 'noeye', 'back', 'loop', 'hand', 'warn', 'lift', 'play', 'x', 'bell', 'clock', 'bolt', 'sonar', 'home', 'echo', 'well'], WORDS = ['НАЗАД', 'ТУДА', 'СТОЙ', 'ЗДЕСЬ', 'ВВЕРХ', 'НЕ ТУДА', 'ВЫХОД', 'СМОТРИ', 'ОПЯТЬ', 'ЗАМРИ'];
 /** точное поле расстояний по сглаженной картинке */

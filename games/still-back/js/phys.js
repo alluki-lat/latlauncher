@@ -1,5 +1,5 @@
 // Still back — движение тела. «Вверх» у каждого своё, размер тоже; сквозь проём тело проходит вместе со своими скоростью, взглядом и тяготением
-import { AX, BAS, toB, fromB, dot, sub, mp, md, axi, fwd, yawOf, clamp } from './m.js?v=2';
+import { AX, BAS, toB, fromB, dot, sub, mp, md, axi, fwd, yawOf, clamp } from './m.js?v=3';
 export const H = 1.78, EYE = 1.56, R = .27, G = 13.5, JV = 5.25, WALK = 3.3, RUN = 5.5, STEP = .44;
 
 /** куда ведёт проём для этого тела: обычная связь или особая, если тело пятится */
@@ -10,7 +10,8 @@ export const isOpen = (W, s) => { if (s.to < 0) return false; if (s.kind === 'wi
 const conv = (B, x0, y0, z0, x1, y1, z1) => { const a = [0, 0, 0], b = [0, 0, 0], m = [x0, y0, z0], M = [x1, y1, z1]; for (let i = 0; i < 3; i++) { const v = B[i], j = v[0] ? 0 : v[1] ? 1 : 2, s = v[j]; if (s > 0) { a[i] = m[j]; b[i] = M[j] } else { a[i] = -M[j]; b[i] = -m[j] } } return [a[0], a[1], a[2], b[0], b[1], b[2], null] };
 export function solids(W, c, u, who) {
   const C = W.cells[c], B = BAS[u]; C.cb = C.cb || []; if (!C.cb[u]) C.cb[u] = C.bx.filter(b => b.sd && !b.gh).map(b => conv(B, ...b.a, ...b.b)); const L = C.cb[u].slice();
-  for (const s of C.sl) { if (isOpen(W, s) || who && who.ig === s.id) { s.cb = s.cb || []; if (!s.cb[u]) s.cb[u] = s.ext.map(e => conv(B, ...e)); L.push(...s.cb[u]) } else { s.cp = s.cp || []; L.push(s.cp[u] = s.cp[u] || conv(B, ...s.plug)) } }
+  // направляющие за проёмом нужны только в стене: у проёма посреди комнаты за ним настоящая толща
+  for (const s of C.sl) { if (isOpen(W, s) || who && who.ig === s.id) { if (!s.f) continue; s.cb = s.cb || []; if (!s.cb[u]) s.cb[u] = s.ext.map(e => conv(B, ...e)); L.push(...s.cb[u]) } else { s.cp = s.cp || []; L.push(s.cp[u] = s.cp[u] || conv(B, ...s.plug)) } }
   for (const e of W.dyn[c]) { if (!e.h || !e.v[0] || e.soft) continue; if (e.big && who && who.s < .5) continue; const o = e.o || [0, 0, 0], k = conv(B, e.p[0] - e.h[0] + o[0], e.p[1] - e.h[1] + o[1], e.p[2] - e.h[2] + o[2], e.p[0] + e.h[0] + o[0], e.p[1] + e.h[1] + o[1], e.p[2] + e.h[2] + o[2]); k[6] = e; L.push(k) } return L
 }
 const hits = (L, x, y, z, r, h) => { for (const b of L) if (x + r > b[0] && x - r < b[3] && y + h > b[1] && y < b[4] && z + r > b[2] && z - r < b[5]) return b; return null };
@@ -33,6 +34,7 @@ export function step(W, b, inp, dt, on = {}) {
   const gk = b.gk || 1, vt = (b.vt || 17) * s0; if (b.gr && inp.jump && !b.jl) { b.vy = JV * s0; b.gr = 0; b.jl = 1; on.jump && on.jump() } if (!inp.jump) b.jl = 0; b.vy -= G * s0 * gk * dt; if (b.vy < -vt) b.vy += (-vt - b.vy) * Math.min(1, dt * 6);
   let L = solids(W, b.c, b.u, b), q = toB(BAS[b.u], b.p), gd = null, s = b.s, r = R * s, h = H * s; const mv = Math.max(Math.abs(b.vx), Math.abs(b.vy), Math.abs(b.vz)) * dt, N = Math.max(1, Math.min(14, Math.ceil(mv / (.11 * s)))), d = dt / N, was = b.gr, vy0 = b.vy; b.gr = 0;
   for (let i = 0; i < N; i++) {
+    const e0 = eye(b);
     // вытолкнуть, если уже внутри (блок появился на месте тела)
     const in_ = hits(L, q[0], q[1] + .02 * s, q[2], r * .98, h - .04 * s); if (in_) { const m = [[in_[0] - r - q[0], 0], [in_[3] + r - q[0], 0], [in_[2] - r - q[2], 2], [in_[5] + r - q[2], 2], [in_[4] - q[1], 1]].sort((x, y) => Math.abs(x[0]) - Math.abs(y[0]))[0]; q[m[1]] += clamp(m[0], -.2 * s, .2 * s); if (Math.abs(m[0]) > .9 * s) b.stuck = (b.stuck || 0) + dt } else b.stuck = 0;
     for (const ax of [0, 2]) {
@@ -42,8 +44,8 @@ export function step(W, b, inp, dt, on = {}) {
     }
     { const o = q[1]; q[1] += b.vy * d; const B = hits(L, q[0], q[1], q[2], r, h); if (B) { if (b.vy <= 0) { if (B[4] - q[1] < .6 * s) { q[1] = B[4]; b.gr = 1; gd = B[6]; b.vy = 0 } else q[1] = o } else { q[1] = B[1] - h - 1e-3 * s; if (q[1] > o + .2 * s || q[1] < o - .3 * s) q[1] = o; b.vy = 0 } } }
     b.p = fromB(BAS[b.u], q);
-    // прошли ли глаза сквозь проём
-    const e = eye(b), C = W.cells[b.c]; for (const S of C.sl) { const D = sub(e, S.p), x = dot(D, S.n); if (x <= 0 || x > 1.2 * s) continue; if (!isOpen(W, S)) continue; const A = Math.abs(dot(D, S.r)), y = dot(D, S.u), k = S.s; if (A > S.w * k / 2 + .05 * k || y < -.05 * k || y > S.h * k + .05 * k) continue; const back = dot(fwd(b.u, b.yaw), S.n) < -.25, t = target(W, S, b, back); if (!t) continue; const m = pass(W, b, S, t); L = solids(W, b.c, b.u, b); q = toB(BAS[b.u], b.p); s = b.s; r = R * s; h = H * s; on.cross && on.cross(S, t, m, back); break }
+    // прошли ли глаза сквозь проём. За стену иначе не попасть, а к проёму посреди комнаты можно подойти и с изнанки: там нужно настоящее пересечение плоскости
+    const e = eye(b), C = W.cells[b.c]; for (const S of C.sl) { const D = sub(e, S.p), x = dot(D, S.n); if (x <= 0 || x > 1.2 * s) continue; if (!S.f && dot(sub(e0, S.p), S.n) > 0) continue; if (!isOpen(W, S)) continue; const A = Math.abs(dot(D, S.r)), y = dot(D, S.u), k = S.s; if (A > S.w * k / 2 + .05 * k || y < -.05 * k || y > S.h * k + .05 * k) continue; const back = dot(fwd(b.u, b.yaw), S.n) < -.25, t = target(W, S, b, back); if (!t) continue; const m = pass(W, b, S, t); L = solids(W, b.c, b.u, b); q = toB(BAS[b.u], b.p); s = b.s; r = R * s; h = H * s; on.cross && on.cross(S, t, m, back); break }
   }
   // на спуске по ступеням тело не подпрыгивает
   if (was && !b.gr && vy0 <= 0 && !inp.jump) { let B = null; for (const k of L) if (q[0] + r > k[0] && q[0] - r < k[3] && q[2] + r > k[2] && q[2] - r < k[5] && k[4] <= q[1] + 1e-3 && k[4] > q[1] - STEP * s && (!B || k[4] > B[4])) B = k; if (B) { b.ey += Math.min(.5, (q[1] - B[4]) / s); q[1] = B[4]; b.gr = 1; b.vy = 0; gd = B[6]; b.p = fromB(BAS[b.u], q) } }

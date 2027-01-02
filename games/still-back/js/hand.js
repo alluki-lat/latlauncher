@@ -1,9 +1,9 @@
 // Still back — рука от первого лица и то, что в ней: стрелка, гайка, зеркальце, табличка наблюдения
-import * as X from './gfx.js?v=2';
-import { mesh, at, NUT, rgb, merge } from './view.js?v=2';
-import { glyph } from './atlas.js?v=2';
-import { COLS } from './look.js?v=2';
-import { tree } from './vis.js?v=2';
+import * as X from './gfx.js?v=3';
+import { mesh, at, NUT, rgb, merge } from './view.js?v=3';
+import { glyph } from './atlas.js?v=3';
+import { COLS } from './look.js?v=3';
+import { tree } from './vis.js?v=3';
 const { T } = X, V = T.Vector3, M4 = T.Matrix4, BOX = new T.BoxGeometry(1, 1, 1), QD = new T.PlaneGeometry(1, 1), CYL = new T.CylinderGeometry(1, 1, 1, 24), SPH = new T.SphereGeometry(1, 20, 14);
 const caps = (r0, r1, l) => { const g = new T.CylinderGeometry(r1, r0, l, 18, 1, true).translate(0, l / 2, 0), a = new T.SphereGeometry(r1, 18, 10).translate(0, l, 0); return merge([g, a]) };
 export class Hand {

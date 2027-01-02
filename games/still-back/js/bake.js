@@ -1,7 +1,7 @@
 // Still back — из коробок в картинку: сетка комнаты, карта света и объёмные пробы для подвижных предметов. Свет считает видеокарта: прямые лампы, небо, солнце и два отражения
 import * as T from '../three.module.min.js?v=160';
-import { faces, edges, UA, VA } from './geo.js?v=2';
-import { LAY, LAV, LSC } from './tex.js?v=2';
+import { faces, edges, UA, VA } from './geo.js?v=3';
+import { LAY, LAV, LSC } from './tex.js?v=3';
 export const lin = h => { const c = typeof h === 'string' ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255) : h; return c.map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4) };
 const MC = new Map;
 /** материал по роли в палитре яруса или прямым описанием {l, c, r, e} */

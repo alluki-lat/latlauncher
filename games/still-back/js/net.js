@@ -1,9 +1,9 @@
 // Still back — онлайн через PeerJS: хозяин комнаты считает мир, остальные шлют своё движение, взгляды и действия
-import { Sim } from './sim.js?v=2';
-import { HATS, COLS } from './look.js?v=2';
-import { clamp, angd, mp, md, AX, axi, fwd, yawOf, dist, sub } from './m.js?v=2';
-import { body, stepBolt, isOpen } from './phys.js?v=2';
-export const VER = 1;
+import { Sim } from './sim.js?v=3';
+import { HATS, COLS } from './look.js?v=3';
+import { clamp, angd, mp, md, AX, axi, fwd, yawOf, dist, sub } from './m.js?v=3';
+import { body, stepBolt, isOpen } from './phys.js?v=3';
+export const VER = 2; // 2: комнаты и проход сквозь проёмы изменились, старая страница с новой не уживётся
 const loadPeer = () => window.Peer ? Promise.resolve() : (() => { const one = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = () => window.Peer ? ok() : no(new Error('peer')); s.onerror = () => { s.remove(); no(new Error('peer')) }; document.head.appendChild(s) }); return one('peerjs.min.js').catch(() => one('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')) })();
 function opts() { if (window.SB_PEER) return window.SB_PEER; const ice = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }, { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp', 'turns:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }]; try { const t = JSON.parse(localStorage.getItem('medieval-turn') || 'null'); if (t && t.u) ice.push({ urls: t.u.split(/[\s,]+/).filter(Boolean), username: t.n, credential: t.p }) } catch (e) { } return { config: { iceServers: ice } } }
 const PFX = 'sbk1-', code5 = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += A[Math.random() * A.length | 0]; return s };

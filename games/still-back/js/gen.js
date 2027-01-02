@@ -1,8 +1,8 @@
 // Still back — сборка яруса: зал с лифтом, переходы, дикие аномалии и камеры. Одинаковое зерно даёт всем один и тот же лабиринт
-import { World } from './geo.js?v=2';
-import { RNG, AX, hash } from './m.js?v=2';
-import { THEMES, ORDER } from './theme.js?v=2';
-import { AN } from './an.js?v=2';
+import { World } from './geo.js?v=3';
+import { RNG, AX, hash } from './m.js?v=3';
+import { THEMES, ORDER } from './theme.js?v=3';
+import { AN } from './an.js?v=3';
 
 /** помощник строителя: типовые детали комнат */
 export class Bld {
@@ -54,9 +54,9 @@ const CONN = {
   },
   /** две трубы в одной стене: короткая снаружи — длинная внутри, и наоборот */
   tun(b, k) {
-    const c = b.cell('две трубы').shell(-5, 0, 0, 5, 3.8, 15, { band: [[1.1, 'band']] }); b.lit(c, { nx: 2, nz: 3 }); b.num(c, 'w', 1.9, 2.3, 1.7, k.no); const blk = (x0, x1, z0, z1, m) => { const x = (x0 + x1) / 2; c.box(x0, 0, z0, x - .8, 3.8, z1, m); c.box(x + .8, 0, z0, x1, 3.8, z1, m); c.box(x - .8, 2.5, z0, x + .8, 3.8, z1, m); return [c.free([x, 0, z0 + .2], 4), c.free([x, 0, z1 - .2], 5)] };
+    const c = b.cell('две трубы').shell(-5, 0, 0, 5, 3.8, 15, { band: [[1.1, 'band']] }); for (const [x, z] of [[-2.5, 1.9], [2.5, 1.8], [-2.5, 5.3], [-2.5, 9.7], [-2.5, 13.1], [2.5, 13.2]]) c.panel(x, z, 1.5, .62); b.num(c, 'w', 1.9, 2.3, 1.7, k.no); const blk = (x0, x1, z0, z1, m) => { const x = (x0 + x1) / 2; c.box(x0, 0, z0, x - .8, 3.8, z1, m); c.box(x + .8, 0, z0, x1, 3.8, z1, m); c.box(x - .8, 2.5, z0, x + .8, 3.8, z1, m); return [c.free([x, 0, z0 + .2], 4), c.free([x, 0, z1 - .2], 5)] };
     // слева стенка толщиной метр, внутри 18 м; справа блок в восемь метров, внутри полтора
-    const A = blk(-5, 0, 7, 8, 'block'), B = blk(0, 5, 3.6, 11.4, 'block'), p = b.cell('длинная труба').shell(-.8, 0, 0, .8, 2.5, 17, { f: 'dark', w: 'dark', c: 'dark' }), q = b.cell('короткая труба').shell(-.8, 0, 0, .8, 2.5, 1.2, { f: 'acc', w: 'acc', c: 'acc' }); for (let z = 1.5; z < 17; z += 3.5) p.lamp(-.5, 2.46, z - .06, .5, 2.5, z + .06, 0); q.lamp(-.5, 2.46, .5, .5, 2.5, .7, 0); p.wild = q.wild = 'tunn'; const o = { kind: 'arch', trim: 0 }; b.W.link(A[0], p.slot('s', 0, 0, o)); b.W.link(A[1], p.slot('n', 0, 0, o)); b.W.link(B[0], q.slot('s', 0, 0, o)); b.W.link(B[1], q.slot('n', 0, 0, o)); b.paint(c, 'd', -2.5, 5.6, 1.3, 1.3, 'arrow', 1); b.paint(c, 'd', 2.5, 2.2, 1.3, 1.3, 'arrow', 1); return [c.slot('s', 0, 0), c.slot('n', 0, 0)]
+    const A = blk(-5, 0, 7, 8, 'block'), B = blk(0, 5, 3.6, 11.4, 'block'), p = b.cell('длинная труба').shell(-.8, 0, 0, .8, 2.5, 17, { f: 'dark', w: 'block', c: 'block' }), q = b.cell('короткая труба').shell(-.8, 0, 0, .8, 2.5, 1.2, { f: 'acc', w: 'acc', c: 'acc' }); for (let z = 1.5; z < 17; z += 3.5) p.lamp(-.5, 2.45, z - .11, .5, 2.5, z + .11, 0); q.lamp(-.5, 2.46, .5, .5, 2.5, .7, 0); p.wild = q.wild = 'tunn'; const o = { kind: 'open', trim: 0 }; b.W.link(A[0], p.slot('s', 0, 0, o)); b.W.link(A[1], p.slot('n', 0, 0, o)); b.W.link(B[0], q.slot('s', 0, 0, o)); b.W.link(B[1], q.slot('n', 0, 0, o)); b.paint(c, 'd', -2.5, 5.6, 1.3, 1.3, 'arrow', 1); b.paint(c, 'd', 2.5, 2.2, 1.3, 1.3, 'arrow', 1); return [c.slot('s', 0, 0), c.slot('n', 0, 0)]
   }
 };
 function deco(b, c, k) { const l = c.b[5]; b.strip(c, 'w', 1.18, .14, 1); b.strip(c, 'e', 1.18, .14, 1); b.num(c, b.R.ch(.5) ? 'e' : 'w', l * .5, 2.05, 1.3, k.no); b.paint(c, 'd', 0, l * .5, 1.3, 1.9, 'arrow', 1, { rot: b.R.ch(.5) ? 2 : 0 }) }
@@ -64,7 +64,7 @@ function deco(b, c, k) { const l = c.b[5]; b.strip(c, 'w', 1.18, .14, 1); b.stri
 /** большой зал с лифтом: сюда возвращаются отовсюду */
 function hall(b, deg, need, T) {
   const c = b.cell('Зал').shell(-9, 0, 0, 9, 6.4, 16, { band: [[1.15, 'band']] }), open = b.th.sky && b.th.sky.c && b.th.sky.c[0] > .5; if (open) { c.o.c = null; c.box(-9.15, 6.4, 0, -4.2, 6.7, 16, 'ceil'); c.box(4.2, 6.4, 0, 9.15, 6.7, 16, 'ceil'); c.box(-4.2, 6.4, 0, 4.2, 6.7, 2.6, 'ceil'); c.box(-4.2, 6.4, 12.6, 4.2, 6.7, 16, 'ceil'); b.glass(c, -4.2, 6.42, 2.6, 4.2, 6.5, 12.6); for (const x of [-6.6, 6.6]) for (const z of [4, 8, 12]) c.lamp(x - .8, 6.34, z - .32, x + .8, 6.4, z + .32, 0) } else b.lit(c, { nx: 3, nz: 4, w: 1.9, d: .8 });
-  for (const x of [-4.2, 4.2]) for (const z of [3, 8, 13]) c.box(x - .38, 0, z - .38, x + .38, 6.4, z + .38, 'block'); for (const x of [-8.9, 8.35]) c.box(x, 0, 6.6, x + .55, .46, 9.4, 'bench');
+  for (const x of [-4.2, 4.2]) for (const z of [3, 8, 13]) c.box(x - .38, 0, z - .38, x + .38, 6.4, z + .38, 'block'); [-8.9, 8.35].forEach((x, i) => deg > 6 + i ? c.box(x, 0, 4.5, x + .55, .46, 6.5, 'bench') : c.box(x, 0, 6.6, x + .55, .46, 9.4, 'bench')); // скамейка не должна стоять поперёк седьмой и восьмой двери
   b.paint(c, 'd', 0, 8, 7, 7, 'ringt', 1); b.paint(c, 'd', 0, 8, 3.6, 3.6, 'arrow', 1); b.paint(c, 'w', 8, 4.1, 3.4, 3.4, 'run', 0); b.paint(c, 'e', 8, 4.1, 3.4, 3.4, 'run', 0, { fl: 1 }); b.num(c, 's', 6, 4, 2.6, T + 1);
   const P = [['w', 3], ['e', 3], ['w', 13], ['e', 13], ['s', -6.5], ['s', 6.5], ['w', 8], ['e', 8]].slice(0, deg), S = P.map(([f, a]) => c.slot(f, a, 0)); c.hall = 1;
   const lf = b.cell('Лифт').shell(-1.7, 0, 0, 1.7, 2.9, 3.2, { w: 'metal', c: 'metal', f: 'dark' }); lf.lamp(-.75, 2.85, 1.15, .75, 2.9, 2.05, 0); const a = c.slot('n', 0, 0, { w: 2, h: 2.5, trim: 'acc2' }), z = lf.slot('s', 0, 0, { w: 2, h: 2.5, trim: 0 }); b.W.link(a, z); const d = b.door(a, z, { lock: 1, lift: 1, col: 'metal' }), back = c.slot('n', 6.2, 0, { trim: 'acc2' }); lf.sign([0, 1.75, 3.185], 5, 'liftin', 1.5, .75);

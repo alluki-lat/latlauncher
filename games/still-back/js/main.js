@@ -1,19 +1,19 @@
 // Still back — запуск, управление, кадр, комната с друзьями и ход похода
-import * as X from './gfx.js?v=2';
-import * as AU from './audio.js?v=2';
-import * as I from './ui.js?v=2';
-import { makeGlyphs, glyph } from './atlas.js?v=2';
-import { View } from './view.js?v=2';
-import { Hand } from './hand.js?v=2';
-import { makeTier, makeLobby, makeMenu, makeExit, choose, NEED } from './gen.js?v=2';
-import { Sim, watch, padAt, spawn } from './sim.js?v=2';
-import { step, body, camM, eye, isOpen, pass, EYE } from './phys.js?v=2';
-import { tree, cast } from './vis.js?v=2';
-import { Room, Mir, snap, plist, full, guest, motion, cleanNick, cleanLook } from './net.js?v=2';
-import { AN } from './an.js?v=2';
-import { AX, BAS, toB, fromB, fwd, cross, dot, sub, add, mul, len, dist, clamp, mix, sst, angd, mp } from './m.js?v=2';
-import { prof, save as saveProf, note, pull, onProf, open as hatOpen } from './prof.js?v=2';
-import { access, account, HOSTED, HOME } from './access.js?v=2';
+import * as X from './gfx.js?v=3';
+import * as AU from './audio.js?v=3';
+import * as I from './ui.js?v=3';
+import { makeGlyphs, glyph } from './atlas.js?v=3';
+import { View } from './view.js?v=3';
+import { Hand } from './hand.js?v=3';
+import { makeTier, makeLobby, makeMenu, makeExit, choose, NEED } from './gen.js?v=3';
+import { Sim, watch, padAt, spawn } from './sim.js?v=3';
+import { step, body, camM, eye, isOpen, pass, EYE } from './phys.js?v=3';
+import { tree, cast } from './vis.js?v=3';
+import { Room, Mir, snap, plist, full, guest, motion, cleanNick, cleanLook } from './net.js?v=3';
+import { AN } from './an.js?v=3';
+import { AX, BAS, toB, fromB, fwd, cross, dot, sub, add, mul, len, dist, clamp, mix, sst, angd, mp } from './m.js?v=3';
+import { prof, save as saveProf, note, pull, onProf, open as hatOpen } from './prof.js?v=3';
+import { access, account, HOSTED, HOME } from './access.js?v=3';
 const { VP } = X, { $, UI } = I, LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)) } catch (e) { return null } }, QS = new URLSearchParams(location.search), acc = account(), nap = ms => new Promise(r => setTimeout(r, ms)), raf = () => new Promise(r => requestAnimationFrame(r)), TEST = QS.get('t');
 const cfg = Object.assign({ nick: cleanNick((acc && (acc.nick || acc.login)) || ''), q: X.PHONE ? 0 : X.TOUCH ? 1 : 2, vol: .8, mus: .55, voc: 1, sens: 1, fov: 74, inv: 0, bob: 1, hz: 1 }, LS('sb.cfg') || {}); if (QS.get('q')) cfg.q = +QS.get('q'); const saveCfg = () => LS('sb.cfg', cfg); let rc = (QS.get('r') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); try { if (rc) { sessionStorage.setItem('sb.r', rc); QS.delete('r'); history.replaceState(null, '', location.pathname + (QS.size || [...QS].length ? '?' + QS : '')) } else rc = sessionStorage.getItem('sb.r') || '' } catch (e) { }
 let mode = 'load', W = null, V = null, G = null, me = 1, room = null, host = true, hand = null, busy = 0, last = 0, root = null, sT = 0, nT = 0, eT = 0, hT = 0, kT = 0, tool = 1, toolT = 0, rot = 0, flat = 0, warp = 0, hit = 0, run = { t: 0, diff: 1, seed: 1, used: [], chg: 100, signs: [], time: 0, ps: {} }, desc = null, rdy = new Set, mic = 0, calls = new Map, cam0 = null, hintS = { ch: -1, t: 0, tip: 0 }, nw = '', slow = 0, fast = 0, big = 0, menuB = null, menuK = 0, bobP = 0, bobA = 0, prevZ = null, loadN = 0, ghostA = null, cp = '';
@@ -152,6 +152,8 @@ $('hud').addEventListener('click', e => { const h = e.target.closest('[data-h]')
 function menuFrame(dt) {
   const b = menuB, w = UI.pg === 'ward', k = clamp(menuK + (w ? dt : -dt) * 2.2, 0, 1); menuK = k; const e = k * k * (3 - 2 * k); step(W, b, { x: 0, y: 1, run: 1, jump: 0 }, dt * (1 - e)); b.p[0] += (.55 - b.p[0]) * dt; if (e > .5) { b.vx = b.vz = 0; b.sp = 0 } G.t += dt; X.U.uT.value = G.t; const pt = VP.w < VP.h, d = mix(pt ? 3.3 : 2.9, pt ? -2.6 : -2.35, e), z = ((b.p[2] - d) % 18 + 18) % 18, sh = pt ? 0 : .95, yaw = mix(Math.PI, 0, e), sx = pt ? 0 : mix(-.55, .7, e), c = body(0, [clamp(b.p[0] + (pt ? .3 : sx), -1.9, 1.9), 0, z], yaw + (pt ? 0 : mix(X.X.sh ? .17 : .33, .3, e))); c.pit = pt ? mix(-.75, -.66, e) : -.06; G.P[0].look = prof.look; V.update(dt, G, 0); const cam = camM(c, [c.p[0], (pt ? mix(2.3, 1.75, e) : 1.62) + Math.sin(G.t * .7) * .03, c.p[2]]); root = tree(W, 0, cam, X.X.tx, X.X.ty, open, { max: X.QN[X.X.q].max }); const f = X.X.fx; f.flat = f.warp = f.dark = f.ch = 0; X.render(root)
 }
+/** качка головы не должна вынести камеру за проём раньше, чем сквозь него прошло тело: иначе на кадр видна пустота */
+function inside(b, e, q) { for (const s of W.cells[b.c].sl) { if (s.to < 0) continue; const d = sub(q, s.p), x = dot(d, s.n), g = -.004 * b.s; if (x <= g || x > .08 * b.s || dot(sub(e, s.p), s.n) > 0) continue; const y = dot(d, s.u); if (Math.abs(dot(d, s.r)) > s.w * s.s / 2 + .06 * b.s || y < -.1 * s.s || y > (s.h + .1) * s.s) continue; q = add(q, s.n, g - x) } return q }
 function frame(dt) {
   AU.tick(); if (mode === 'menu') { if (G) menuFrame(dt); return } if (!G || !W) return; const p = P(); if (!p) return; const b = p.b, C = W.cells[b.c], win = blocked();
   let x = 0, y = 0; if (!UI.win && !busy) { x = (key.KeyD || key.ArrowRight ? 1 : 0) - (key.KeyA || key.ArrowLeft ? 1 : 0) + inp.jx; y = (key.KeyW || key.ArrowUp ? 1 : 0) - (key.KeyS || key.ArrowDown ? 1 : 0) - inp.jy } const still = UI.win === 'pause' && solo(); const running = key.ShiftLeft || key.ShiftRight || inp.run, jump = !win && (key.Space || inp.jump);
@@ -159,7 +161,7 @@ function frame(dt) {
   if (still) ; else if (p.st === 'ok') { const n = Math.ceil(dt / .0168), d = dt / n; for (let i = 0; i < n; i++) step(W, b, { x, y, run: running ? 1 : 0, jump: jump ? 1 : 0 }, d, hooks) } else { b.vx = b.vy = b.vz = 0; b.sp = 0 }
   if (still) ; else if (host) { G.tick(dt); flush() } else { G.tick(dt); if (G.jump) { G.jump = 0; if (p.st !== 'ok') flat = Math.max(flat, .9); prevZ = null } } sounds(dt, p); p.talk = mic && AU.micLevel() > .08 ? 1 : 0; p.mic = mic; p.tool = tool; if (p.emT > 0 && host) { }
   // камера
-  const sign = p.st !== 'ok', sc = b.s; bobA += ((b.gr && b.sp > .6 ? clamp(b.sp / 5, .3, 1) : 0) - bobA) * Math.min(1, dt * 8); bobP += dt * (b.sp || 0) * 2.05; let cam; if (sign) { const w = W.ents[p.sg], q = spawn(w, 0), n = AX[w.n], yaw = Math.atan2(-n[0], -n[2]), k = body(w.c, b.p, yaw); b.yaw = yaw + clamp(angd(yaw, b.yaw), -.7, .7); k.yaw = b.yaw; k.pit = clamp(b.pit, -.4, .4); b.pit = k.pit; cam = camM(k, [b.p[0] - n[0] * .58, w.p[1] + 1.5, b.p[2] - n[2] * .58]) } else { const e = eye(b), B = BAS[b.u], k = cfg.bob * bobA * sc, r = fromB(B, [Math.cos(b.yaw), 0, -Math.sin(b.yaw)]), o = add(mul(AX[b.u], Math.abs(Math.cos(bobP)) * .035 * k - .01 * k), r, Math.sin(bobP) * .018 * k); cam = camM(b, add(e, o)) }
+  const sign = p.st !== 'ok', sc = b.s; bobA += ((b.gr && b.sp > .6 ? clamp(b.sp / 5, .3, 1) : 0) - bobA) * Math.min(1, dt * 8); bobP += dt * (b.sp || 0) * 2.05; let cam; if (sign) { const w = W.ents[p.sg], q = spawn(w, 0), n = AX[w.n], yaw = Math.atan2(-n[0], -n[2]), k = body(w.c, b.p, yaw); b.yaw = yaw + clamp(angd(yaw, b.yaw), -.7, .7); k.yaw = b.yaw; k.pit = clamp(b.pit, -.4, .4); b.pit = k.pit; cam = camM(k, [b.p[0] - n[0] * .58, w.p[1] + 1.5, b.p[2] - n[2] * .58]) } else { const e = eye(b), B = BAS[b.u], k = cfg.bob * bobA * sc, r = fromB(B, [Math.cos(b.yaw), 0, -Math.sin(b.yaw)]), o = add(mul(AX[b.u], Math.abs(Math.cos(bobP)) * .035 * k - .01 * k), r, Math.sin(bobP) * .018 * k); cam = camM(b, inside(b, e, add(e, o))) }
   const cc = sign ? W.ents[p.sg].c : b.c; root = tree(W, cc, cam, X.X.tx, X.X.ty, open, { max: X.QN[X.X.q].max }); sT -= dt; if (sT <= 0) { sT = .07; p.seen = new Set(sign ? [] : watch(W, root, X.X.tx, X.X.ty)) } AU.listen(W, cc, cam); const B = W.cells[cc].b; AU.room((B[3] - B[0]) * (B[4] - B[1]) * (B[5] - B[2])); if (G.P.length > 1) { const L = []; for (const q of G.P) if (q.id !== me && q.pid) { L.push([q.pid, q.b.c, add(q.b.p, AX[q.b.u], 1.5)]); if (AU.talking(q.pid)) q.talk = 1 } AU.voices(L) }
   // действие
   ctx = context(p); if (inp.use && ctx && ctx.hold && !ctx.no) { holdT -= dt; if (holdOn !== ctx.e.id || holdT <= 0) { holdOn = ctx.e.id; holdT = .4; act('hold', { id: holdOn, on: 1 }) } } else if (holdOn) { act('hold', { id: holdOn, on: 0 }); holdOn = 0 } if (!host) p.hold = holdOn; I.actB(ctx && !ctx.no && !blocked() ? ctx.k || 0 : -1); I.use(!locked() && !blocked() && !big ? { t: 'Кликни, чтобы смотреть мышью', tip: 1 } : ctx);

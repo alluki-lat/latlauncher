@@ -1,9 +1,9 @@
 // Still back — рендер. Каждая видимая комната рисуется своей камерой, проёмы вырезает трафаретный буфер, поэтому пространство может быть каким угодно
 import * as T from '../three.module.min.js?v=160';
-import { makeTex, LSC } from './tex.js?v=2';
-import { Baker, plan, mesh, decals, mat, lin, TRACE, PRB } from './bake.js?v=2';
-import { quad } from './vis.js?v=2';
-import { msc, dist, clamp } from './m.js?v=2';
+import { makeTex, LSC } from './tex.js?v=3';
+import { Baker, plan, mesh, decals, mat, lin, TRACE, PRB } from './bake.js?v=3';
+import { quad } from './vis.js?v=3';
+import { msc, dist, clamp } from './m.js?v=3';
 export { T, lin };
 export const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window, PHONE = TOUCH && Math.min(screen.width, screen.height) < 600;
 /** размер картинки: на вертикальном телефоне она повёрнута, поэтому innerWidth не годится */
@@ -158,7 +158,7 @@ export function dyn(d = {}, o = {}, h = {}) { const f = DFS.replace('HOOKD', h.d
 export const own = (m, v) => { m.userData.u = v; m.onBeforeRender = (r, s, c, g, mt) => { const u = mt.uniforms; for (const k in v) { const x = v[k], y = u[k].value; if (typeof x === 'number') u[k].value = x; else if (Array.isArray(x) && y && y.fromArray) y.fromArray(x); else u[k].value = x } mt.uniformsNeedUpdate = true }; return m };
 
 export const X = { R: null, W: null, q: 2, dpr: 1, fov: 70, tx: 1, ty: 1, cells: [], fx: { flat: 0, warp: 0, dark: 0, fade: 1, tint: [1, 1, 1], ch: 0 } };
-let cam, baker, skyS, skyM, pS, pQ, pB, mMark, mFar, mBack, mFog, post = {}, rtM, rtR, blo = [], GL, st, sMat, dMat, wMat, wdMat;
+const PJ = new T.Matrix4; let cam, baker, skyS, skyM, pS, pF, pQ, pB, mMark, mMarkN, mFar, mBack, mFog, post = {}, rtM, rtR, blo = [], GL, st, sMat, dMat, wMat, wdMat;
 const Q = [{ tex: 256, dens: 3, b: [8, 24, 2, 2], ms: 0, dpr: 1.5, max: 14 }, { tex: 512, dens: 4, b: [16, 48, 3, 2], ms: 2, dpr: 1.35, max: 20 }, { tex: 512, dens: 5, b: [16, 64, 5, 2], ms: 4, dpr: 1.75, max: 30 }];
 export const QN = Q;
 export function init(cv, q, o = {}) {
@@ -167,9 +167,11 @@ export function init(cv, q, o = {}) {
   const sm = (d, tr) => { const m = new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: VS, fragmentShader: COMMON + FS, defines: d, uniforms: { ...U, uX: { value: null } }, transparent: !!tr, depthWrite: !tr, side: d.WAVE ? T.DoubleSide : T.FrontSide }); m.defaultAttributeValues = undefined; return m }; sMat = sm({}); dMat = sm({ DEC: 1 }, 1); wMat = sm({ WAVE: 1 }); wdMat = sm({ WAVE: 1, DEC: 1 }, 1);
   // небо: рисуется за всеми стенами комнаты
   skyS = new T.Scene; skyM = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { ...U, uTn: { value: new T.Vector2 } }, vertexShader: `uniform vec2 uTn;out vec3 vV;void main(){vV=mat3(cameraMat())*vec3(position.xy*uTn,-1.);gl_Position=vec4(position.xy,.999999,1.);}`.replace('cameraMat()', 'inverse(viewMatrix)'), fragmentShader: COMMON + `in vec3 vV;out vec4 o;void main(){o=vec4(mix(skyc(normalize(vV)),uFog.rgb,.12),1.);}`, depthWrite: false }); skyS.add(big(skyM));
-  // проёмы: плоскость, а вплотную к глазам — короб, чтобы его не срезало ближней границей
-  pS = new T.Scene; pS.matrixWorldAutoUpdate = false; const g1 = new T.PlaneGeometry(1, 1).translate(0, .5, 0), g2 = new T.BoxGeometry(1, 1, 1).translate(0, .5, .5), pv = `uniform float uF;void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);if(uF>.5)gl_Position.z=gl_Position.w*.9999995;}`, pm = (far, o) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: pv, fragmentShader: `out vec4 o;void main(){o=vec4(0);}`, uniforms: { uF: { value: far } }, colorWrite: false, stencilWrite: true, stencilFunc: T.EqualStencilFunc, side: T.DoubleSide, ...o });
-  mMark = pm(0, { depthWrite: false, depthFunc: T.LessEqualDepth, stencilZPass: T.IncrementStencilOp }); mFar = pm(1, { depthFunc: T.AlwaysDepth }); mBack = pm(0, { depthFunc: T.AlwaysDepth, stencilZPass: T.DecrementStencilOp, stencilFail: T.KeepStencilOp }); mFog = new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: pv, fragmentShader: `uniform vec4 uFog;out vec4 o;void main(){o=vec4(uFog.rgb,1.);}`, uniforms: { uF: { value: 1 }, uFog: U.uFog }, stencilWrite: true, stencilFunc: T.EqualStencilFunc, side: T.DoubleSide, depthFunc: T.AlwaysDepth });
+  // проёмы: плоскость, а вплотную к глазам — короб, чтобы его не срезало ближней границей. У отдельного проёма бока короба лежат ровно на стенках толщи, поэтому он чуть сдвинут к глазам (mMarkN)
+  pS = new T.Scene; pS.matrixWorldAutoUpdate = false; const g1 = new T.PlaneGeometry(1, 1).translate(0, .5, 0), g2 = new T.BoxGeometry(1, 1, 1).translate(0, .5, .5), pv = `void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}`, fv = `void main(){gl_Position=vec4(position.xy,1.,1.);}`, pm = (v, o) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: v, fragmentShader: `out vec4 o;void main(){o=vec4(0);}`, colorWrite: false, stencilWrite: true, stencilFunc: T.EqualStencilFunc, side: T.DoubleSide, ...o });
+  mMark = pm(pv, { depthWrite: false, depthFunc: T.LessEqualDepth, stencilZPass: T.IncrementStencilOp }); mMarkN = pm(pv, { depthWrite: false, depthFunc: T.LessEqualDepth, stencilZPass: T.IncrementStencilOp, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); mFar = pm(fv, { depthFunc: T.AlwaysDepth }); mBack = pm(pv, { depthFunc: T.AlwaysDepth, stencilZPass: T.DecrementStencilOp, stencilFail: T.KeepStencilOp }); mFog = new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: fv, fragmentShader: `uniform vec4 uFog;out vec4 o;void main(){o=vec4(uFog.rgb,1.);}`, uniforms: { uFog: U.uFog }, stencilWrite: true, stencilFunc: T.EqualStencilFunc, side: T.DoubleSide, depthFunc: T.AlwaysDepth });
+  // дальнюю глубину и туман заливаем треугольником во весь экран по размеченной области: сам проём в миллиметрах от глаз даёт неточную глубину, и небо за ним гасло на кадр
+  pF = new T.Scene; pF.matrixWorldAutoUpdate = false; pF.add(big(mFar));
   pQ = new T.Mesh(g1, mMark); pB = new T.Mesh(g2, mMark); for (const m of [pQ, pB]) { m.matrixAutoUpdate = false; m.frustumCulled = false; pS.add(m) } initPost(); size(); return R
 }
 /** сменить качество на ходу: действует с ближайшей сборки мира */
@@ -186,7 +188,7 @@ function buffers(w, h) {
 const R_reset = () => { X.R.resetState() };
 /** sh — на сколько холст шире экрана: в меню на телефоне так картинка уезжает вправо, из-под указателя */
 export function size(sh) { if (sh != null) X.sh = sh; const w = VP.w + (X.sh || 0), h = VP.h, c = X.R.domElement; c.style.width = X.sh ? w + 'px' : ''; const k = Math.min(devicePixelRatio || 1, Q[X.q].dpr) * X.dpr, W = Math.max(64, Math.round(w * k)), H = Math.max(64, Math.round(h * k)); X.R.setPixelRatio(1); X.R.setSize(W, H, false); buffers(W, H); X.w = W; X.h = H; fovSet(X.fov) }
-export function fovSet(f) { X.fov = f; const a = X.w / X.h; let v = f; if (a < 1) v = Math.min(100, f * 1.28); else if (a > 1.9) v = f * .9; X.ty = Math.tan(v * Math.PI / 360); X.tx = X.ty * a; cam.fov = v; cam.aspect = a; cam.updateProjectionMatrix() }
+export function fovSet(f) { X.fov = f; const a = X.w / X.h; let v = f; if (a < 1) v = Math.min(100, f * 1.28); else if (a > 1.9) v = f * .9; X.ty = Math.tan(v * Math.PI / 360); X.tx = X.ty * a; cam.fov = v; cam.aspect = a; cam.updateProjectionMatrix(); PJ.copy(cam.projectionMatrix) }
 
 // ── подготовка комнат ──
 /** собрать мир: сетки, развёртки, сцены. Запекание — отдельно, по одной комнате */
@@ -205,15 +207,20 @@ export function wave(C, w) { const c = X.cells[C.i]; C.wave = w; c.m.material = 
 const sc4 = V4(), E16 = new T.Matrix4; let calls = 0;
 const eq = l => { const s = st.buffers.stencil; s.setLocked(false); s.setTest(true); s.setMask(255); s.setFunc(GL.EQUAL, l, 255); s.setOp(GL.KEEP, GL.KEEP, GL.KEEP); s.setLocked(true) }, unl = () => st.buffers.stencil.setLocked(false);
 const sciss = r => { const x = Math.floor((r[0] * .5 + .5) * X.w) - 1, y = Math.floor((r[1] * .5 + .5) * X.h) - 1, a = Math.max(0, x), b = Math.max(0, y); sc4.set(a, b, Math.min(X.w, Math.ceil((r[2] * .5 + .5) * X.w) + 1) - a, Math.min(X.h, Math.ceil((r[3] * .5 + .5) * X.h) + 1) - b); st.scissor(sc4); st.setScissorTest(true) };
-function use(nd) { const C = X.W.cells[nd.c], P = C.P; cam.matrixWorld.fromArray(nd.cam); cam.matrixWorldInverse.fromArray(nd.inv); U.uLM.value = C.lm ? C.lm.texture : null; U.uLS.value.set(P.W, P.H); P.pr.forEach((p, i) => U.uPr.value[i].set(p.x, p.y)); U.uPo.value.set(...P.po); U.uPi.value.set(1 / P.ps[0], 1 / P.ps[1], 1 / P.ps[2]); U.uPn.value.set(...P.pn); U.uBx.value.set(C.b0, C.bn); const sk = C.sky || X.th.sky; U.uSky.value = C.o.c === null && sk ? 1 : 0; if (sk !== X.sk && sk) skySet(sk); U.uDim.value = C.dim; U.uGl.value = C.glw * (X.th.glow || 1); const w = C.wave; if (w) U.uWv.value.set(w[0], w[1], w[2], w[3]); X.occ && X.occ(C); return C }
+/** комнату за отдельно стоящим проёмом рисуем только за его плоскостью: ближняя граница кадра ложится на проём (косая проекция), и задняя стенка киоска или соседняя труба не заслоняют вид */
+function clipTo(nd) {
+  const P = cam.projectionMatrix, M = P.elements, s = nd.cp; P.copy(PJ); if (!s) return; const n = s.n, c = nd.cam, f = (i, a = 0, b = 0, d = 0) => -(n[0] * (c[i] - a) + n[1] * (c[i + 1] - b) + n[2] * (c[i + 2] - d)), w = f(12, ...s.p) + .015; if (w > -.03) return;
+  const x = f(0), y = f(4), z = f(8), k = 2 / (x * (Math.sign(x) + M[8]) / M[0] + y * (Math.sign(y) + M[9]) / M[5] - z + w * (1 + M[10]) / M[14]); M[2] = x * k; M[6] = y * k; M[10] = z * k + 1; M[14] = w * k
+}
+function use(nd) { const C = X.W.cells[nd.c], P = C.P; clipTo(nd); cam.matrixWorld.fromArray(nd.cam); cam.matrixWorldInverse.fromArray(nd.inv); U.uLM.value = C.lm ? C.lm.texture : null; U.uLS.value.set(P.W, P.H); P.pr.forEach((p, i) => U.uPr.value[i].set(p.x, p.y)); U.uPo.value.set(...P.po); U.uPi.value.set(1 / P.ps[0], 1 / P.ps[1], 1 / P.ps[2]); U.uPn.value.set(...P.pn); U.uBx.value.set(C.b0, C.bn); const sk = C.sky || X.th.sky; U.uSky.value = C.o.c === null && sk ? 1 : 0; if (sk !== X.sk && sk) skySet(sk); U.uDim.value = C.dim; U.uGl.value = C.glw * (X.th.glow || 1); const w = C.wave; if (w) U.uWv.value.set(w[0], w[1], w[2], w[3]); X.occ && X.occ(C); return C }
 const draw = s => { calls++; X.R.render(s, cam) };
 /** в отражении стороны треугольников меняются местами */
 let FF = null, flipped = 0; const flip = on => { if (!FF) { FF = GL.frontFace.bind(GL); GL.frontFace = m => FF(flipped ? (m === GL.CW ? GL.CCW : GL.CW) : m) } if (on === flipped) return; flipped = on; FF(on ? GL.CW : GL.CCW); st.setFlipSided(true); st.setFlipSided(false) };
-function portal(s, near) { const m = near ? pB : pQ, W = s.w * s.s, H = s.h * s.s, d = .8 * s.s, r = s.r, u = s.u, n = s.n; pQ.visible = !near; pB.visible = near; m.matrixWorld.set(r[0] * W, u[0] * H, n[0] * d, s.p[0], r[1] * W, u[1] * H, n[1] * d, s.p[1], r[2] * W, u[2] * H, n[2] * d, s.p[2], 0, 0, 0, 1); return m }
+function portal(s, near) { const m = near ? pB : pQ, W = s.w * s.s, H = s.h * s.s, d = (s.f ? .8 : .3) * s.s, r = s.r, u = s.u, n = s.n; pQ.visible = !near; pB.visible = near; m.matrixWorld.set(r[0] * W, u[0] * H, n[0] * d, s.p[0], r[1] * W, u[1] * H, n[1] * d, s.p[1], r[2] * W, u[2] * H, n[2] * d, s.p[2], 0, 0, 0, 1); return m }
 function node(nd, l) {
   flip(nd.mir ? 1 : 0); let C = use(nd); sciss(nd.r); eq(l); X.pre && X.pre(nd, C, l); draw(C.sO); if (U.uSky.value) { skyM.uniforms.uTn.value.set(X.tx, X.ty); draw(skyS) }
   for (const k of nd.kids) {
-    sciss(k.r); unl(); let m = portal(k.s, k.near); const go = (mt, ref) => { mt.stencilRef = ref; m.material = mt; draw(pS) }; go(mMark, l); if (k.nd && l < 200) { go(mFar, l + 1); node(k.nd, l + 1); flip(nd.mir ? 1 : 0); use(nd); sciss(k.r); unl(); m = portal(k.s, k.near) } else go(mFog, l + 1); go(mBack, l + 1)
+    sciss(k.r); unl(); let m = portal(k.s, k.near); const go = (mt, ref) => { mt.stencilRef = ref; m.material = mt; draw(pS) }, fill = (mt, ref) => { mt.stencilRef = ref; pF.children[0].material = mt; draw(pF) }; go(k.near && !k.s.f ? mMarkN : mMark, l); if (k.nd && l < 200) { fill(mFar, l + 1); node(k.nd, l + 1); flip(nd.mir ? 1 : 0); use(nd); sciss(k.r); unl(); m = portal(k.s, k.near) } else fill(mFog, l + 1); go(mBack, l + 1)
   } sciss(nd.r); eq(l); X.post && X.post(nd, C, l); if (C.sT.children.length) draw(C.sT)
 }
 export function render(root, hand) {
@@ -221,7 +228,7 @@ export function render(root, hand) {
   st.bindFramebuffer(GL.READ_FRAMEBUFFER, rtM.fb); st.bindFramebuffer(GL.DRAW_FRAMEBUFFER, R.properties.get(rtR).__webglFramebuffer); GL.disable(GL.SCISSOR_TEST); GL.blitFramebuffer(0, 0, X.w, X.h, 0, 0, X.w, X.h, GL.COLOR_BUFFER_BIT, GL.NEAREST); GL.invalidateFramebuffer && GL.invalidateFramebuffer(GL.READ_FRAMEBUFFER, [GL.COLOR_ATTACHMENT0, GL.DEPTH_STENCIL_ATTACHMENT]); st.bindFramebuffer(GL.READ_FRAMEBUFFER, null); st.bindFramebuffer(GL.DRAW_FRAMEBUFFER, null); final(); X.calls = calls
 }
 /** второй вид (зеркальце) в отдельную текстуру */
-export function side(root, tgt, tx, ty, proj) { const w = X.w, h = X.h, a = X.tx, b = X.ty, R = X.R; X.w = tgt.w; X.h = tgt.h; X.tx = tx; X.ty = ty; const P = cam.projectionMatrix.clone(); cam.projectionMatrix.copy(proj); cam.projectionMatrixInverse.copy(proj).invert(); R.setRenderTarget(tgt.t); unl(); st.setScissorTest(false); R.setClearColor(0, 1); R.clear(true, true, true); node(root, 0); unl(); st.setScissorTest(false); st.buffers.stencil.setTest(false); X.w = w; X.h = h; X.tx = a; X.ty = b; cam.projectionMatrix.copy(P); cam.projectionMatrixInverse.copy(P).invert() }
+export function side(root, tgt, tx, ty, proj) { const w = X.w, h = X.h, a = X.tx, b = X.ty, R = X.R; X.w = tgt.w; X.h = tgt.h; X.tx = tx; X.ty = ty; const P = PJ.clone(); PJ.copy(proj); R.setRenderTarget(tgt.t); unl(); st.setScissorTest(false); R.setClearColor(0, 1); R.clear(true, true, true); node(root, 0); unl(); st.setScissorTest(false); st.buffers.stencil.setTest(false); X.w = w; X.h = h; X.tx = a; X.ty = b; PJ.copy(P); cam.projectionMatrix.copy(P) }
 export const sideTgt = (w, h) => ({ w, h, t: new T.WebGLRenderTarget(w, h, { type: HF, depthBuffer: true, stencilBuffer: true, minFilter: T.LinearFilter, magFilter: T.LinearFilter }) });
 
 // ── последняя обработка: свечение, тон, зерно, «плоский» вид таблички ──
@@ -229,17 +236,23 @@ function initPost() {
   const S = post.S = new T.Scene, q = post.q = big(null), C = post.c = new T.Camera, v = `out vec2 u;void main(){u=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`, m = (f, u) => new T.ShaderMaterial({ glslVersion: T.GLSL3, vertexShader: v, fragmentShader: 'precision highp float;in vec2 u;out vec4 o;uniform sampler2D t;' + f, uniforms: { t: { value: null }, ...u }, depthTest: false, depthWrite: false }); S.add(q);
   post.dn = m(`uniform vec2 p;uniform float k;vec3 g(vec2 d){vec3 c=min(texture(t,u+d*p).rgb,vec3(24.));if(k>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(k,k*2.2,l);c/=1.+l*.06;}return c;}void main(){o=vec4((g(vec2(-1,-1))+g(vec2(1,-1))+g(vec2(-1,1))+g(vec2(1,1)))*.25*.6+(g(vec2(-2,0))+g(vec2(2,0))+g(vec2(0,-2))+g(vec2(0,2)))*.1,1.);}`, { p: { value: new T.Vector2 }, k: { value: 0 } });
   post.up = m(`uniform sampler2D a;uniform vec2 p;void main(){vec3 c=vec3(0);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)c+=texture(a,u+vec2(x,y)*p).rgb*(x==0&&y==0?4.:x==0||y==0?2.:1.);o=vec4(texture(t,u).rgb+c/16.,1.);}`, { a: { value: null }, p: { value: new T.Vector2 } });
-  post.fin = m(`uniform sampler2D a;uniform float ex,bl,T0,fl,wr,dk,fd,ch,as;uniform vec3 tn,ga,gb;uniform vec2 px;
+  post.fin = m(`uniform sampler2D a;uniform float ex,bl,T0,fl,wr,dk,fd,ch,as,aa;uniform vec3 tn,ga,gb;uniform vec2 px;
+// сглаживание лесенок там, где нет MSAA: яркость сначала сжимаем, иначе край лампы так и останется рваным
+vec3 sq(vec2 q){vec3 c=texture(t,q).rgb;return c/(.35+max(c.r,max(c.g,c.b)));}
+float ly(vec3 c){return sqrt(dot(c,vec3(.3,.6,.1)));}
+vec3 fx(vec2 q){vec3 m=sq(q);float M=ly(m),a=ly(sq(q-px)),b=ly(sq(q+vec2(px.x,-px.y))),c=ly(sq(q+vec2(-px.x,px.y))),d=ly(sq(q+px)),lo=min(M,min(min(a,b),min(c,d))),hi=max(M,max(max(a,b),max(c,d)));
+if(hi-lo>max(.035,hi*.1)){vec2 D=vec2(c+d-a-b,a+c-b-d);D=clamp(D/(min(abs(D.x),abs(D.y))+max((a+b+c+d)*.031,.008)),-8.,8.)*px;vec3 A=.5*(sq(q-D*.1667)+sq(q+D*.1667)),B=A*.5+.25*(sq(q-D*.5)+sq(q+D*.5));float l=ly(B);m=l<lo||l>hi?A:B;}
+return m*.35/max(.004,1.-max(m.r,max(m.g,m.b)));}
 vec3 aces(vec3 x){x*=.62;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 c=u-.5,q=u;vec2 cv=c*vec2(min(as,1.6),1.);float r2=dot(cv,cv);if(wr>0.){float w=sin(r2*38.-T0*9.)*.012*wr;q+=c*w*3.;q=.5+(q-.5)*(1.-wr*.06*(1.-r2));}
-vec3 k;float s=ch*(.25+r2*2.2)*.006+wr*.004;if(s>.0002){k.r=texture(t,q+c*s).r;k.g=texture(t,q).g;k.b=texture(t,q-c*s).b;}else k=texture(t,q).rgb;
+vec3 k;float s=ch*(.25+r2*2.2)*.006+wr*.004;if(s>.0002){k.r=texture(t,q+c*s).r;k.g=texture(t,q).g;k.b=texture(t,q-c*s).b;}else k=aa>.5?fx(q):texture(t,q).rgb;
 k+=texture(a,q).rgb*bl;k*=ex*tn;k*=max(0.,1.-r2*.42);k*=1.-dk*smoothstep(.02,.55,r2+.1*sin(T0*2.));k=aces(k);k=pow(k,vec3(1./2.2));float l=dot(k,vec3(.3,.6,.1));k=mix(k,k*mix(ga,gb,l),.8);k=mix(vec3(l),k,1.06);
 if(fl>0.){float e=abs(l-texture(t,q+vec2(px.x*1.5,0.)).g*.6)+abs(l-texture(t,q+vec2(0.,px.y*1.5)).g*.6);float b=smoothstep(.36,.42,l);vec3 z=mix(vec3(.0,.36,.22),vec3(.93,1.,.9),b);k=mix(k,z,fl);}
-k+=(h(u*913.+fract(T0))-.5)*.022*(1.-fl);o=vec4(k*fd,1.);}`, { a: { value: null }, ex: { value: 1 }, bl: { value: .09 }, T0: U.uT, fl: { value: 0 }, wr: { value: 0 }, dk: { value: 0 }, fd: { value: 1 }, ch: { value: 0 }, as: { value: 1 }, tn: { value: V3(1, 1, 1) }, ga: { value: V3(1, 1, 1) }, gb: { value: V3(1, 1, 1) }, px: { value: new T.Vector2 } })
+k+=(h(u*913.+fract(T0))-.5)*.022*(1.-fl);o=vec4(k*fd,1.);}`, { a: { value: null }, ex: { value: 1 }, bl: { value: .09 }, T0: U.uT, fl: { value: 0 }, wr: { value: 0 }, dk: { value: 0 }, fd: { value: 1 }, ch: { value: 0 }, as: { value: 1 }, aa: { value: 0 }, tn: { value: V3(1, 1, 1) }, ga: { value: V3(1, 1, 1) }, gb: { value: V3(1, 1, 1) }, px: { value: new T.Vector2 } })
 }
 function final() {
   const R = X.R, go = (m, t) => { post.q.material = m; R.setRenderTarget(t); R.render(post.S, post.c) }, D = post.dn.uniforms, Up = post.up.uniforms, F = post.fin.uniforms, fx = X.fx, th = X.th; let src = rtR; blo.forEach((b, i) => { D.t.value = src.texture; D.p.value.set(1 / src.width, 1 / src.height); D.k.value = i ? 0 : 1.15; go(post.dn, b.a); src = b.a });
   for (let i = blo.length - 2; i >= 0; i--) { Up.t.value = blo[i].a.texture; Up.a.value = i === blo.length - 2 ? blo[i + 1].a.texture : blo[i + 1].b.texture; Up.p.value.set(1 / blo[i + 1].a.width, 1 / blo[i + 1].a.height); go(post.up, blo[i].b) }
-  F.t.value = rtR.texture; F.a.value = blo[0].b.texture; F.ex.value = (th.ex || 1) * (fx.ex || 1); F.bl.value = th.bl || .07; F.fl.value = fx.flat; F.wr.value = fx.warp; F.dk.value = fx.dark; F.fd.value = fx.fade; F.ch.value = fx.ch; F.as.value = X.w / X.h; F.tn.value.set(...fx.tint); F.ga.value.set(...(th.ga || [1, 1, 1])); F.gb.value.set(...(th.gb || [1, 1, 1])); F.px.value.set(1 / X.w, 1 / X.h); go(post.fin, null)
+  F.t.value = rtR.texture; F.a.value = blo[0].b.texture; F.ex.value = (th.ex || 1) * (fx.ex || 1); F.bl.value = th.bl || .07; F.fl.value = fx.flat; F.wr.value = fx.warp; F.dk.value = fx.dark; F.fd.value = fx.fade; F.ch.value = fx.ch; F.as.value = X.w / X.h; F.aa.value = X.ms ? 0 : 1; F.tn.value.set(...fx.tint); F.ga.value.set(...(th.ga || [1, 1, 1])); F.gb.value.set(...(th.gb || [1, 1, 1])); F.px.value.set(1 / X.w, 1 / X.h); go(post.fin, null)
 }
